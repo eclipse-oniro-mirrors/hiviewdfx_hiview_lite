@@ -16,8 +16,9 @@
 // 裁剪说明（design 4.6.1）：standard的setting_observer_manager.cpp通过datashare观察
 // settingsdata数据库（datashare:///com.ohos.settingsdata），依赖ability_runtime/data_share
 // /relational_store部件，small设备全部裁剪。本文件为small适配实现：改用init参数系统
-// （WatchParameter观察参数变化，GetParameter读取键值），hiview_ue_switch_enable等
-// 设置项以系统参数形式读写，语义与standard保持一致。
+// （GetParameter读取键值；注意small版libbegetutil未实现WatchParameter，参数变化
+// 观察已裁剪为不支持，见parameter_ex.cpp），hiview_ue_switch_enable等设置项以系统参数
+// 形式读写，语义与standard保持一致。
 
 #include "setting_observer_manager.h"
 
@@ -44,7 +45,7 @@ void WatchParamCallback(const char* key, const char* value, void* context)
 
 SettingObserver::~SettingObserver()
 {
-    RemoveParameterWatcher(paramKey_.c_str(), WatchParamCallback, this);
+    Parameter::RemoveParameterWatcherEx(paramKey_.c_str(), WatchParamCallback, this);
 }
 
 void SettingObserver::OnChange()
@@ -72,7 +73,7 @@ bool SettingObserverManager::RegisterObserver(const std::string& paramKey,
         UnregisterObserver(paramKey);
     }
     observer = std::make_shared<SettingObserver>(paramKey, callback);
-    if (WatchParameter(paramKey.c_str(), WatchParamCallback, observer.get()) != 0) {
+    if (Parameter::WatchParamChange(paramKey.c_str(), WatchParamCallback, observer.get()) != 0) {
         HIVIEW_LOGE("failed to watch parameter with key %{public}s", paramKey.c_str());
         return false;
     }

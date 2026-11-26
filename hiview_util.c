@@ -24,6 +24,8 @@
 #include <sys/types.h>
 #include <time.h>
 
+#include "cmsis_os2.h"
+
 #define CHIP_VER_Hi3861
 
 #if defined(CHIP_VER_Hi3861) || \

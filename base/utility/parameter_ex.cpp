@@ -57,12 +57,16 @@ int WaitParamSync(const char *key, const char *value, int timeout)
 
 int WatchParamChange(const char *keyPrefix, ParameterChgPtr callback, void *context)
 {
-    return WatchParameter(keyPrefix, callback, context);
+    // small设备libbegetutil未提供WatchParameter实现（parameter.h仅有声明、无符号），
+    // 参数变化监听裁剪为不支持：返回-1由调用方容错（配置开关类参数读初值生效，
+    // 动态变更需重启hiview进程）
+    return -1;
 }
 
 int RemoveParameterWatcherEx(const char *keyPrefix, ParameterChgPtr callback, void *context)
 {
-    return RemoveParameterWatcher(keyPrefix, callback, context);
+    // 与WatchParamChange配对，恒定成功
+    return 0;
 }
 
 std::string GetDisplayVersionStr()

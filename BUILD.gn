@@ -24,9 +24,10 @@ declare_args() {
   hiview_lite_stack_prio = 24
   hiview_lite_customize_implementation = false
   hiview_lite_disable_core_init = false
-  hiview_lite_mini = false
 }
 
+# hiview_lite_config 仅含 defines/include_dirs，对所有内核类型无害；
+# hilog_lite 框架在 linux 内核小型系统上也引用它，因此必须无条件定义
 config("hiview_lite_config") {
   defines = [ "HIVIEW_FILE_DIR=\"$hiview_lite_dir\"" ]
   include_dirs = [
@@ -38,51 +39,49 @@ config("hiview_lite_config") {
   ]
 }
 
-static_library("hiview_lite_static") {
-  sources = [
-    "KAL/liteos_m/hiview_kal_irq.c",
-    "hiview_config.c",
-    "hiview_util.c"
-  ]
-  if (!hiview_lite_mini) {
-    sources += [
-    "hiview_cache.c",
-    "hiview_file.c",
-    "hiview_service.c"
+if (ohos_kernel_type != "linux") {
+  static_library("hiview_lite_static") {
+    sources = [
+      "hiview_cache.c",
+      "hiview_config.c",
+      "hiview_file.c",
+      "hiview_service.c",
+      "hiview_util.c",
     ]
-  }
-  deps = [ "KAL/liteos_m:hiview_kal_liteos_m" ]
-  defines = [
-    "OUTPUT_OPTION=$hiview_lite_output_option",
-    "HILOG_LITE_SWITCH=$hiview_lite_hilog_lite_log_switch",
-    "DUMP_LITE_SWITCH=$hiview_lite_dump_lite_dump_switch",
-    "HIEVENT_LITE_SWITCH=$hiview_lite_hievent_lite_event_switch",
-    "LOG_OUTPUT_MODULE=$hiview_lite_output_module",
-    "HIVIEW_STACK_SIZE=$hiview_lite_stack_size",
-    "HIVIEW_STACK_PRIO=$hiview_lite_stack_prio",
-  ]
-  if (ohos_build_type == "debug") {
-    defines += [ "OUTPUT_LEVEL=$hiview_lite_hilog_lite_level" ]
-  } else {
-    defines += [ "OUTPUT_LEVEL=$hiview_lite_hilog_lite_level_release" ]
-  }
-  if (hiview_lite_disable_core_init) {
-    defines += [ "DISABLE_HIVIEW_LITE_CORE_INIT" ]
-  }
-  if (board_toolchain_type == "iccarm") {
-    cflags = [
-      "--diag_suppress",
-      "Pe546",
+    defines = [
+      "OUTPUT_OPTION=$hiview_lite_output_option",
+      "HILOG_LITE_SWITCH=$hiview_lite_hilog_lite_log_switch",
+      "DUMP_LITE_SWITCH=$hiview_lite_dump_lite_dump_switch",
+      "HIEVENT_LITE_SWITCH=$hiview_lite_hievent_lite_event_switch",
+      "LOG_OUTPUT_MODULE=$hiview_lite_output_module",
+      "HIVIEW_STACK_SIZE=$hiview_lite_stack_size",
+      "HIVIEW_STACK_PRIO=$hiview_lite_stack_prio",
     ]
-  }
-  public_configs = [ ":hiview_lite_config" ]
-}
-
-group("hiview_lite") {
-  if (hiview_lite_customize_implementation) {
+    if (ohos_build_type == "debug") {
+      defines += [ "OUTPUT_LEVEL=$hiview_lite_hilog_lite_level" ]
+    } else {
+      defines += [ "OUTPUT_LEVEL=$hiview_lite_hilog_lite_level_release" ]
+    }
+    if (hiview_lite_disable_core_init) {
+      defines += [ "DISABLE_HIVIEW_LITE_CORE_INIT" ]
+    }
+    if (board_toolchain_type == "iccarm") {
+      cflags = [
+        "--diag_suppress",
+        "Pe546",
+      ]
+    }
     public_configs = [ ":hiview_lite_config" ]
-  } else {
-    public_deps = [ ":hiview_lite_static" ]
+
+    external_deps = [ "bounds_checking_function:libsec_static" ]
+  }
+
+  group("hiview_lite") {
+    if (hiview_lite_customize_implementation) {
+      public_configs = [ ":hiview_lite_config" ]
+    } else {
+      public_deps = [ ":hiview_lite_static" ]
+    }
   }
 }
 
@@ -90,47 +89,66 @@ group("hiview_lite") {
 # 设计文档4.4.3/4.5.4/4.6.2：small设备hiview采用迁移standard设备hiview能力方案，
 # 仅保留基础服务框架能力（8个构建目标）与hisysevent服务端功能，裁剪其余插件。
 # 目录结构与standard设备hiview一致，共用hiview_lite代码仓。
+if (ohos_kernel_type == "linux") {
+  import("//build/lite/config/component/lite_component.gni")
+  import("hiview.gni")
 
-import("//build/lite/config/component/lite_component.gni")
-import("hiview.gni")
+  declare_args() {
+    # small设备特性开关（默认裁剪standard专属能力）
+    # hiview_small_param_update_enable = false
+    # hiview_small_appevent_publish_enable = false
+  }
 
-declare_args() {
-  # small设备特性开关（默认裁剪standard专属能力）
-  # hiview_small_param_update_enable = false
-  # hiview_small_appevent_publish_enable = false
-}
+  # small设备hiview主程序可执行目标
+  lite_library("hiview_small_exe") {
+    target_type = "executable"
+    # 与vendor init.cfg中"hiview"服务路径(/bin/hiview)及
+    # ExitHiviewIfNeed的进程名校验保持一致
+    output_name = "hiview"
+    sources = [
+      "main.cpp",
 
-# small设备hiview主程序可执行目标
-lite_library("hiview_small_exe") {
-  target_type = "executable"
-  sources = [ "main.cpp" ]
-  cflags_cc = [ "-D__HIVIEW_OHOS__" ]
-  deps = [
-    "base:hiviewbase_small",
-    "core:hiview_core_small",
+      # 插件静态注册强制链接保底（见文件头注释，勿删，否则事件链插件全部失效）
+      "plugin_static_link.cpp",
+    ]
+    cflags_cc = [ "-D__HIVIEW_OHOS__" ]
+    include_dirs = [
+      # main.cpp 引用 samgr_lite.h 执行 SAMGR_Bootstrap（宿主进程模式）
+      "//foundation/systemabilitymgr/samgr_lite/interfaces/kits/samgr",
+    ]
+    deps = [
+      "base:hiviewbase_small",
+      "core:hiview_core_small",
 
-    # 事件链5插件（small静态链接进主程序，设计文档4.5.4插件保留表）
-    "plugins/event_store:sys_event_store_small",
-    "plugins/event_validator:event_validator_small",
-    "plugins/privacy_controller:privacy_controller_small",
-    "plugins/sys_dispatcher:sys_dispatcher_small",
-    "plugins/sysevent_source:sysevent_source_small",
+      # 事件链5插件（small静态链接进主程序，设计文档4.5.4插件保留表）
+      "plugins/event_store:sys_event_store_small",
+      "plugins/event_validator:event_validator_small",
+      "plugins/privacy_controller:privacy_controller_small",
+      "plugins/sys_dispatcher:sys_dispatcher_small",
+      "plugins/sysevent_source:sysevent_source_small",
 
-    # hiview_engine故障日志采集打包插件（系统事件故障采集，设计文档4.5.4开源迁移）
-    "plugins/hiview_engine:hiview_engine_small",
-    "service:hiview_service_small",
+      # hiview_engine故障日志采集打包插件（系统事件故障采集，设计文档4.5.4开源迁移）
+      "plugins/hiview_engine:hiview_engine_small",
+      "service:hiview_service_small",
 
-    # hisysevent服务端（samgr_lite Service + IpcIo分发，设计文档4.6.1）
-    "adapter/plugins/eventservice/service/small:sys_event_service_small",
-    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
-    "//foundation/communication/ipc/interfaces/innerkits/c/ipc:ipc_single",
-    "//foundation/systemabilitymgr/samgr_lite/samgr",
-  ]
-}
+      # hisysevent服务端（samgr_lite Service + IpcIo分发，设计文档4.6.1）
+      "adapter/plugins/eventservice/service/small:sys_event_service_small",
+      "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+      "//foundation/communication/ipc/interfaces/innerkits/c/ipc:ipc_single",
+      "//foundation/systemabilitymgr/samgr_lite/samgr",
+    ]
+  }
 
-lite_component("hiview_small") {
-  features = [
-    # hiview主程序
-    ":hiview_small_exe",
-  ]
+  lite_component("hiview_small") {
+    features = [
+      # hiview主程序
+      ":hiview_small_exe",
+    ]
+  }
+
+  # linux内核small设备统一入口：hilog_lite与部件module_list引用
+  # //base/hiviewdfx/hiview_lite:hiview_lite（group），需在linux分支同样定义
+  group("hiview_lite") {
+    public_deps = [ ":hiview_small" ]
+  }
 }

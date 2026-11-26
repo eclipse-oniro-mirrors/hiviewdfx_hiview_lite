@@ -23,8 +23,10 @@
 
 namespace OHOS {
 namespace HiviewDFX {
-namespace {
+// 注意：REGISTER生成的注册类不可放入匿名命名空间（内部链接会导致
+// plugin_static_link.cpp无法强引用，静态链接时注册对象被链接器丢弃）
 REGISTER(PrivacyController);
+namespace {
 DEFINE_LOG_TAG("PrivacyController");
 constexpr uint8_t THROW_TYPE_EVENT = 1;
 

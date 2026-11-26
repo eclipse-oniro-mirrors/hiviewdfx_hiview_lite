@@ -33,6 +33,10 @@
 namespace OHOS {
 namespace HiviewDFX {
 DEFINE_LOG_TAG("HiView-Monitor");
+
+// C++11下constexpr静态数组成员被odr-use（std::end/lower_bound取地址），
+// 需要类外定义，否则链接期undefined symbol
+constexpr uint64_t PlatformMonitor::intervals_[];
 namespace {
 constexpr uint8_t SLEEP_TEN_SECONDS = 10;
 };

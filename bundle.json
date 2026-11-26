@@ -58,8 +58,7 @@
         },
         "build": {
             "sub_component": [
-                "//base/hiviewdfx/hiview_lite:hiview_lite",
-                "//base/hiviewdfx/hiview_lite:hiview_small"
+                "//base/hiviewdfx/hiview_lite:hiview_lite"
             ]
         }
     }
