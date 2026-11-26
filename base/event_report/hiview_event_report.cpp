@@ -29,7 +29,7 @@ namespace HiviewDFX {
 DEFINE_LOG_LABEL(LABEL_DOMAIN, "HiView-HiviewEventReport");
 void HiviewEventReport::ReportPluginLoad(const std::string &name, uint32_t result, uint32_t duration)
 {
-    auto factory = std::make_unique<PluginLoadEventFactory>();
+    auto factory = std::unique_ptr<PluginLoadEventFactory>(new PluginLoadEventFactory());
     auto event = factory->Create();
     event->Update(PluginEventSpace::KEY_OF_PLUGIN_NAME, name);
     event->Update(PluginEventSpace::KEY_OF_RESULT, result);
@@ -40,7 +40,7 @@ void HiviewEventReport::ReportPluginLoad(const std::string &name, uint32_t resul
 
 void HiviewEventReport::ReportPluginUnload(const std::string &name, uint32_t result)
 {
-    auto factory = std::make_unique<PluginUnloadEventFactory>();
+    auto factory = std::unique_ptr<PluginUnloadEventFactory>(new PluginUnloadEventFactory());
     auto event = factory->Create();
     event->Update(PluginEventSpace::KEY_OF_PLUGIN_NAME, name);
     event->Update(PluginEventSpace::KEY_OF_RESULT, result);
@@ -50,7 +50,7 @@ void HiviewEventReport::ReportPluginUnload(const std::string &name, uint32_t res
 
 void HiviewEventReport::ReportPluginFault(const std::string &name, const std::string &reason)
 {
-    auto factory = std::make_unique<PluginFaultEventFactory>();
+    auto factory = std::unique_ptr<PluginFaultEventFactory>(new PluginFaultEventFactory());
     auto event = factory->Create();
     event->Update(PluginFaultEventSpace::KEY_OF_PLUGIN_NAME, name);
     event->Update(PluginFaultEventSpace::KEY_OF_REASON, reason);

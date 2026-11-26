@@ -51,7 +51,7 @@ void HiviewEventCacher::UpdatePluginStatsEvent(const std::string &name, const st
         event->Update(KEY_OF_PROC_NAME, procName);
         event->Update(KEY_OF_PROC_TIME, procTime);
     } else {
-        auto event = std::make_unique<PluginStatsEventFactory>()->Create();
+        auto event = std::unique_ptr<PluginStatsEventFactory>(new PluginStatsEventFactory())->Create();
         event->Update(KEY_OF_PLUGIN_NAME, name);
         event->Update(KEY_OF_PROC_NAME, procName);
         event->Update(KEY_OF_PROC_TIME, procTime);

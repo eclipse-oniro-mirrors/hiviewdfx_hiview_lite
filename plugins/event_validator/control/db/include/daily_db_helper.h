@@ -27,6 +27,9 @@ public:
         std::string name;
         int32_t count = 0;
         int64_t exceedTime = 0;
+
+        EventInfo(const std::string& d = "", const std::string& n = "", int32_t c = 0, int64_t t = 0)
+            : domain(d), name(n), count(c), exceedTime(t) {}
     };
 
 public:

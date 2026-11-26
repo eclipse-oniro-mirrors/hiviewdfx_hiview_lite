@@ -67,7 +67,7 @@ bool EventVerifyUtil::IsValidSysEvent(const std::shared_ptr<SysEvent> event)
         return false;
     }
     auto baseInfo = EventJsonParser::GetInstance()->GetDefinedBaseInfoByDomainName(event->domain_, event->eventName_);
-    if (!baseInfo.has_value()) {
+    if (baseInfo == nullptr) {
         HIVIEW_LOGD("type defined for event[%{public}s|%{public}s|%{public}" PRIu64 "] invalid, or privacy mismatch.",
             event->domain_.c_str(), event->eventName_.c_str(), event->happenTime_);
         return false;
@@ -87,7 +87,7 @@ bool EventVerifyUtil::IsValidSysEvent(const std::shared_ptr<SysEvent> event)
     }
 
     // append extra event info
-    DecorateSysEvent(event, baseInfo.value(), eventId);
+    DecorateSysEvent(event, *baseInfo, eventId);
     return true;
 }
 

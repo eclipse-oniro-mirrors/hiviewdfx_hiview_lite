@@ -21,112 +21,119 @@ ParamValue::ParamValue()
 
 ParamValue::ParamValue(uint8_t value)
 {
-    this->value_ = value;
+    this->type_ = TYPE_UINT8;
+    this->u8_ = value;
 }
 
 ParamValue::ParamValue(uint16_t value)
 {
-    this->value_ = value;
+    this->type_ = TYPE_UINT16;
+    this->u16_ = value;
 }
 
 ParamValue::ParamValue(uint32_t value)
 {
-    this->value_ = value;
+    this->type_ = TYPE_UINT32;
+    this->u32_ = value;
 }
 
 ParamValue::ParamValue(uint64_t value)
 {
-    this->value_ = value;
+    this->type_ = TYPE_UINT64;
+    this->u64_ = value;
 }
 
 ParamValue::ParamValue(const std::string& value)
 {
-    this->value_ = value;
+    this->type_ = TYPE_STRING;
+    this->str_ = value;
 }
 
 ParamValue::ParamValue(const std::vector<uint32_t>& value)
 {
-    this->value_ = value;
+    this->type_ = TYPE_UINT32_VEC;
+    this->u32Vec_ = value;
 }
 
 ParamValue::ParamValue(const std::vector<std::string>& value)
 {
-    this->value_ = value;
+    this->type_ = TYPE_STRING_VEC;
+    this->strVec_ = value;
 }
 
 size_t ParamValue::GetType() const
 {
-    return this->value_.index();
+    return static_cast<size_t>(this->type_);
 }
 
 uint8_t ParamValue::GetUint8() const
 {
-    return IsUint8() ? std::get<uint8_t>(this->value_) : DEFAULT_UINT8;
+    return IsUint8() ? this->u8_ : DEFAULT_UINT8;
 }
 
 uint16_t ParamValue::GetUint16() const
 {
-    return IsUint16() ? std::get<uint16_t>(this->value_) : DEFAULT_UINT16;
+    return IsUint16() ? this->u16_ : DEFAULT_UINT16;
 }
 
 uint32_t ParamValue::GetUint32() const
 {
-    return IsUint32() ? std::get<uint32_t>(this->value_) : DEFAULT_UINT32;
+    return IsUint32() ? this->u32_ : DEFAULT_UINT32;
 }
 
 uint64_t ParamValue::GetUint64() const
 {
-    return IsUint64() ? std::get<uint64_t>(this->value_) : DEFAULT_UINT64;
+    return IsUint64() ? this->u64_ : DEFAULT_UINT64;
 }
 
 std::string ParamValue::GetString() const
 {
-    return IsString() ? std::get<std::string>(this->value_) : DEFAULT_STRING;
+    return IsString() ? this->str_ : std::string(DEFAULT_STRING);
 }
 
 std::vector<uint32_t> ParamValue::GetUint32Vec() const
 {
-    return IsUint32Vec() ? std::get<std::vector<uint32_t>>(this->value_) : DEFAULT_UINT32_VEC;
+    return IsUint32Vec() ? this->u32Vec_ : std::vector<uint32_t>();
 }
 
 std::vector<std::string> ParamValue::GetStringVec() const
 {
-    return IsStringVec() ? std::get<std::vector<std::string>>(this->value_) : DEFAULT_STRING_VEC;
+    return IsStringVec() ? this->strVec_ : std::vector<std::string>();
 }
 
 bool ParamValue::IsUint8() const
 {
-    return std::get_if<uint8_t>(&this->value_) != nullptr;
+    return this->type_ == TYPE_UINT8;
 }
 
 bool ParamValue::IsUint16() const
 {
-    return std::get_if<uint16_t>(&this->value_) != nullptr;
+    return this->type_ == TYPE_UINT16;
 }
 
 bool ParamValue::IsUint32() const
 {
-    return std::get_if<uint32_t>(&this->value_) != nullptr;
+    return this->type_ == TYPE_UINT32;
 }
 
 bool ParamValue::IsUint64() const
 {
-    return std::get_if<uint64_t>(&this->value_) != nullptr;
+    return this->type_ == TYPE_UINT64;
 }
 
 bool ParamValue::IsString() const
 {
-    return std::get_if<std::string>(&this->value_) != nullptr;
+    return this->type_ == TYPE_STRING;
 }
 
 bool ParamValue::IsUint32Vec() const
 {
-    return std::get_if<std::vector<uint32_t>>(&this->value_) != nullptr;
+    return this->type_ == TYPE_UINT32_VEC;
 }
 
 bool ParamValue::IsStringVec() const
 {
-    return std::get_if<std::vector<std::string>>(&this->value_) != nullptr;
+    return this->type_ == TYPE_STRING_VEC;
 }
 } // namespace HiviewDFX
 } // namespace OHOS

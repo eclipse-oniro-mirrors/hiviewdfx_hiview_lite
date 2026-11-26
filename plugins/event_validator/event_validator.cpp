@@ -62,8 +62,8 @@ void EventValidator::InitEventVerifyUtil(HiviewContext* context)
 void EventValidator::InitController(HiviewContext* context)
 {
     std::string workPath = context->GetHiViewDirectory(HiviewContext::DirectoryType::WORK_DIRECTORY);
-    controller_ = std::make_unique<DailyController>(
-        workPath, HiViewConfigUtil::GetConfigFilePath(THRESHOLD_CONFIG_FILE_NAME));
+    controller_.reset(new DailyController(
+        workPath, HiViewConfigUtil::GetConfigFilePath(THRESHOLD_CONFIG_FILE_NAME)));
 }
 
 void EventValidator::OnUnload()

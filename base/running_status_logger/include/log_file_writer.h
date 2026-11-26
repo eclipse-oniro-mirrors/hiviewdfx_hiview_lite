@@ -32,6 +32,10 @@ struct LogStrategy {
 
     // the size limit of a single log file
     uint64_t singleFileMaxSize = 0;
+
+    LogStrategy() {}
+    LogStrategy(const std::string& prefix, size_t maxCnt, uint64_t maxSize)
+        : fileNamePrefix(prefix), fileMaxCnt(maxCnt), singleFileMaxSize(maxSize) {}
 };
 
 class LogFileWriter {

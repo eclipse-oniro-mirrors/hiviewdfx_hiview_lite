@@ -53,36 +53,55 @@ constexpr unsigned int NON_TAG_BYTE_BOUND = (1 << NON_TAG_BYTE_OFFSET);
 constexpr unsigned int NON_TAG_BYTE_MASK = (NON_TAG_BYTE_BOUND - 1);
 
 template<typename T>
-inline static constexpr bool isUnsignedNum = std::is_same_v<std::decay_t<T>, std::uint8_t> ||
-    std::is_same_v<std::decay_t<T>, std::uint16_t> || std::is_same_v<std::decay_t<T>, std::uint32_t> ||
-    std::is_same_v<std::decay_t<T>, uint64_t>;
+struct DecayedType {
+    typedef typename std::decay<T>::type type;
+};
+
+template<typename T, typename U>
+struct IsSameDecayed : std::integral_constant<bool,
+    std::is_same<typename DecayedType<T>::type, typename DecayedType<U>::type>::value> {};
 
 template<typename T>
-inline static constexpr bool isSignedNum = std::is_same_v<std::decay_t<T>, std::int8_t> ||
-    std::is_same_v<std::decay_t<T>, std::int16_t> || std::is_same_v<std::decay_t<T>, std::int32_t> ||
-    std::is_same_v<std::decay_t<T>, int64_t>;
+struct IsUnsignedNum : std::integral_constant<bool,
+    IsSameDecayed<T, std::uint8_t>::value || IsSameDecayed<T, std::uint16_t>::value ||
+    IsSameDecayed<T, std::uint32_t>::value || IsSameDecayed<T, uint64_t>::value> {};
 
 template<typename T>
-inline static constexpr bool isFloatingPointNum = std::is_same_v<std::decay_t<T>, float> ||
-    std::is_same_v<std::decay_t<T>, double>;
+struct IsSignedNum : std::integral_constant<bool,
+    IsSameDecayed<T, std::int8_t>::value || IsSameDecayed<T, std::int16_t>::value ||
+    IsSameDecayed<T, std::int32_t>::value || IsSameDecayed<T, int64_t>::value> {};
 
 template<typename T>
-inline static constexpr bool isString = std::is_same_v<std::decay_t<T>, std::string> ||
-    std::is_same_v<std::decay_t<T>, const char*>;
+struct IsFloatingPointNum : std::integral_constant<bool,
+    IsSameDecayed<T, float>::value || IsSameDecayed<T, double>::value> {};
 
 template<typename T>
-inline static constexpr bool isUnsignedNumArray = std::is_same_v<std::decay_t<T>, std::vector<uint8_t>> ||
-    std::is_same_v<std::decay_t<T>, std::vector<uint16_t>> ||
-    std::is_same_v<std::decay_t<T>, std::vector<uint32_t>> || std::is_same_v<std::decay_t<T>, std::vector<uint64_t>>;
+struct IsString : std::integral_constant<bool,
+    IsSameDecayed<T, std::string>::value || IsSameDecayed<T, const char*>::value> {};
 
 template<typename T>
-inline static constexpr bool isSignedNumArray = std::is_same_v<std::decay_t<T>, std::vector<int8_t>> ||
-    std::is_same_v<std::decay_t<T>, std::vector<int16_t>> ||
-    std::is_same_v<std::decay_t<T>, std::vector<int32_t>> || std::is_same_v<std::decay_t<T>, std::vector<int64_t>>;
+struct IsUnsignedNumArray : std::integral_constant<bool,
+    IsSameDecayed<T, std::vector<uint8_t>>::value || IsSameDecayed<T, std::vector<uint16_t>>::value ||
+    IsSameDecayed<T, std::vector<uint32_t>>::value || IsSameDecayed<T, std::vector<uint64_t>>::value> {};
 
 template<typename T>
-inline static constexpr bool isFloatingPointNumArray = std::is_same_v<std::decay_t<T>, std::vector<float>> ||
-    std::is_same_v<std::decay_t<T>, std::vector<double>>;
+struct IsSignedNumArray : std::integral_constant<bool,
+    IsSameDecayed<T, std::vector<int8_t>>::value || IsSameDecayed<T, std::vector<int16_t>>::value ||
+    IsSameDecayed<T, std::vector<int32_t>>::value || IsSameDecayed<T, std::vector<int64_t>>::value> {};
+
+template<typename T>
+struct IsFloatingPointNumArray : std::integral_constant<bool,
+    IsSameDecayed<T, std::vector<float>>::value || IsSameDecayed<T, std::vector<double>>::value> {};
+
+template<typename T>
+struct IsNumericValue : std::integral_constant<bool,
+    IsSignedNum<T>::value || IsUnsignedNum<T>::value || IsFloatingPointNum<T>::value ||
+    IsSameDecayed<T, bool>::value> {};
+
+template<typename T>
+struct IsNumericVector : std::integral_constant<bool,
+    IsSameDecayed<T, std::vector<bool>>::value || IsSignedNumArray<T>::value ||
+    IsUnsignedNumArray<T>::value || IsFloatingPointNumArray<T>::value> {};
 
 #pragma pack(1)
 struct HiSysEventHeader {

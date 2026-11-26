@@ -33,6 +33,10 @@ struct ExportDetailRecord {
 
     // update when export task is finished
     int64_t exportedMaxSeq = INVALID_SEQ_VAL;
+
+    ExportDetailRecord() = default;
+    ExportDetailRecord(const std::string& name, int64_t enabledSeq, int64_t maxSeq)
+        : moduleName(name), exportEnabledSeq(enabledSeq), exportedMaxSeq(maxSeq) {}
 };
 
 class ExportDbStorage {

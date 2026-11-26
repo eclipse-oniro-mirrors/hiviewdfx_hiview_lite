@@ -120,7 +120,7 @@ void WriteCountOverThresholdEvent(std::shared_ptr<DOMAIN_INFO_MAP>& sysEventDefM
 }
 
 bool GetEventInCache(std::shared_ptr<DOMAIN_INFO_MAP> sysEventDefMap, const std::string& domain,
-    const std::string& name, std::optional<BaseInfo>& outBaseInfo)
+    const std::string& name, std::shared_ptr<BaseInfo>& outBaseInfo)
 {
     auto domainIter = sysEventDefMap->find(domain);
     if (domainIter == sysEventDefMap->end()) {
@@ -137,7 +137,7 @@ bool GetEventInCache(std::shared_ptr<DOMAIN_INFO_MAP> sysEventDefMap, const std:
 }
 
 EventJsonParser::EventJsonParser(): sysEventDefMap_(std::make_shared<DOMAIN_INFO_MAP>()),
-    domainJsonParser_(std::make_unique<DomainJsonParser>())
+    domainJsonParser_(new DomainJsonParser())
 {
 }
 
@@ -148,36 +148,36 @@ EventJsonParser::~EventJsonParser()
 std::string EventJsonParser::GetTagByDomainAndName(const std::string& domain, const std::string& name)
 {
     auto baseInfo = GetDefinedBaseInfoByDomainName(domain, name);
-    return baseInfo.has_value() ? (baseInfo->tag == nullptr ? "" :  *(baseInfo->tag)) : "";
+    return baseInfo != nullptr ? (baseInfo->tag == nullptr ? "" :  *(baseInfo->tag)) : "";
 }
 
 uint8_t EventJsonParser::GetTypeByDomainAndName(const std::string& domain, const std::string& name)
 {
     auto baseInfo = GetDefinedBaseInfoByDomainName(domain, name);
-    return baseInfo.has_value() ? baseInfo->keyConfig.GetType() : INVALID_EVENT_TYPE;
+    return baseInfo != nullptr ? baseInfo->keyConfig.GetType() : INVALID_EVENT_TYPE;
 }
 
 bool EventJsonParser::GetPreserveByDomainAndName(const std::string& domain, const std::string& name)
 {
     auto baseInfo = GetDefinedBaseInfoByDomainName(domain, name);
-    return baseInfo.has_value() ? baseInfo->keyConfig.preserve : DEFAULT_PRESERVE_VAL;
+    return baseInfo != nullptr ? baseInfo->keyConfig.preserve : DEFAULT_PRESERVE_VAL;
 }
 
-std::optional<BaseInfo> EventJsonParser::GetDefinedBaseInfoByDomainName(const std::string& domain,
+std::shared_ptr<BaseInfo> EventJsonParser::GetDefinedBaseInfoByDomainName(const std::string& domain,
     const std::string& name)
 {
     std::unique_lock<ffrt::mutex> uniqueLock(defMtx_);
-    std::optional<BaseInfo> baseInfo;
+    std::shared_ptr<BaseInfo> baseInfo;
     if (GetEventInCache(sysEventDefMap_, domain, name, baseInfo)) {
         return baseInfo;
     }
 
     Json::Value domainJson;
     if (!domainJsonParser_->ParseDomainJsonFromFile(domain, domainJson)) {
-        return std::nullopt;
+        return nullptr;
     }
 
-    std::pair<std::string, std::optional<BaseInfo>> eventItem(name, std::nullopt);
+    std::pair<std::string, std::shared_ptr<BaseInfo>> eventItem(name, nullptr);
     NAME_INFO_MAP allEvents = ParseEventNameConfig(domain, domainJson);
     auto eventIter = allEvents.find(name);
     if (eventIter != allEvents.end()) {
@@ -297,7 +297,7 @@ NAME_INFO_MAP EventJsonParser::ParseEventNameConfig(const std::string& domain, c
         if (PrivacyManager::IsAllowed(domain, baseInfo.keyConfig.GetType(), baseInfo.keyConfig.GetLevel(),
             baseInfo.keyConfig.privacy)) {
             baseInfo.disallowParams = ParseEventParamInfo(eventContent);
-            allNames[eventName] = baseInfo;
+            allNames[eventName] = std::make_shared<BaseInfo>(baseInfo);
         } else {
             HIVIEW_LOGD("not allowed event: %{public}s | %{public}s", domain.c_str(), eventName.c_str());
         }
@@ -380,9 +380,9 @@ void EventJsonParser::GetAllCollectEvents(ExportEventList& list, int16_t reportI
         NAME_INFO_MAP allEvents = ParseEventNameConfig(domainName, domainJson);
         for (auto it = allEvents.cbegin(); it != allEvents.cend(); it++) {
             std::string eventName = it->first;
-            std::optional<BaseInfo> baseInfo = it->second;
-            if (baseInfo.has_value()) {
-                AddEventToExportList(list, domainName, eventName, baseInfo.value(), reportInterval);
+            std::shared_ptr<BaseInfo> baseInfo = it->second;
+            if (baseInfo != nullptr) {
+                AddEventToExportList(list, domainName, eventName, *baseInfo, reportInterval);
             }
         }
     }

@@ -59,7 +59,7 @@ void EventDispatchQueue::Start()
 {
     std::unique_lock<ffrt::mutex> lock(mutexLock_);
     if (!isRunning_) {
-        ffrtQueue_ = std::make_unique<ffrt::queue>(threadName_.c_str());
+        ffrtQueue_.reset(new ffrt::queue(threadName_.c_str()));
         isRunning_ = true;
     }
 }

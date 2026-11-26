@@ -62,7 +62,7 @@ std::string FieldValue::GetString() const
     if (Index() == NUMBER) {
         return "";
     }
-    return std::get<STRING>(val_);
+    return strVal_;
 }
 
 FieldNumber FieldValue::GetFieldNumber() const
@@ -71,20 +71,20 @@ FieldNumber FieldValue::GetFieldNumber() const
         FieldNumber number(0);
         return number; // default
     }
-    return std::get<NUMBER>(val_);
+    return numVal_;
 }
 
 std::string FieldValue::FormatAsString() const
 {
     if (Index() == STRING) {
-        return std::get<STRING>(val_);
+        return strVal_;
     }
-    return std::get<NUMBER>(val_).FormatAsString();
+    return numVal_.FormatAsString();
 }
 
 FieldValue::ValueType FieldValue::Index() const
 {
-    return FieldValue::ValueType(val_.index());
+    return isStr_ ? STRING : NUMBER;
 }
 
 bool FieldValue::operator==(const FieldValue& fieldValue) const
@@ -290,17 +290,17 @@ bool FieldNumber::operator>=(const FieldNumber& fieldNum) const
 std::string FieldNumber::FormatAsString() const
 {
     if (Index() == DOUBLE) {
-        return std::to_string(std::get<DOUBLE>(val_));
+        return std::to_string(val_.d);
     }
     if (Index() == UINT) {
-        return std::to_string(std::get<UINT>(val_));
+        return std::to_string(val_.u);
     }
-    return std::to_string(std::get<INT>(val_));
+    return std::to_string(val_.i);
 }
 
 FieldNumber::ValueType FieldNumber::Index() const
 {
-    return FieldNumber::ValueType(val_.index());
+    return static_cast<FieldNumber::ValueType>(val_.idx);
 }
 
 Cond &Cond::And(const Cond &cond)

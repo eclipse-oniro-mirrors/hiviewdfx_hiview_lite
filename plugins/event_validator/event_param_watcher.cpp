@@ -54,13 +54,13 @@ void EventParamWatcher::Init()
 
 std::string EventParamWatcher::GetTestType()
 {
-    std::shared_lock<std::shared_mutex> lock(testTypeMutex_);
+    std::lock_guard<std::mutex> lock(testTypeMutex_);
     return testType_;
 }
 
 void EventParamWatcher::UpdateTestType(const std::string& testType)
 {
-    std::unique_lock<std::shared_mutex> lock(testTypeMutex_);
+    std::unique_lock<std::mutex> lock(testTypeMutex_);
     testType_ = testType;
 }
 } // namespace HiviewDFX

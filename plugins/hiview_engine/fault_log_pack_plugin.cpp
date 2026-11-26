@@ -152,7 +152,7 @@ void FaultLogPackPlugin::OnLoad()
     ThresholdGuard::GetInstance().Init();
     FileUtil::ForceRemoveDirectory(EngineUtils::GetLogPackTempDir(), false);
     RenameTempCaptureLog();
-    ffrtQueue_ = std::make_unique<ffrt::queue>("dft_engine_log_svc");
+    ffrtQueue_.reset(new ffrt::queue("dft_engine_log_svc"));
     auto context = GetHiviewContext();
     if (context != nullptr) {
         context->RegisterUnorderedEventListener(std::static_pointer_cast<FaultLogPackPlugin>(shared_from_this()));

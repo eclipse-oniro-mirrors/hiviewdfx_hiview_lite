@@ -34,7 +34,7 @@ void EngineDelayAction::StartDelayActionTimer(uint64_t delayActionInterval)
 {
     std::lock_guard<ffrt::mutex> lockGuard(mutex_);
     if (ffrtQueue_ == nullptr) {
-        ffrtQueue_ = std::make_unique<ffrt::queue>("eng-util-delayqueue");
+        ffrtQueue_.reset(new ffrt::queue("eng-util-delayqueue"));
     }
     if (delayTaskValid_) {
         ffrtQueue_->cancel(delayTaskHandle_);

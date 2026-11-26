@@ -29,6 +29,11 @@ struct WriteStrategyParam {
     std::string exportDir;
     EventVersion version;
     int32_t uid = 0;
+
+    WriteStrategyParam() = default;
+    WriteStrategyParam(const std::string& name, const std::string& dir,
+        const EventVersion& ver, int32_t id = 0)
+        : moduleName(name), exportDir(dir), version(ver), uid(id) {}
 };
 
 using WroteCallback = std::function<void(const std::string&, const std::string&)>;

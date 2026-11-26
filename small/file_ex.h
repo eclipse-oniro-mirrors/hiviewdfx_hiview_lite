@@ -57,7 +57,7 @@ inline bool LoadStringFromFile(const std::string& filePath, std::string& content
         close(fd);
         return false;
     }
-    const ssize_t len = read(fd, content.data(), fileLength);
+    const ssize_t len = read(fd, &content[0], fileLength);
     close(fd);
     if (len != fileLength) {
         return false;
@@ -82,7 +82,7 @@ inline bool LoadStringFromFd(int fd, std::string& content)
     if (lseek(fd, 0, SEEK_SET) == -1) {
         return false;
     }
-    const ssize_t len = read(fd, content.data(), fileLength);
+    const ssize_t len = read(fd, &content[0], fileLength);
     if (len != fileLength) {
         return false;
     }

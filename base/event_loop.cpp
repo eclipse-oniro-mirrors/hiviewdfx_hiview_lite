@@ -133,7 +133,7 @@ void EventLoop::StartLoop(bool createNewThread)
     }
 
     if (createNewThread) {
-        thread_ = std::make_unique<std::thread>(&EventLoop::Run, this);
+        thread_.reset(new std::thread(&EventLoop::Run, this));
         return;
     }
     // handle loop in current thread cases

@@ -346,13 +346,13 @@ void RawDataBuilderJsonParser::BuilderAppendIntArrayValue(const std::string& key
     if (builder_ == nullptr) {
         return;
     }
-    if (any_of(values.begin(), values.end(), [] (auto& item) {
+    if (any_of(values.begin(), values.end(), [] (const std::string& item) {
         return !item.empty() && item.find(".") != std::string::npos;
     })) {
         BuilderAppendFloatingArrayValue(key, values);
         return;
     }
-    if (any_of(values.begin(), values.end(), [] (auto& item) {
+    if (any_of(values.begin(), values.end(), [] (const std::string& item) {
         return !item.empty() && item.find("-") != std::string::npos;
     })) {
         std::vector<int64_t> i64Values;

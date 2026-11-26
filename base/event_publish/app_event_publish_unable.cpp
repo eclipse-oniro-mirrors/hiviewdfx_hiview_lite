@@ -86,7 +86,7 @@ void AppEventPublisherFactory::UnregisterPublisher(const std::string& name)
 class EventPublish::Impl {};
 
 EventPublish::EventPublish()
-    : impl_(std::make_unique<Impl>())
+    : impl_(new EventPublish::Impl())
 {}
 
 EventPublish::~EventPublish() = default;

@@ -134,20 +134,30 @@ public:
 
 public:
     template<typename T>
-    void SetEventValue(const std::string& key, T value, bool appendValue = false)
+    typename std::enable_if<EventRaw::IsSameDecayed<T, std::string>::value, void>::type
+    SetEventValue(const std::string& key, T value, bool appendValue = false)
     {
         if (!InitBuilder()) {
             return;
         }
-        if constexpr (std::is_same_v<std::decay_t<T>, std::string>) {
-            auto param = builder_->GetValue(key);
-            std::string paramValue;
-            if (appendValue && (param != nullptr) && param->AsString(paramValue)) {
-                paramValue = UnescapeJsonStringValue(paramValue);
-                paramValue.append(value);
-                value = paramValue;
-            }
-            value = EscapeJsonStringValue(value);
+        auto param = builder_->GetValue(key);
+        std::string paramValue;
+        if (appendValue && (param != nullptr) && param->AsString(paramValue)) {
+            paramValue = UnescapeJsonStringValue(paramValue);
+            paramValue.append(value);
+            value = paramValue;
+        }
+        value = EscapeJsonStringValue(value);
+        builder_->AppendValue(key, value);
+        isUpdated_ = true;
+    }
+
+    template<typename T>
+    typename std::enable_if<!EventRaw::IsSameDecayed<T, std::string>::value, void>::type
+    SetEventValue(const std::string& key, T value, bool appendValue = false)
+    {
+        if (!InitBuilder()) {
+            return;
         }
         builder_->AppendValue(key, value);
         isUpdated_ = true;
@@ -206,21 +216,38 @@ public:
 
 public:
     template<typename T>
-    void SetKeyValue(const std::string& key, T value)
+    typename std::enable_if<EventRaw::IsSameDecayed<T, std::vector<std::string>>::value, void>::type
+    SetKeyValue(const std::string& key, T value)
     {
         if (builder_ == nullptr) {
             return;
         }
-        if constexpr (std::is_same_v<std::decay_t<T>, std::vector<std::string>>) {
-            std::vector<std::string> transVal;
-            for (auto item : value) {
-                transVal.emplace_back(EscapeJsonStringValue(item));
-            }
-            builder_->AppendValue(key, transVal);
+        std::vector<std::string> transVal;
+        for (auto item : value) {
+            transVal.push_back(EscapeJsonStringValue(item));
+        }
+        builder_->AppendValue(key, transVal);
+    }
+
+    template<typename T>
+    typename std::enable_if<!EventRaw::IsSameDecayed<T, std::vector<std::string>>::value &&
+        EventRaw::IsSameDecayed<T, std::string>::value, void>::type
+    SetKeyValue(const std::string& key, T value)
+    {
+        if (builder_ == nullptr) {
             return;
         }
-        if constexpr (std::is_same_v<std::decay_t<T>, std::string>) {
-            value = EscapeJsonStringValue(value);
+        value = EscapeJsonStringValue(value);
+        builder_->AppendValue(key, value);
+    }
+
+    template<typename T>
+    typename std::enable_if<!EventRaw::IsSameDecayed<T, std::vector<std::string>>::value &&
+        !EventRaw::IsSameDecayed<T, std::string>::value, void>::type
+    SetKeyValue(const std::string& key, T value)
+    {
+        if (builder_ == nullptr) {
+            return;
         }
         builder_->AppendValue(key, value);
     }

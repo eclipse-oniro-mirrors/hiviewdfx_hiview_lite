@@ -21,7 +21,6 @@
 #include <limits>
 #include <list>
 #include <memory>
-#include <optional>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -43,8 +42,8 @@ constexpr int16_t DEFAULT_REPORT_INTERVAL = 0;
 constexpr uint8_t MINOR_LEVEL_VAL = 0;
 constexpr uint8_t CRITICAL_LEVEL_VAL = 1;
 constexpr int16_t SYS_EVENT_DEF_MAP_MAX_SIZE = 3000;
-inline constexpr char MINOR_LEVEL_STR[] = "MINOR";
-inline constexpr char CRITICAL_LEVEL_STR[] = "CRITICAL";
+constexpr char MINOR_LEVEL_STR[] = "MINOR";
+constexpr char CRITICAL_LEVEL_STR[] = "CRITICAL";
 
 #pragma pack(push, 1)
 struct KeyConfig {
@@ -79,7 +78,7 @@ struct BaseInfo {
 };
 #pragma pack(pop)
 
-using NAME_INFO_MAP = std::unordered_map<std::string, std::optional<BaseInfo>>;
+using NAME_INFO_MAP = std::unordered_map<std::string, std::shared_ptr<BaseInfo>>;
 using DOMAIN_INFO_MAP = std::unordered_map<std::string, NAME_INFO_MAP>;
 using JSON_VALUE_LOOP_HANDLER = std::function<void(const std::string&, const Json::Value&)>;
 using ExportEventList = std::map<std::string, std::vector<std::string>>; // <domain, names>
@@ -92,7 +91,7 @@ public:
     uint8_t GetTypeByDomainAndName(const std::string& domain, const std::string& name);
     bool GetPreserveByDomainAndName(const std::string& domain, const std::string& name);
     void OnConfigUpdate();
-    std::optional<BaseInfo> GetDefinedBaseInfoByDomainName(const std::string& domain, const std::string& name);
+    std::shared_ptr<BaseInfo> GetDefinedBaseInfoByDomainName(const std::string& domain, const std::string& name);
     void GetAllCollectEvents(ExportEventList& list, int16_t reportInterval);
     void ReadDefFile();
 

@@ -31,7 +31,7 @@ std::unique_ptr<HiviewGlobal>& GetOrSetGlobalReference(std::unique_ptr<HiviewGlo
 
 void HiviewGlobal::CreateInstance(HiviewContext& context)
 {
-    auto globalRef = std::make_unique<HiviewGlobal>(context);
+    std::unique_ptr<HiviewGlobal> globalRef(new HiviewGlobal(context));
     GetOrSetGlobalReference(std::move(globalRef));
 }
 

@@ -41,7 +41,7 @@ int main(int argc __UNUSED, char* argv[] __UNUSED)
     }
 
     // start service
-    auto hiviewService = std::make_unique<HiviewService>();
+    std::unique_ptr<HiviewService> hiviewService(new HiviewService());
     hiviewService->StartService();
 
     // start main loop

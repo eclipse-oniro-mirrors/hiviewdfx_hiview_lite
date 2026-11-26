@@ -137,7 +137,7 @@ std::string ThresholdConfigHelper::GetVersionRunMode()
 
 void ThresholdConfigHelper::ReInitConfig()
 {
-    std::unique_lock<std::shared_mutex> lock(configMutex_);
+    std::unique_lock<std::mutex> lock(configMutex_);
     dailySizeMap_.clear();
     weeklySizeMap_.clear();
     InitConfig();
@@ -145,25 +145,25 @@ void ThresholdConfigHelper::ReInitConfig()
 
 int64_t ThresholdConfigHelper::GetMaxTotalSize()
 {
-    std::shared_lock<std::shared_mutex> lock(configMutex_);
+    std::lock_guard<std::mutex> lock(configMutex_);
     return maxTotalSize_;
 }
 
 int64_t ThresholdConfigHelper::GetMaxPackSize()
 {
-    std::shared_lock<std::shared_mutex> lock(configMutex_);
+    std::lock_guard<std::mutex> lock(configMutex_);
     return maxPackSize_;
 }
 
 int64_t ThresholdConfigHelper::GetDailySize(const std::string& domain)
 {
-    std::shared_lock<std::shared_mutex> lock(configMutex_);
+    std::lock_guard<std::mutex> lock(configMutex_);
     return (dailySizeMap_.find(domain) == dailySizeMap_.end()) ? commonDailySize_ : dailySizeMap_[domain];
 }
 
 int64_t ThresholdConfigHelper::GetWeeklySize(const std::string& domain)
 {
-    std::shared_lock<std::shared_mutex> lock(configMutex_);
+    std::lock_guard<std::mutex> lock(configMutex_);
     return (weeklySizeMap_.find(domain) == weeklySizeMap_.end()) ? 0 : weeklySizeMap_[domain];
 }
 }

@@ -83,7 +83,7 @@ uint8_t GetEventTypeFromFileName(const std::string& fileName)
 
 SysEventDatabase::SysEventDatabase()
 {
-    lruCache_ = std::make_unique<SysEventDocLruCache>(DEFAULT_CAPACITY);
+    lruCache_.reset(new SysEventDocLruCache(DEFAULT_CAPACITY));
     SysEventRepeatGuard::RegisterListeningUeSwitch();
 }
 
@@ -118,7 +118,7 @@ std::string SysEventDatabase::GetDatabaseDir()
 
 int SysEventDatabase::Insert(const std::shared_ptr<SysEvent>& event)
 {
-    std::unique_lock<std::shared_mutex> lock(mutex_);
+    std::lock_guard<std::mutex> lock(mutex_);
     std::shared_ptr<SysEventDoc> sysEventDoc = nullptr;
     auto keyOfCache = std::pair<std::string, std::string>(event->domain_, event->eventName_);
     if (lruCache_->Contain(keyOfCache)) {
@@ -138,7 +138,7 @@ void SysEventDatabase::CheckRepeat(SysEvent& event)
 bool SysEventDatabase::Backup(const std::string& zipFilePath)
 {
     HIVIEW_LOGI("start backup.");
-    std::shared_lock<std::shared_mutex> lock(mutex_);
+    std::lock_guard<std::mutex> lock(mutex_);
     std::vector<std::string> domainDirs;
     std::string dbDir(GetDatabaseDir());
     FileUtil::GetDirDirs(dbDir, domainDirs);
@@ -204,7 +204,7 @@ bool SysEventDatabase::Restore(const std::string& zipFilePath, const std::string
 
 void SysEventDatabase::Clear()
 {
-    std::unique_lock<std::shared_mutex> lock(mutex_);
+    std::lock_guard<std::mutex> lock(mutex_);
     ClearFilesMap clearMap;
     GetClearMap(clearMap);
     if (!clearMap.empty()) {
@@ -249,7 +249,7 @@ void SysEventDatabase::Clear()
 
 int SysEventDatabase::Query(SysEventQuery& sysEventQuery, EntryQueue& entries)
 {
-    std::shared_lock<std::shared_mutex> lock(mutex_);
+    std::lock_guard<std::mutex> lock(mutex_);
     FileQueue queryFiles(CompareFileLessFunc);
     const auto& queryArg = sysEventQuery.queryArg_;
     GetQueryFiles(queryArg, queryFiles);
@@ -372,7 +372,7 @@ bool SysEventDatabase::IsContainQueryArg(const std::string& file, const SysEvent
     }
     nameSeqMap[eventName] = eventInfo.seq;
     if (!queryArg.names.empty() && !std::any_of(queryArg.names.begin(), queryArg.names.end(),
-        [&eventName] (auto& item) {
+        [&eventName] (const std::string& item) {
             return item == eventName;
         })) {
         return false;

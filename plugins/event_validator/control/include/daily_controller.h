@@ -34,6 +34,9 @@ private:
         int32_t threshold = 0;
         int32_t count = 0;
         int64_t exceedTime = 0;
+
+        ControlInfo(int32_t th = 0, int32_t c = 0, int64_t t = 0)
+            : threshold(th), count(c), exceedTime(t) {}
     };
 
     void TryToUpdateCacheToDb(int64_t nowTime);

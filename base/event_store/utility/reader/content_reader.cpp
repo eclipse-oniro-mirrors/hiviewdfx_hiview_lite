@@ -127,10 +127,12 @@ int ContentReader::AppendExtraInfo(std::shared_ptr<RawData> rawData, const Event
     if (AppendTag(rawData, eventInfo.tag) == DOC_STORE_SUCCESS) {
         addParamCnt++;
     }
-    if (auto ret = AppendLevel(rawData, eventInfo.level); ret != DOC_STORE_SUCCESS) {
+    int ret = AppendLevel(rawData, eventInfo.level);
+    if (ret != DOC_STORE_SUCCESS) {
         return ret;
     }
-    if (auto ret = AppendSeq(rawData, eventInfo.seq); ret != DOC_STORE_SUCCESS) {
+    ret = AppendSeq(rawData, eventInfo.seq);
+    if (ret != DOC_STORE_SUCCESS) {
         return ret;
     }
     if (!UpdateParamCnt(rawData, addParamCnt)) {

@@ -16,7 +16,7 @@
 #ifndef HIVIEW_PLUGINS_EVENT_PARAM_WATCHER_H
 #define HIVIEW_PLUGINS_EVENT_PARAM_WATCHER_H
 
-#include <shared_mutex>
+#include <mutex>
 #include <string>
 
 namespace OHOS {
@@ -29,7 +29,7 @@ public:
 
 private:
     std::string testType_;
-    mutable std::shared_mutex testTypeMutex_;
+    mutable std::mutex testTypeMutex_;
 };
 } // namespace HiviewDFX
 } // namespace OHOS

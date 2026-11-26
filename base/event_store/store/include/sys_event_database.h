@@ -16,9 +16,9 @@
 #ifndef HIVIEW_BASE_EVENT_STORE_SYS_EVENT_DATABASE_H
 #define HIVIEW_BASE_EVENT_STORE_SYS_EVENT_DATABASE_H
 
+#include <mutex>
 #include <queue>
 #include <memory>
-#include <shared_mutex>
 #include <string>
 
 #include "base_def.h"
@@ -62,7 +62,7 @@ private:
 
     EventQuotaMap quotaMap_;
     std::unique_ptr<SysEventDocLruCache> lruCache_;
-    mutable std::shared_mutex mutex_;
+    mutable std::mutex mutex_;
 }; // SysEventDatabase
 } // EventStore
 } // HiviewDFX

@@ -42,7 +42,7 @@ private:
     std::string GetSequenceFile() const;
 
 private:
-    std::atomic<int64_t> curSeq_ = 0;
+    std::atomic<int64_t> curSeq_ { 0 };
     int64_t startSeq_ = 0; // keep the initial sequence when hiview started, for event restore use
 };
 } // namespace EventStore

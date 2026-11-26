@@ -16,8 +16,8 @@
 #ifndef HIVIEW_BASE_EVENT_REPORT_PARAM_VALUE_H
 #define HIVIEW_BASE_EVENT_REPORT_PARAM_VALUE_H
 
+#include <cstdint>
 #include <string>
-#include <variant>
 #include <vector>
 
 namespace OHOS {
@@ -26,9 +26,9 @@ constexpr uint8_t DEFAULT_UINT8 = 0;
 constexpr uint16_t DEFAULT_UINT16 = 0;
 constexpr uint32_t DEFAULT_UINT32 = 0;
 constexpr uint64_t DEFAULT_UINT64 = 0;
-inline constexpr char DEFAULT_STRING[] = "";
-inline const std::vector<uint32_t> DEFAULT_UINT32_VEC = {};
-inline const std::vector<std::string> DEFAULT_STRING_VEC = {};
+constexpr char DEFAULT_STRING[] = "";
+constexpr uint32_t DEFAULT_UINT32_VEC[] = {0};
+constexpr char DEFAULT_STRING_VEC[] = "";
 
 class ParamValue {
 public:
@@ -60,8 +60,23 @@ public:
     bool IsStringVec() const;
 
 private:
-    std::variant<uint8_t, uint16_t, uint32_t, uint64_t, std::string,
-        std::vector<uint32_t>, std::vector<std::string>> value_;
+    enum ValueType : uint8_t {
+        TYPE_UINT8 = 0,
+        TYPE_UINT16,
+        TYPE_UINT32,
+        TYPE_UINT64,
+        TYPE_STRING,
+        TYPE_UINT32_VEC,
+        TYPE_STRING_VEC
+    };
+    uint8_t type_ = TYPE_UINT8;
+    uint8_t u8_ = 0;
+    uint16_t u16_ = 0;
+    uint32_t u32_ = 0;
+    uint64_t u64_ = 0;
+    std::string str_;
+    std::vector<uint32_t> u32Vec_;
+    std::vector<std::string> strVec_;
 };
 } // namespace HiviewDFX
 } // namespace OHOS

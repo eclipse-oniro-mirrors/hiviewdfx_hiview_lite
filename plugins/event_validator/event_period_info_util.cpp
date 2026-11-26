@@ -52,7 +52,7 @@ void EventPeriodInfoUtil::Init(HiviewContext* context)
         return;
     }
 
-    periodFileOpt_ = std::make_unique<PeriodInfoFileOperator>(context, "event_source_period_count");
+    periodFileOpt_.reset(new PeriodInfoFileOperator(context, "event_source_period_count"));
     periodFileOpt_->ReadPeriodInfoFromFile(SOURCE_PERIOD_INFO_ITEM_CNT,
         [this] (const std::vector<std::string>& infoDetails) {
             uint64_t preserveCnt = 0;

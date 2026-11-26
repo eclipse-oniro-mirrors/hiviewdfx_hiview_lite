@@ -90,77 +90,140 @@ public:
         if (IsBaseInfo(key)) {
             return AppendBaseInfoValue(key, val);
         }
-        if constexpr (isString<T>) {
-            return AppendValue(std::make_shared<StringEncodedParam>(key, val));
-        }
-        if constexpr (isFloatingPointNum<T>) {
-            return AppendValue(std::make_shared<FloatingNumberEncodedParam<double>>(key, static_cast<double>(val)));
-        }
-        if constexpr (std::is_same_v<std::decay_t<T>, bool> || isSignedNum<T>) {
-            return AppendValue(std::make_shared<SignedVarintEncodedParam<int64_t>>(key, static_cast<int64_t>(val)));
-        }
-        if constexpr (isUnsignedNum<T>) {
-            return AppendValue(std::make_shared<UnsignedVarintEncodedParam<uint64_t>>(key,
-                static_cast<uint64_t>(val)));
-        }
-        return AppendArrayValue(key, val);
+        return AppendValueByTag(key, val, typename ValueTagType<T>::type());
     }
 
 private:
+    struct TagString {};
+    struct TagFloating {};
+    struct TagSigned {};
+    struct TagUnsigned {};
+    struct TagArray {};
+
     template<typename T>
-    RawDataBuilder& UpdateType(const T val)
+    struct ValueTagType {
+        typedef typename std::conditional<IsString<T>::value, TagString,
+            typename std::conditional<IsFloatingPointNum<T>::value, TagFloating,
+            typename std::conditional<IsSameDecayed<T, bool>::value || IsSignedNum<T>::value, TagSigned,
+            typename std::conditional<IsUnsignedNum<T>::value, TagUnsigned, TagArray>::type>::type>::type>::type type;
+    };
+
+    template<typename T>
+    struct ArrayTagType {
+        typedef typename std::conditional<IsSameDecayed<T, std::vector<std::string>>::value, TagString,
+            typename std::conditional<IsFloatingPointNumArray<T>::value, TagFloating,
+            typename std::conditional<IsSameDecayed<T, std::vector<bool>>::value || IsSignedNumArray<T>::value,
+            TagSigned,
+            typename std::conditional<IsUnsignedNumArray<T>::value, TagUnsigned, TagArray>::type>::type>::type>::type
+            type;
+    };
+
+    template<typename T>
+    RawDataBuilder& AppendValueByTag(const std::string& key, T val, TagString)
     {
-        if constexpr (isUnsignedNum<T>) {
-            return AppendType(static_cast<int>(val));
-        }
+        return AppendValue(std::make_shared<StringEncodedParam>(key, std::string(val)));
+    }
+
+    template<typename T>
+    RawDataBuilder& AppendValueByTag(const std::string& key, T val, TagFloating)
+    {
+        return AppendValue(std::make_shared<FloatingNumberEncodedParam<double>>(key, static_cast<double>(val)));
+    }
+
+    template<typename T>
+    RawDataBuilder& AppendValueByTag(const std::string& key, T val, TagSigned)
+    {
+        return AppendValue(std::make_shared<SignedVarintEncodedParam<int64_t>>(key, static_cast<int64_t>(val)));
+    }
+
+    template<typename T>
+    RawDataBuilder& AppendValueByTag(const std::string& key, T val, TagUnsigned)
+    {
+        return AppendValue(std::make_shared<UnsignedVarintEncodedParam<uint64_t>>(key,
+            static_cast<uint64_t>(val)));
+    }
+
+    template<typename T>
+    RawDataBuilder& AppendValueByTag(const std::string& key, T val, TagArray)
+    {
+        return AppendArrayValue(key, val);
+    }
+
+    template<typename T>
+    typename std::enable_if<IsUnsignedNum<T>::value, RawDataBuilder&>::type UpdateType(const T val)
+    {
+        return AppendType(static_cast<int>(val));
+    }
+
+    template<typename T>
+    typename std::enable_if<!IsUnsignedNum<T>::value, RawDataBuilder&>::type UpdateType(const T)
+    {
         return *this;
     }
 
     template<typename T>
-    RawDataBuilder& UpdateUid(const T val)
+    typename std::enable_if<IsUnsignedNum<T>::value, RawDataBuilder&>::type UpdateUid(const T val)
     {
-        if constexpr (isUnsignedNum<T>) {
-            return AppendUid(static_cast<uint32_t>(val));
-        }
+        return AppendUid(static_cast<uint32_t>(val));
+    }
+
+    template<typename T>
+    typename std::enable_if<!IsUnsignedNum<T>::value, RawDataBuilder&>::type UpdateUid(const T)
+    {
         return *this;
     }
 
     template<typename T>
-    RawDataBuilder& UpdateLog(const T val)
+    typename std::enable_if<IsUnsignedNum<T>::value, RawDataBuilder&>::type UpdateLog(const T val)
     {
-        if constexpr (isUnsignedNum<T>) {
-            return AppendLog(static_cast<uint8_t>(val));
-        }
+        return AppendLog(static_cast<uint8_t>(val));
+    }
+
+    template<typename T>
+    typename std::enable_if<!IsUnsignedNum<T>::value, RawDataBuilder&>::type UpdateLog(const T)
+    {
         return *this;
     }
 
     template<typename T>
-    RawDataBuilder& UpdatePid(const T val)
+    typename std::enable_if<IsUnsignedNum<T>::value, RawDataBuilder&>::type UpdatePid(const T val)
     {
-        if constexpr (isUnsignedNum<T>) {
-            return AppendPid(static_cast<uint32_t>(val));
-        }
+        return AppendPid(static_cast<uint32_t>(val));
+    }
+
+    template<typename T>
+    typename std::enable_if<!IsUnsignedNum<T>::value, RawDataBuilder&>::type UpdatePid(const T)
+    {
         return *this;
     }
 
     template<typename T>
-    RawDataBuilder& UpdateTid(const T val)
+    typename std::enable_if<IsUnsignedNum<T>::value, RawDataBuilder&>::type UpdateTid(const T val)
     {
-        if constexpr (isUnsignedNum<T>) {
-            return AppendTid(static_cast<uint32_t>(val));
-        }
+        return AppendTid(static_cast<uint32_t>(val));
+    }
+
+    template<typename T>
+    typename std::enable_if<!IsUnsignedNum<T>::value, RawDataBuilder&>::type UpdateTid(const T)
+    {
         return *this;
     }
 
     template<typename T>
-    RawDataBuilder& UpdateId(const T val)
+    typename std::enable_if<IsString<T>::value, RawDataBuilder&>::type UpdateId(const T val)
     {
-        if constexpr (isString<T>) {
-            return AppendId(val);
-        }
-        if constexpr (isUnsignedNum<T>) {
-            return AppendId(static_cast<uint64_t>(val));
-        }
+        return AppendId(val);
+    }
+
+    template<typename T>
+    typename std::enable_if<IsUnsignedNum<T>::value, RawDataBuilder&>::type UpdateId(const T val)
+    {
+        return AppendId(static_cast<uint64_t>(val));
+    }
+
+    template<typename T>
+    typename std::enable_if<!IsString<T>::value && !IsUnsignedNum<T>::value, RawDataBuilder&>::type UpdateId(const T)
+    {
         return *this;
     }
 
@@ -173,146 +236,224 @@ private:
     }
 
     template<typename T>
-    RawDataBuilder& UpdateTraceId(const T val)
+    typename std::enable_if<IsString<T>::value, RawDataBuilder&>::type UpdateTraceId(const T val)
     {
-        if constexpr (isString<T>) {
-            uint64_t traceId = 0;
-            TransHexStrToNum(val, traceId);
-            return AppendTraceId(traceId);
-        }
-        if constexpr (isUnsignedNum<T>) {
-            return AppendTraceId(static_cast<uint64_t>(val));
-        }
+        uint64_t traceId = 0;
+        TransHexStrToNum(val, traceId);
+        return AppendTraceId(traceId);
+    }
+
+    template<typename T>
+    typename std::enable_if<IsUnsignedNum<T>::value, RawDataBuilder&>::type UpdateTraceId(const T val)
+    {
+        return AppendTraceId(static_cast<uint64_t>(val));
+    }
+
+    template<typename T>
+    typename std::enable_if<!IsString<T>::value && !IsUnsignedNum<T>::value, RawDataBuilder&>::type
+    UpdateTraceId(const T)
+    {
         return *this;
     }
 
     template<typename T>
-    RawDataBuilder& UpdateSpanId(const T val)
+    typename std::enable_if<IsString<T>::value, RawDataBuilder&>::type UpdateSpanId(const T val)
     {
-        if constexpr (isString<T>) {
-            uint32_t spanId = 0;
-            TransHexStrToNum(val, spanId);
-            return AppendSpanId(spanId);
-        }
-        if constexpr (isUnsignedNum<T>) {
-            return AppendSpanId(static_cast<uint32_t>(val));
-        }
+        uint32_t spanId = 0;
+        TransHexStrToNum(val, spanId);
+        return AppendSpanId(spanId);
+    }
+
+    template<typename T>
+    typename std::enable_if<IsUnsignedNum<T>::value, RawDataBuilder&>::type UpdateSpanId(const T val)
+    {
+        return AppendSpanId(static_cast<uint32_t>(val));
+    }
+
+    template<typename T>
+    typename std::enable_if<!IsString<T>::value && !IsUnsignedNum<T>::value, RawDataBuilder&>::type
+    UpdateSpanId(const T)
+    {
         return *this;
     }
 
     template<typename T>
-    RawDataBuilder& UpdatePSpanId(const T val)
+    typename std::enable_if<IsString<T>::value, RawDataBuilder&>::type UpdatePSpanId(const T val)
     {
-        if constexpr (isString<T>) {
-            uint32_t pSpanId = 0;
-            TransHexStrToNum(val, pSpanId);
-            return AppendPSpanId(pSpanId);
-        }
-        if constexpr (isUnsignedNum<T>) {
-            return AppendPSpanId(static_cast<uint32_t>(val));
-        }
+        uint32_t pSpanId = 0;
+        TransHexStrToNum(val, pSpanId);
+        return AppendPSpanId(pSpanId);
+    }
+
+    template<typename T>
+    typename std::enable_if<IsUnsignedNum<T>::value, RawDataBuilder&>::type UpdatePSpanId(const T val)
+    {
+        return AppendPSpanId(static_cast<uint32_t>(val));
+    }
+
+    template<typename T>
+    typename std::enable_if<!IsString<T>::value && !IsUnsignedNum<T>::value, RawDataBuilder&>::type
+    UpdatePSpanId(const T)
+    {
         return *this;
     }
 
     template<typename T>
-    RawDataBuilder& UpdateTraceFlag(const T val)
+    typename std::enable_if<IsUnsignedNum<T>::value, RawDataBuilder&>::type UpdateTraceFlag(const T val)
     {
-        if constexpr (isUnsignedNum<T>) {
-            return AppendTraceFlag(static_cast<uint8_t>(val));
-        }
+        return AppendTraceFlag(static_cast<uint8_t>(val));
+    }
+
+    template<typename T>
+    typename std::enable_if<!IsUnsignedNum<T>::value, RawDataBuilder&>::type UpdateTraceFlag(const T)
+    {
+        return *this;
+    }
+
+    template<typename T>
+    typename std::enable_if<IsString<T>::value, RawDataBuilder&>::type UpdateDomain(const T val)
+    {
+        return AppendDomain(val);
+    }
+
+    template<typename T>
+    typename std::enable_if<!IsString<T>::value, RawDataBuilder&>::type UpdateDomain(const T)
+    {
+        return *this;
+    }
+
+    template<typename T>
+    typename std::enable_if<IsString<T>::value, RawDataBuilder&>::type UpdateName(const T val)
+    {
+        return AppendName(val);
+    }
+
+    template<typename T>
+    typename std::enable_if<!IsString<T>::value, RawDataBuilder&>::type UpdateName(const T)
+    {
+        return *this;
+    }
+
+    template<typename T>
+    typename std::enable_if<IsSameDecayed<T, uint64_t>::value, RawDataBuilder&>::type UpdateTimeStamp(const T val)
+    {
+        return AppendTimeStamp(val);
+    }
+
+    template<typename T>
+    typename std::enable_if<!IsSameDecayed<T, uint64_t>::value, RawDataBuilder&>::type UpdateTimeStamp(const T)
+    {
+        return *this;
+    }
+
+    template<typename T>
+    typename std::enable_if<IsString<T>::value, RawDataBuilder&>::type UpdateTimeZoneStr(const T val)
+    {
+        return AppendTimeZone(val);
+    }
+
+    template<typename T>
+    typename std::enable_if<!IsString<T>::value, RawDataBuilder&>::type UpdateTimeZoneStr(const T)
+    {
         return *this;
     }
 
     template<typename T>
     RawDataBuilder& AppendArrayValue(const std::string& key, T val)
     {
-        if constexpr (std::is_same_v<std::decay_t<T>, std::vector<std::string>>) {
-            return AppendValue(std::make_shared<StringEncodedArrayParam>(key, val));
+        return AppendArrayValueByTag(key, val, typename ArrayTagType<T>::type());
+    }
+
+    template<typename T>
+    RawDataBuilder& AppendArrayValueByTag(const std::string& key, T val, TagString)
+    {
+        return AppendValue(std::make_shared<StringEncodedArrayParam>(key, val));
+    }
+
+    template<typename T>
+    RawDataBuilder& AppendArrayValueByTag(const std::string& key, T val, TagFloating)
+    {
+        std::vector<double> dVector;
+        for (auto item : val) {
+            dVector.push_back(static_cast<double>(item));
         }
-        if constexpr (isFloatingPointNumArray<T>) {
-            std::vector<double> dVector;
-            for (auto item : val) {
-                dVector.emplace_back(static_cast<double>(item));
-            }
-            return AppendValue(std::make_shared<FloatingNumberEncodedArrayParam<double>>(key, dVector));
+        return AppendValue(std::make_shared<FloatingNumberEncodedArrayParam<double>>(key, dVector));
+    }
+
+    template<typename T>
+    RawDataBuilder& AppendArrayValueByTag(const std::string& key, T val, TagSigned)
+    {
+        std::vector<int64_t> i64Vector;
+        for (auto item : val) {
+            i64Vector.push_back(static_cast<int64_t>(item));
         }
-        if constexpr (std::is_same_v<std::decay_t<T>, std::vector<bool>> || isSignedNumArray<T>) {
-            std::vector<int64_t> i64Vector;
-            for (auto item : val) {
-                i64Vector.emplace_back(static_cast<int64_t>(item));
-            }
-            return AppendValue(std::make_shared<SignedVarintEncodedArrayParam<int64_t>>(key, i64Vector));
+        return AppendValue(std::make_shared<SignedVarintEncodedArrayParam<int64_t>>(key, i64Vector));
+    }
+
+    template<typename T>
+    RawDataBuilder& AppendArrayValueByTag(const std::string& key, T val, TagUnsigned)
+    {
+        std::vector<uint64_t> i64Vector;
+        for (auto item : val) {
+            i64Vector.push_back(static_cast<uint64_t>(item));
         }
-        if constexpr (isUnsignedNumArray<T>) {
-            std::vector<uint64_t> i64Vector;
-            for (auto item : val) {
-                i64Vector.emplace_back(static_cast<uint64_t>(item));
-            }
-            return AppendValue(std::make_shared<UnsignedVarintEncodedArrayParam<uint64_t>>(key, i64Vector));
-        }
+        return AppendValue(std::make_shared<UnsignedVarintEncodedArrayParam<uint64_t>>(key, i64Vector));
+    }
+
+    template<typename T>
+    RawDataBuilder& AppendArrayValueByTag(const std::string& key, T, TagArray)
+    {
         return *this;
     }
 
     template<typename T>
     void InitBaseAppendHandlers(std::unordered_map<std::string, std::function<RawDataBuilder&(T)>>& handlers)
     {
-        handlers.emplace(BASE_INFO_KEY_DOMAIN, [this] (T val) -> decltype(auto) {
-            if constexpr (isString<T>) {
-                return this->AppendDomain(val);
-            }
-            return *this;
+        handlers.emplace(BASE_INFO_KEY_DOMAIN, [this] (T val) -> RawDataBuilder& {
+            return this->UpdateDomain(val);
         });
-        handlers.emplace(BASE_INFO_KEY_NAME, [this] (T val) -> decltype(auto) {
-            if constexpr (isString<T>) {
-                return this->AppendName(val);
-            }
-            return *this;
+        handlers.emplace(BASE_INFO_KEY_NAME, [this] (T val) -> RawDataBuilder& {
+            return this->UpdateName(val);
         });
-        handlers.emplace(BASE_INFO_KEY_TYPE, [this] (T val) -> decltype(auto) {
+        handlers.emplace(BASE_INFO_KEY_TYPE, [this] (T val) -> RawDataBuilder& {
             return this->UpdateType(val);
         });
-        handlers.emplace(BASE_INFO_KEY_TIME_STAMP, [this] (T val) -> decltype(auto) {
-            if constexpr (std::is_same_v<std::decay_t<T>, uint64_t>) {
-                return this->AppendTimeStamp(val);
-            }
-            return *this;
+        handlers.emplace(BASE_INFO_KEY_TIME_STAMP, [this] (T val) -> RawDataBuilder& {
+            return this->UpdateTimeStamp(val);
         });
-        handlers.emplace(BASE_INFO_KEY_TIME_ZONE, [this] (T val) -> decltype(auto) {
-            if constexpr (isString<T>) {
-                return this->AppendTimeZone(val);
-            }
-            return *this;
+        handlers.emplace(BASE_INFO_KEY_TIME_ZONE, [this] (T val) -> RawDataBuilder& {
+            return this->UpdateTimeZoneStr(val);
         });
     }
 
     template<typename T>
     void InitIdInfoAppendHandlers(std::unordered_map<std::string, std::function<RawDataBuilder&(T)>>& handlers)
     {
-        handlers.emplace(BASE_INFO_KEY_ID, [this] (T val) -> decltype(auto) {
+        handlers.emplace(BASE_INFO_KEY_ID, [this] (T val) -> RawDataBuilder& {
             return this->UpdateId(val);
         });
-        handlers.emplace(BASE_INFO_KEY_PID, [this] (T val) -> decltype(auto) {
+        handlers.emplace(BASE_INFO_KEY_PID, [this] (T val) -> RawDataBuilder& {
             return this->UpdatePid(val);
         });
-        handlers.emplace(BASE_INFO_KEY_TID, [this] (T val) -> decltype(auto) {
+        handlers.emplace(BASE_INFO_KEY_TID, [this] (T val) -> RawDataBuilder& {
             return this->UpdateTid(val);
         });
-        handlers.emplace(BASE_INFO_KEY_UID, [this] (T val) -> decltype(auto) {
+        handlers.emplace(BASE_INFO_KEY_UID, [this] (T val) -> RawDataBuilder& {
             return this->UpdateUid(val);
         });
-        handlers.emplace(BASE_INFO_KEY_LOG, [this] (T val) -> decltype(auto) {
+        handlers.emplace(BASE_INFO_KEY_LOG, [this] (T val) -> RawDataBuilder& {
             return this->UpdateLog(val);
         });
-        handlers.emplace(BASE_INFO_KEY_TRACE_ID, [this] (T val) -> decltype(auto) {
+        handlers.emplace(BASE_INFO_KEY_TRACE_ID, [this] (T val) -> RawDataBuilder& {
             return this->UpdateTraceId(val);
         });
-        handlers.emplace(BASE_INFO_KEY_SPAN_ID, [this] (T val) -> decltype(auto) {
+        handlers.emplace(BASE_INFO_KEY_SPAN_ID, [this] (T val) -> RawDataBuilder& {
             return this->UpdateSpanId(val);
         });
-        handlers.emplace(BASE_INFO_KEY_PARENT_SPAN_ID, [this] (T val) -> decltype(auto) {
+        handlers.emplace(BASE_INFO_KEY_PARENT_SPAN_ID, [this] (T val) -> RawDataBuilder& {
             return this->UpdatePSpanId(val);
         });
-        handlers.emplace(BASE_INFO_KEY_TRACE_FLAG, [this] (T val) -> decltype(auto) {
+        handlers.emplace(BASE_INFO_KEY_TRACE_FLAG, [this] (T val) -> RawDataBuilder& {
             return this->UpdateTraceFlag(val);
         });
     }
@@ -328,45 +469,149 @@ private:
     }
 
     template<typename T>
+    static typename std::enable_if<IsSameDecayed<T, std::vector<uint64_t>>::value, bool>::type
+    ReadAsUint64Vec(std::shared_ptr<EncodedParam> param, T& val)
+    {
+        param->AsUint64Vec(val);
+        return true;
+    }
+
+    template<typename T>
+    static typename std::enable_if<!IsSameDecayed<T, std::vector<uint64_t>>::value, bool>::type
+    ReadAsUint64Vec(std::shared_ptr<EncodedParam>, T&)
+    {
+        return false;
+    }
+
+    template<typename T>
+    static typename std::enable_if<IsSameDecayed<T, std::vector<int64_t>>::value, bool>::type
+    ReadAsInt64Vec(std::shared_ptr<EncodedParam> param, T& val)
+    {
+        param->AsInt64Vec(val);
+        return true;
+    }
+
+    template<typename T>
+    static typename std::enable_if<!IsSameDecayed<T, std::vector<int64_t>>::value, bool>::type
+    ReadAsInt64Vec(std::shared_ptr<EncodedParam>, T&)
+    {
+        return false;
+    }
+
+    template<typename T>
+    static typename std::enable_if<IsSameDecayed<T, std::vector<double>>::value, bool>::type
+    ReadAsDoubleVec(std::shared_ptr<EncodedParam> param, T& val)
+    {
+        param->AsDoubleVec(val);
+        return true;
+    }
+
+    template<typename T>
+    static typename std::enable_if<!IsSameDecayed<T, std::vector<double>>::value, bool>::type
+    ReadAsDoubleVec(std::shared_ptr<EncodedParam>, T&)
+    {
+        return false;
+    }
+
+    template<typename T>
+    static typename std::enable_if<IsSameDecayed<T, std::vector<std::string>>::value, bool>::type
+    ReadAsStringVec(std::shared_ptr<EncodedParam> param, T& val)
+    {
+        param->AsStringVec(val);
+        return true;
+    }
+
+    template<typename T>
+    static typename std::enable_if<!IsSameDecayed<T, std::vector<std::string>>::value, bool>::type
+    ReadAsStringVec(std::shared_ptr<EncodedParam>, T&)
+    {
+        return false;
+    }
+
+    template<typename T>
     bool GetArrayValueByKey(std::shared_ptr<EncodedParam> encodedParam, T& val)
     {
         std::unordered_map<DataCodedType,
             std::function<bool(std::shared_ptr<EncodedParam>, T&)>> getFuncs = {
             {DataCodedType::UNSIGNED_VARINT_ARRAY, [] (std::shared_ptr<EncodedParam> param, T& val) {
-                    if constexpr (std::is_same_v<std::decay_t<T>, std::vector<uint64_t>>) {
-                        param->AsUint64Vec(val);
-                        return true;
-                    }
-                    return false;
+                    return ReadAsUint64Vec(param, val);
                 }
             },
             {DataCodedType::SIGNED_VARINT_ARRAY, [] (std::shared_ptr<EncodedParam> param, T& val) {
-                    if constexpr (std::is_same_v<std::decay_t<T>, std::vector<int64_t>>) {
-                        param->AsInt64Vec(val);
-                        return true;
-                    }
-                    return false;
+                    return ReadAsInt64Vec(param, val);
                 }
             },
             {DataCodedType::FLOATING_ARRAY, [] (std::shared_ptr<EncodedParam> param, T& val) {
-                    if constexpr (std::is_same_v<std::decay_t<T>, std::vector<double>>) {
-                        param->AsDoubleVec(val);
-                        return true;
-                    }
-                    return false;
+                    return ReadAsDoubleVec(param, val);
                 }
             },
             {DataCodedType::DSTRING_ARRAY, [] (std::shared_ptr<EncodedParam> param, T& val) {
-                    if constexpr (std::is_same_v<std::decay_t<T>, std::vector<std::string>>) {
-                        param->AsStringVec(val);
-                        return true;
-                    }
-                    return false;
+                    return ReadAsStringVec(param, val);
                 }
             }
         };
         auto iter = getFuncs.find(encodedParam->GetDataCodedType());
         return (iter == getFuncs.end()) ? false : iter->second(encodedParam, val);
+    }
+
+    template<typename T>
+    static typename std::enable_if<IsSameDecayed<T, uint64_t>::value, bool>::type
+    ReadAsUint64(std::shared_ptr<EncodedParam> param, T& val)
+    {
+        param->AsUint64(val);
+        return true;
+    }
+
+    template<typename T>
+    static typename std::enable_if<!IsSameDecayed<T, uint64_t>::value, bool>::type
+    ReadAsUint64(std::shared_ptr<EncodedParam>, T&)
+    {
+        return false;
+    }
+
+    template<typename T>
+    static typename std::enable_if<IsSameDecayed<T, int64_t>::value, bool>::type
+    ReadAsInt64(std::shared_ptr<EncodedParam> param, T& val)
+    {
+        param->AsInt64(val);
+        return true;
+    }
+
+    template<typename T>
+    static typename std::enable_if<!IsSameDecayed<T, int64_t>::value, bool>::type
+    ReadAsInt64(std::shared_ptr<EncodedParam>, T&)
+    {
+        return false;
+    }
+
+    template<typename T>
+    static typename std::enable_if<IsSameDecayed<T, double>::value, bool>::type
+    ReadAsDouble(std::shared_ptr<EncodedParam> param, T& val)
+    {
+        param->AsDouble(val);
+        return true;
+    }
+
+    template<typename T>
+    static typename std::enable_if<!IsSameDecayed<T, double>::value, bool>::type
+    ReadAsDouble(std::shared_ptr<EncodedParam>, T&)
+    {
+        return false;
+    }
+
+    template<typename T>
+    static typename std::enable_if<IsSameDecayed<T, std::string>::value, bool>::type
+    ReadAsString(std::shared_ptr<EncodedParam> param, T& val)
+    {
+        param->AsString(val);
+        return true;
+    }
+
+    template<typename T>
+    static typename std::enable_if<!IsSameDecayed<T, std::string>::value, bool>::type
+    ReadAsString(std::shared_ptr<EncodedParam>, T&)
+    {
+        return false;
     }
 
     template<typename T>
@@ -378,49 +623,38 @@ private:
         }
         std::unordered_map<DataCodedType, std::function<bool(std::shared_ptr<EncodedParam>, T&)>> getFuncs = {
             {DataCodedType::UNSIGNED_VARINT, [] (std::shared_ptr<EncodedParam> param, T& val) {
-                    if constexpr (std::is_same_v<std::decay_t<T>, uint64_t>) {
-                        param->AsUint64(val);
-                        return true;
-                    }
-                    return false;
+                    return ReadAsUint64(param, val);
                 }
             },
             {DataCodedType::SIGNED_VARINT, [] (std::shared_ptr<EncodedParam> param, T& val) {
-                    if constexpr (std::is_same_v<std::decay_t<T>, int64_t>) {
-                        param->AsInt64(val);
-                        return true;
-                    }
-                    return false;
+                    return ReadAsInt64(param, val);
                 }
             },
             {DataCodedType::FLOATING, [] (std::shared_ptr<EncodedParam> param, T& val) {
-                    if constexpr (std::is_same_v<std::decay_t<T>, double>) {
-                        param->AsDouble(val);
-                        return true;
-                    }
-                    return false;
+                    return ReadAsDouble(param, val);
                 }
             },
             {DataCodedType::DSTRING, [] (std::shared_ptr<EncodedParam> param, T& val) {
-                    if constexpr (isString<T>) {
-                        param->AsString(val);
-                        return true;
-                    }
-                    return false;
+                    return ReadAsString(param, val);
                 }
             }
         };
         auto iter = getFuncs.find(encodedParam->GetDataCodedType());
-        return (iter == getFuncs.end()) ? GetArrayValueByKey(encodedParam, val) : iter->second(encodedParam, val);\
+        return (iter == getFuncs.end()) ? GetArrayValueByKey(encodedParam, val) : iter->second(encodedParam, val);
     }
 
     template<typename T, typename V>
-    bool ParseAndSetTraceInfo(T& to, V from)
+    typename std::enable_if<IsSameDecayed<T, std::string>::value, bool>::type
+    ParseAndSetTraceInfo(T& to, V from)
     {
-        if constexpr (std::is_same_v<std::decay_t<T>, std::string>) {
-            to = TransNumToHexStr(from);
-            return true;
-        }
+        to = TransNumToHexStr(from);
+        return true;
+    }
+
+    template<typename T, typename V>
+    typename std::enable_if<!IsSameDecayed<T, std::string>::value, bool>::type
+    ParseAndSetTraceInfo(T& to, V from)
+    {
         return ParseValue(to, from);
     }
 
@@ -476,40 +710,67 @@ private:
     }
 
     template<typename T, typename V>
-    bool ParseValue(T& to, V from)
+    typename std::enable_if<IsSameDecayed<T, V>::value, bool>::type
+    ParseValue(T& to, V from)
     {
-        if constexpr (std::is_same_v<std::decay_t<T>, std::decay_t<V>>) {
-            to = from;
-            return true;
-        }
-        if constexpr ((isSignedNum<T> && isSignedNum<V>) || (isUnsignedNum<T> && isUnsignedNum<V>)) {
-            to = static_cast<std::decay_t<T>>(from);
-            return true;
-        }
+        to = from;
+        return true;
+    }
+
+    template<typename T, typename V>
+    typename std::enable_if<!IsSameDecayed<T, V>::value &&
+        ((IsSignedNum<T>::value && IsSignedNum<V>::value) ||
+        (IsUnsignedNum<T>::value && IsUnsignedNum<V>::value)), bool>::type
+    ParseValue(T& to, V from)
+    {
+        to = static_cast<typename DecayedType<T>::type>(from);
+        return true;
+    }
+
+    template<typename T, typename V>
+    typename std::enable_if<!IsSameDecayed<T, V>::value &&
+        !((IsSignedNum<T>::value && IsSignedNum<V>::value) ||
+        (IsUnsignedNum<T>::value && IsUnsignedNum<V>::value)), bool>::type
+    ParseValue(T&, V)
+    {
         return false;
     }
 
     template<typename T>
-    bool ParseTimeZoneFromHeader(T& val)
+    typename std::enable_if<IsUnsignedNum<T>::value, bool>::type
+    ParseTimeZoneFromHeader(T& val)
     {
-        if constexpr (isUnsignedNum<T>) {
-            val = static_cast<std::decay_t<T>>(header_.timeZone);
-            return true;
-        }
-        if constexpr (isString<T>) {
-            val = ParseTimeZone(header_.timeZone);
-            return true;
-        }
+        val = static_cast<typename DecayedType<T>::type>(header_.timeZone);
+        return true;
+    }
+
+    template<typename T>
+    typename std::enable_if<IsString<T>::value, bool>::type
+    ParseTimeZoneFromHeader(T& val)
+    {
+        val = ParseTimeZone(header_.timeZone);
+        return true;
+    }
+
+    template<typename T>
+    typename std::enable_if<!IsUnsignedNum<T>::value && !IsString<T>::value, bool>::type
+    ParseTimeZoneFromHeader(T&)
+    {
         return false;
     }
 
     template<typename T>
-    bool PareTraceFlagFromHeader(T& val)
+    typename std::enable_if<IsUnsignedNum<T>::value, bool>::type
+    PareTraceFlagFromHeader(T& val)
     {
-        if constexpr (isUnsignedNum<T>) {
-            val = static_cast<std::decay_t<T>>(traceInfo_.traceFlag);
-            return true;
-        }
+        val = static_cast<typename DecayedType<T>::type>(traceInfo_.traceFlag);
+        return true;
+    }
+
+    template<typename T>
+    typename std::enable_if<!IsUnsignedNum<T>::value, bool>::type
+    PareTraceFlagFromHeader(T&)
+    {
         return false;
     }
 
@@ -519,25 +780,8 @@ private:
     void InitArrayValueParams(const std::vector<std::shared_ptr<DecodedParam>>& params);
 
 private:
-    struct HiSysEventHeader header_ = {
-        .domain = {0},
-        .name = {0},
-        .timestamp = 0,
-        .timeZone = 0,
-        .uid = 0,
-        .pid = 0,
-        .tid = 0,
-        .id = 0,
-        .type = 0,
-        .isTraceOpened = 0,
-        .log = 0,
-    };
-    struct TraceInfo traceInfo_ {
-        .traceFlag = 0,
-        .traceId = 0,
-        .spanId = 0,
-        .pSpanId = 0,
-    };
+    struct HiSysEventHeader header_ = {};
+    struct TraceInfo traceInfo_ = {};
     std::list<std::shared_ptr<EncodedParam>> allParams_;
     std::mutex paramsOptMtx_;
 };

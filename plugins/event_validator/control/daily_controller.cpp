@@ -29,8 +29,8 @@ constexpr int32_t COUNT_OF_INIT = 1;
 
 DailyController::DailyController(const std::string& workPath, const std::string& configPath)
 {
-    dbHelper_ = std::make_unique<DailyDbHelper>(workPath);
-    config_ = std::make_unique<DailyConfig>(configPath);
+    dbHelper_.reset(new DailyDbHelper(workPath));
+    config_.reset(new DailyConfig(configPath));
 }
 
 bool DailyController::CheckThreshold(std::shared_ptr<SysEvent> event)
@@ -93,12 +93,7 @@ void DailyController::UpdateCacheToDb()
             continue;
         }
 
-        DailyDbHelper::EventInfo eventInfo = {
-            .domain = key.first,
-            .name = key.second,
-            .count = value.count,
-            .exceedTime = value.exceedTime,
-        };
+        DailyDbHelper::EventInfo eventInfo(key.first, key.second, value.count, value.exceedTime);
         if (dbHelper_->UpdateEventInfo(eventInfo) < 0) {
             HIVIEW_LOGW("failed to update, domain=%{public}s, name=%{public}s",
                 key.first.c_str(), key.second.c_str());
@@ -134,10 +129,7 @@ int32_t DailyController::GetCount(const CacheKey& cachekey)
         return cache_[cachekey].count;
     }
 
-    DailyDbHelper::EventInfo eventInfo = {
-        .domain = cachekey.first,
-        .name = cachekey.second,
-    };
+    DailyDbHelper::EventInfo eventInfo(cachekey.first, cachekey.second);
     if (dbHelper_->QueryEventInfo(eventInfo) < 0) {
         HIVIEW_LOGW("failed to query event info from db, count=%{public}d", eventInfo.count);
         return 0;
@@ -162,11 +154,7 @@ void DailyController::UpdateCacheAndDb(const CacheKey& cachekey, int32_t thresho
 void DailyController::UpdateCache(const CacheKey& cachekey, int32_t threshold, int32_t count, int64_t exceedTime)
 {
     if (cache_.find(cachekey) == cache_.end()) {
-        cache_[cachekey] = {
-            .threshold = threshold,
-            .count = count,
-            .exceedTime = exceedTime,
-        };
+        cache_[cachekey] = ControlInfo(threshold, count, exceedTime);
         return;
     }
 
@@ -180,12 +168,7 @@ void DailyController::UpdateDb(const CacheKey& cachekey, int32_t count, int64_t 
 {
     // the record does not exist in the db, need to init the record
     if (count == COUNT_OF_INIT) {
-        DailyDbHelper::EventInfo eventInfo = {
-            .domain = cachekey.first,
-            .name = cachekey.second,
-            .count = count,
-            .exceedTime = exceedTime,
-        };
+        DailyDbHelper::EventInfo eventInfo(cachekey.first, cachekey.second, count, exceedTime);
         if (dbHelper_->InsertEventInfo(eventInfo) < 0) {
             HIVIEW_LOGW("failed to insert, domain=%{public}s, name=%{public}s",
                 eventInfo.domain.c_str(), eventInfo.name.c_str());
@@ -196,7 +179,7 @@ void DailyController::UpdateDb(const CacheKey& cachekey, int32_t count, int64_t 
 void DailyController::OnConfigUpdate(const std::string& configPath)
 {
     UpdateCacheToDb();
-    config_ = std::make_unique<DailyConfig>(configPath);
+    config_.reset(new DailyConfig(configPath));
 }
 } // namespace HiviewDFX
 } // namespace OHOS

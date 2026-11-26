@@ -53,6 +53,17 @@ constexpr size_t BLOCK_SIZE_OFFSET = sizeof(int32_t);
 constexpr size_t PERIOD_SEQ_INFO_ITEM_CNT = 3;
 constexpr char REPORT_INTERVAL_KEY[] = "reportInterval_";
 
+void AppendJsonValueToStr(std::string& appendStr, const std::string& val)
+{
+    appendStr.append("\"").append(val).append("\"");
+}
+
+template<typename T>
+void AppendJsonValueToStr(std::string& appendStr, T val)
+{
+    appendStr.append(std::to_string(val));
+}
+
 template<typename T>
 void AppendJsonValue(std::string& eventJson, const std::string& key, T val)
 {
@@ -65,11 +76,7 @@ void AppendJsonValue(std::string& eventJson, const std::string& key, T val)
     }
     std::string appendStr;
     appendStr.append(",\"").append(key).append("\":");
-    if constexpr (std::is_same_v<std::decay_t<T>, std::string>) {
-        appendStr.append("\"").append(val).append("\"");
-    } else {
-        appendStr.append(std::to_string(val));
-    }
+    AppendJsonValueToStr(appendStr, val);
     eventJson.insert(eventJson.size() - 1, appendStr); // 1 for '}'
 }
 
@@ -183,7 +190,7 @@ bool SysEvent::InitBuilder()
 
 std::shared_ptr<EventRaw::RawData> SysEvent::TansJsonStrToRawData(const std::string& jsonStr)
 {
-    auto parser = std::make_unique<EventRaw::RawDataBuilderJsonParser>(jsonStr);
+    auto parser = std::unique_ptr<EventRaw::RawDataBuilderJsonParser>(new EventRaw::RawDataBuilderJsonParser(jsonStr));
     if (parser == nullptr) {
         return nullptr;
     }

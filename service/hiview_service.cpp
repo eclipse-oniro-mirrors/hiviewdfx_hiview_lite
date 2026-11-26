@@ -43,7 +43,7 @@ HiviewService::HiviewService()
 
 void HiviewService::StartService()
 {
-    std::unique_ptr<HiviewServiceAdapter> adapter = std::make_unique<HiviewServiceAdapter>();
+    std::unique_ptr<HiviewServiceAdapter> adapter(new HiviewServiceAdapter());
     adapter->StartService(this);
 }
 

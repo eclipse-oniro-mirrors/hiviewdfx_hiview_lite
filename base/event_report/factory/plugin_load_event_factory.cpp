@@ -21,7 +21,7 @@ namespace OHOS {
 namespace HiviewDFX {
 std::unique_ptr<LoggerEvent> PluginLoadEventFactory::Create()
 {
-    return std::make_unique<PluginEvent>(PluginEventSpace::LOAD_EVENT_NAME, HiSysEvent::BEHAVIOR);
+    return std::unique_ptr<LoggerEvent>(new PluginEvent(PluginEventSpace::LOAD_EVENT_NAME, HiSysEvent::BEHAVIOR));
 }
 } // namespace HiviewDFX
 } // namespace OHOS

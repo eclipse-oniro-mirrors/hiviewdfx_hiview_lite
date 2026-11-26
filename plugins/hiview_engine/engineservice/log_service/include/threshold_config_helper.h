@@ -19,7 +19,7 @@
 #define THRESHOLD_CONFIG_HELPER_H
 
 #include <map>
-#include <shared_mutex>
+#include <mutex>
 #include <string>
 #include <vector>
 #include "cJSON.h"
@@ -46,7 +46,7 @@ private:
     int64_t commonDailySize_ = 0;
     std::map<std::string, int64_t> dailySizeMap_; // maxDailySize for different domain
     std::map<std::string, int64_t> weeklySizeMap_;  // maxWeeklySize for different domain
-    std::shared_mutex configMutex_;
+    std::mutex configMutex_;
 };
 } // OHOS::HiviewDFX
 #endif // THRESHOLD_CONFIG_HELPER_H

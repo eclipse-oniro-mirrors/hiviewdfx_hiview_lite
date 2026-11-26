@@ -106,11 +106,7 @@ void ExportDbManager::HandleExportSwitchChanged(const std::string& moduleName, i
     ExportDetailRecord record = GetExportDetailRecord(storage, moduleName);
     if (record.moduleName.empty()) {
         HIVIEW_LOGW("no export details record found of %{public}s module in db", moduleName.c_str());
-        ExportDetailRecord record = {
-            .moduleName = moduleName,
-            .exportEnabledSeq = curSeq,
-            .exportedMaxSeq = INVALID_SEQ_VAL,
-        };
+        ExportDetailRecord record(moduleName, curSeq, INVALID_SEQ_VAL);
         storage->InsertExportDetailRecord(record);
         return;
     }
@@ -131,18 +127,11 @@ void ExportDbManager::HandleExportTaskFinished(const std::string& moduleName, in
     auto storage = std::make_shared<ExportDbStorage>(dbStoreDir_);
     if (GetExportDetailRecord(storage, moduleName).moduleName.empty()) {
         HIVIEW_LOGW("no export details record found of %{public}s module in db", moduleName.c_str());
-        ExportDetailRecord record = {
-            .moduleName = moduleName,
-            .exportEnabledSeq = INVALID_SEQ_VAL,
-            .exportedMaxSeq = eventSeq,
-        };
+        ExportDetailRecord record(moduleName, INVALID_SEQ_VAL, eventSeq);
         storage->InsertExportDetailRecord(record);
         return;
     }
-    ExportDetailRecord record {
-        .moduleName = moduleName,
-        .exportedMaxSeq = eventSeq,
-    };
+    ExportDetailRecord record(moduleName, INVALID_SEQ_VAL, eventSeq);
     storage->UpdateExportedMaxSeq(record);
 }
 

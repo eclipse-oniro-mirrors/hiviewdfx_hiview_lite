@@ -73,6 +73,9 @@ struct CollectFileInfo {
     uint64_t fileNum = 0;
     time_t faultTime = 0;
     bool isBeforeFaultTime = true;
+
+    CollectFileInfo(uint32_t latestIdx = 0, uint64_t num = 0, time_t faultTm = 0, bool before = true)
+        : latestIndex(latestIdx), fileNum(num), faultTime(faultTm), isBeforeFaultTime(before) {}
 };
 
 class LogItem {
