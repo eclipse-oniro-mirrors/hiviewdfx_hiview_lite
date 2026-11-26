@@ -1,0 +1,61 @@
+{
+    "name": "HARDWARE_FAULT",
+    "import": ["BBOX_LOGS"],
+    "logs": [{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/bbox_aft.bin",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/ap_log/bl31_mntn_memory.bin",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/ap_log/dmesg-ramoops-0",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/ap_log/kernel_logbuff.bin",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/ap_log/last_kmsg",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/ap_log/thee_mntn_mem.bin",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/bbox_split_bin/LPM3",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/log/bbox/#{SUB_LOG_PATH}/bbox_aft.bin",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/log/bbox/#{SUB_LOG_PATH}/ap_log/bl31_mntn_memory.bin",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/log/bbox/#{SUB_LOG_PATH}/ap_log/dmesg-ramoops-0",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/log/bbox/#{SUB_LOG_PATH}/ap_log/kernel_logbuff.bin",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/log/bbox/#{SUB_LOG_PATH}/ap_log/last_kmsg",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/log/bbox/#{SUB_LOG_PATH}/ap_log/thee_mntn_mem.bin",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/log/bbox/#{SUB_LOG_PATH}/bbox_split_bin/LPM3",
+        "level": 5,
+        "privacy": 3
+    }]
+}

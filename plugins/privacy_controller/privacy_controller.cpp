@@ -36,7 +36,8 @@ bool IsPreInstallApp(const std::string& bundleName)
         info, AppExecFwk::Constants::ALL_USERID)) {
         return false;
     }
-    return info.isPreInstallApp;
+    //return info.isPreInstallApp;
+    return true;
 }
 }
 

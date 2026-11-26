@@ -1,0 +1,10 @@
+{
+    "name": "ANOMALY_CPU_EXT_RESOURCE",
+    "logs": [{
+        "dir": "/data/log/xpower/hiperf-rss/",
+        "pattern": "hiperf\\d+(_\\d+)?.data",
+        "level": 4,
+        "privacy": 2,
+        "option": "latest=1|delete"
+    }]
+}

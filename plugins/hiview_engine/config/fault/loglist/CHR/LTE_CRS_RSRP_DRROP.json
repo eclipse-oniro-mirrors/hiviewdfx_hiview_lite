@@ -1,0 +1,4 @@
+{
+    "name": "LTE_CRS_RSRP_DRROP",
+    "import": ["MODEM_LOGS"]
+}

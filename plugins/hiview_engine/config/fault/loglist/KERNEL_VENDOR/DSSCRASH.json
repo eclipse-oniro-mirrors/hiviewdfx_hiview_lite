@@ -1,0 +1,52 @@
+{
+    "name": "DSSCRASH",
+    "logs": [{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/ap_log/cpu_onoff.txt",
+        "level": 3,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/ap_log/cpuidle.txt",
+        "level": 3,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/ap_log/kernel_logbuff.bin",
+        "level": 3,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/ap_log/last_kirq.txt",
+        "level": 3,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/ap_log/last_ktask.txt",
+        "level": 3,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/ap_log/last_tickless.txt",
+        "level": 3,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/bbox_split_bin/(.*).txt",
+        "level": 3,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/bbox_split_bin/LPM3",
+        "level": 3,
+        "privacy": 3,
+        "option": "latest=1"
+    }]
+}

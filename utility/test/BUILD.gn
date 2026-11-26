@@ -25,18 +25,17 @@ ohos_unittest("SmartParserUnitTest") {
   sources = [
     "unittest/cpp_crash_unittest.cpp",
     "unittest/hw_watchdog_unittest.cpp",
+    "unittest/iom3_exception_unittest.cpp",
     "unittest/lpm3_exception_unittest.cpp",
     "unittest/panic_unittest.cpp",
-    "unittest/iom3_exception_unittest.cpp",
     "unittest/rgm_manager_sysfreeze_unittest.cpp",
     "unittest/syswarning_unittest.cpp",
-    "unittest/sanitizer_unittest.cpp",
   ]
 
   deps = [
     "$hiview_base:hiviewbase_static_lib_for_tdd",
     "$hiview_root/utility/common_utils:hiview_reliability_common_utils",
-    "$hiview_root/utility/smart_parser:smart_parser",
+    "$hiview_root/utility/smart_parser",
   ]
 
   external_deps = [

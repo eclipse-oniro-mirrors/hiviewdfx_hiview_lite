@@ -11,75 +11,43 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import("//base/hiviewdfx/hiview/hiview.gni")
-import("//build/ohos.gni")
+import("//base/hiviewdfx/hiview_lite/hiview.gni")
+import("//build/lite/config/component/lite_component.gni")
 
 config("hiview_reliability_common_utils_config") {
-  visibility = [ "*:*" ]
+  visibility = [ "*" ]
 
   include_dirs = [ "include" ]
 
   cflags_cc = [ "-D__HIVIEW_OHOS__" ]
-  defines = [ "OPENSSL_SUPPRESS_DEPRECATED" ]
 }
 
-ohos_source_set("hiview_reliability_common_utils") {
-  branch_protector_ret = "pac_ret"
+# small设备：可靠性公共工具（被base/event_store依赖）
+# 裁剪说明：
+#   - c_utils -> 去掉（utils_lite头文件方式）
+#   - openssl:libcrypto_shared -> 映射lite mbedtls（calc_fingerprint.cpp SHA256计算
+#     改用mbedtls/sha256.h，见设计文档4.6.1）
+#   - hilog/bounds_checking -> 映射lite目标
+static_library("hiview_reliability_common_utils_small") {
   cflags_cc = [ "-Os" ]
 
-  part_name = "hiview"
-  subsystem_name = "hiviewdfx"
   public_configs = [ ":hiview_reliability_common_utils_config" ]
 
   sources = [
     "calc_fingerprint.cpp",
     "log_parse.cpp",
     "tbox.cpp",
-  ]
-
-  external_deps = [
-    "bounds_checking_function:libsec_shared",
-    "c_utils:utils",
-    "hilog:libhilog",
-    "openssl:libcrypto_shared",
   ]
 
   deps = [
-    "$hiview_base:logger",
-    "$hiview_base/utility:hiview_utility",
-  ]
-}
-
-ohos_source_set("hiview_reliability_common_utils_with_cfi") {
-  branch_protector_ret = "pac_ret"
-  sanitize = {
-    cfi = true
-    cfi_cross_dso = true
-    cfi_vcall_icall_only = true
-    debug = false
-  }
-  cflags_cc = [ "-Os" ]
-  part_name = "hiview"
-  subsystem_name = "hiviewdfx"
-  public_configs = [ ":hiview_reliability_common_utils_config" ]
-
-  sources = [
-    "calc_fingerprint.cpp",
-    "log_parse.cpp",
-    "tbox.cpp",
+    "$hiview_base:logger_small",
+    "$hiview_base/utility:hiview_utility_small",
   ]
 
-  external_deps = [
-    "bounds_checking_function:libsec_shared",
-    "c_utils:utils",
-    "hilog:libhilog",
-    "openssl:libcrypto_shared",
+  public_deps = [
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//third_party/bounds_checking_function:libsec_shared",
+    # small设备SHA256计算由mbedtls提供（liteos_a下mbedtls_static）
+    "//third_party/mbedtls:mbedtls_static",
   ]
-
-  deps = [ "$hiview_base:hiviewbase" ]
-}
-
-group("unittest") {
-  testonly = true
-  deps = [ "test:unittest" ]
 }

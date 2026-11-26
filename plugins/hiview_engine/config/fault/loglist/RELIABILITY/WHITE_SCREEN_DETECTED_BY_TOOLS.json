@@ -1,0 +1,4 @@
+{
+    "name": "WHITE_SCREEN_DETECTED_BY_TOOLS",
+    "import": ["STABILITY_FREEZE_LOG_BETA"]
+}

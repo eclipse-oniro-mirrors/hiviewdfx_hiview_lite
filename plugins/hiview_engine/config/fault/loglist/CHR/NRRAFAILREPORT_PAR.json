@@ -1,0 +1,4 @@
+{
+    "name": "NRRAFAILREPORT_PAR",
+    "import": ["MODEM_LOG_FOR_NETWORK_BETA"]
+}

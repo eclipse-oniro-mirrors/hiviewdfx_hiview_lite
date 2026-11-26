@@ -10,69 +10,36 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import("//base/hiviewdfx/hiview/hiview.gni")
-import("//build/ohos.gni")
+import("//base/hiviewdfx/hiview_lite/hiview.gni")
+import("//build/lite/config/component/lite_component.gni")
 
 config("hiview_service_adapter_config") {
-  visibility = [ "*:*" ]
+  visibility = [ "*" ]
 
   include_dirs = [
     ".",
-    "$hiview_interfaces/inner_api/unified_collection",
+    "$hiview_service",
   ]
 }
 
-config("hiview_service_adapter_internal_config") {
-  visibility = [ ":*" ]
-
-  include_dirs = [ "$hiview_service" ]
-}
-
-ohos_source_set("hiview_service_adapter") {
-  branch_protector_ret = "pac_ret"
-  part_name = "hiview"
-  subsystem_name = "hiviewdfx"
-
+# small设备：hiview服务适配（替代standard ohos_source_set hiview_service_adapter）
+# 裁剪说明：
+#   - c_utils -> 去掉
+#   - safwk:system_ability_fwk -> 去掉（small用samgr_lite注册，非safwk SystemAbilityManager）
+#   - samgr:samgr_proxy -> 去掉（small用samgr_lite）
+#   - hilog -> 映射lite hilog_static
+#   - HiviewServiceAbility（adapter/service/server）随unified_collection裁剪移除；
+#     small下其对外能力（UCollect/trace/CPU/内存/UI树）整层裁剪，无SA对外接口，
+#     故不做samgr_lite注册（事件查询/监听由SysEventService提供）
+static_library("hiview_service_adapter_small") {
   cflags_cc = [ "-Os" ]
 
   public_configs = [ ":hiview_service_adapter_config" ]
 
-  configs = [ ":hiview_service_adapter_internal_config" ]
-
   sources = [ "hiview_service_adapter.cpp" ]
 
-  deps = [
-    "$hiview_base:hiviewbase",
-    "server:hiview_service_stub",
-  ]
+  deps = [ "$hiview_base:hiviewbase_small" ]
 
-  external_deps = [
-    "c_utils:utils",
-    "hilog:libhilog",
-    "ipc:ipc_single",
-    "safwk:system_ability_fwk",
-    "samgr:samgr_proxy",
-  ]
-}
-
-group("unittest") {
-  testonly = true
-  deps = [ "test:unittest" ]
-}
-
-group("fuzztest") {
-  testonly = true
-  deps = [
-    "test/fuzztest/hiviewlogconfigmanager_fuzzer:HiviewLogConfigManagerFuzzTest",
-    "test/fuzztest/hiviewserviceabilitystub_fuzzer:HiviewServiceAbilityStubFuzzTest",
-    "test/fuzztest/opentrace_fuzzer:OpenTraceFuzzTest",
-    "test/fuzztest/dumpsnapshottrace_fuzzer:DumpSnapshotTraceFuzzTest",
-    "test/fuzztest/recordingtraceon_fuzzer:RecordingTraceOnFuzzTest",
-    "test/fuzztest/recordingtraceoff_fuzzer:RecordingTraceOffFuzzTest",
-    "test/fuzztest/closetrace_fuzzer:CloseTraceFuzzTest",
-    "test/fuzztest/capturedurationtrace_fuzzer:CaptureDurationTraceFuzzTest",
-    "test/fuzztest/requestapptrace_fuzzer:RequestAppTraceFuzzTest",
-    "test/fuzztest/getsyscpuusage_fuzzer:GetSysCpuUsageFuzzTest",
-    "test/fuzztest/getgraphicusage_fuzzer:GetGraphicUsageFuzzTest",
-  ]
+  public_deps =
+      [ "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static" ]
 }

@@ -29,15 +29,18 @@
     static unsigned int logLabelDomain = region; \
     static const char *logLabelTag = name
 
+// small设备：hilog_lite featured仅提供HiLogPrint(C接口)与HiLog类(C++接口)，
+// 无standard hilog的HILOG_IMPL宏，此处直接映射到hilog_lite的HiLogPrint。
+// LOG_CORE/LOG_DEBUG等枚举在hilog_lite的hiview_log.h中定义一致。
 #define HIVIEW_LOGD(format, ...) \
-    HILOG_IMPL(LOG_CORE, LOG_DEBUG, logLabelDomain, logLabelTag, "%" PUBLIC "s: " format, __func__, ##__VA_ARGS__)
+    HiLogPrint(LOG_CORE, LOG_DEBUG, logLabelDomain, logLabelTag, "%" PUBLIC "s: " format, __func__, ##__VA_ARGS__)
 #define HIVIEW_LOGI(format, ...) \
-    HILOG_IMPL(LOG_CORE, LOG_INFO, logLabelDomain, logLabelTag, "%" PUBLIC "s: " format, __func__, ##__VA_ARGS__)
+    HiLogPrint(LOG_CORE, LOG_INFO, logLabelDomain, logLabelTag, "%" PUBLIC "s: " format, __func__, ##__VA_ARGS__)
 #define HIVIEW_LOGW(format, ...) \
-    HILOG_IMPL(LOG_CORE, LOG_WARN, logLabelDomain, logLabelTag, "%" PUBLIC "s: " format, __func__, ##__VA_ARGS__)
+    HiLogPrint(LOG_CORE, LOG_WARN, logLabelDomain, logLabelTag, "%" PUBLIC "s: " format, __func__, ##__VA_ARGS__)
 #define HIVIEW_LOGE(format, ...) \
-    HILOG_IMPL(LOG_CORE, LOG_ERROR, logLabelDomain, logLabelTag, "%" PUBLIC "s: " format, __func__, ##__VA_ARGS__)
+    HiLogPrint(LOG_CORE, LOG_ERROR, logLabelDomain, logLabelTag, "%" PUBLIC "s: " format, __func__, ##__VA_ARGS__)
 #define HIVIEW_LOGF(format, ...) \
-    HILOG_IMPL(LOG_CORE, LOG_FATAL, logLabelDomain, logLabelTag, "%" PUBLIC "s: " format, __func__, ##__VA_ARGS__)
+    HiLogPrint(LOG_CORE, LOG_FATAL, logLabelDomain, logLabelTag, "%" PUBLIC "s: " format, __func__, ##__VA_ARGS__)
 
 #endif // HIVIEW_BASE_LOGGER_H

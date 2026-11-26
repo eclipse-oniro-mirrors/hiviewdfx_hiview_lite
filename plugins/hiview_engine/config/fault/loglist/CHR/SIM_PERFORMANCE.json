@@ -1,0 +1,4 @@
+{
+    "name": "SIM_PERFORMANCE",
+    "import": ["MODEM_LOGS"]
+}

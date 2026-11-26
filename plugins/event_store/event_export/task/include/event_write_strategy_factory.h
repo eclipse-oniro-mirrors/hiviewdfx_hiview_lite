@@ -16,6 +16,7 @@
 #ifndef HIVIEW_BASE_EVENT_WRITE_BASE_STRAGEGY_H
 #define HIVIEW_BASE_EVENT_WRITE_BASE_STRAGEGY_H
 
+#include <memory>
 #include <string>
 #include <functional>
 

@@ -24,9 +24,15 @@
 #include <sys/types.h>
 #include <time.h>
 
-#include "cmsis_os.h"
+#define CHIP_VER_Hi3861
 
-#include "hiview_kal.h"
+#if defined(CHIP_VER_Hi3861) || \
+    defined(CHIP_VER_Hi3861L) || \
+    defined(CHIP_VER_Hi3881)
+#include "los_hwi.h"
+#else
+#include "../../../kernel/liteos_m/arch/include/los_interrupt.h"
+#endif
 
 #define HIVIEW_WAIT_FOREVER           osWaitForever
 #define HIVIEW_MS_PER_SECOND          1000
@@ -111,12 +117,12 @@ int32 HIVIEW_MutexUnlock(HiviewMutexId_t mutex)
 
 uint32 HIVIEW_IntLock()
 {
-    return (uint32)HiviewIrqLock();
+    return LOS_IntLock();
 }
 
 void HIVIEW_IntRestore(uint32 intSave)
 {
-    HiviewIrqUnlock(intSave);
+    LOS_IntRestore(intSave);
 }
 
 uint32 HIVIEW_GetTaskId()

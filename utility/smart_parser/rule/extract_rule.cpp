@@ -243,13 +243,8 @@ void ExtractRule::ParseRuleParam(const Json::Value& object, list<FeatureRule>& f
         command.depend = object[i][L3_DEPEND].asString();
         GetExtractParam(object[i], command.param, L3_PARAM);
         command.num = object[i][L3_NUM].asInt();
-        command.skipNum = object[i][L3_SKIP_NUM].asInt();
         if (command.num > 0 && type == L2_RULES) {
             HIVIEW_LOGE("rule command can't have num.\n");
-            continue;
-        }
-        if (command.num < 0 && type == L2_SEGMENT_RULE) {
-            HIVIEW_LOGE("segment rule command can't have negative num.\n");
             continue;
         }
         features.emplace_back(command);
@@ -262,12 +257,7 @@ void ExtractRule::GetExtractParam(const Json::Value& rules,
     for (auto iter = rules.begin(); iter != rules.end(); iter++) {
         auto pos = iter.key().asString().find(preKey);
         if (pos == 0) {
-            std::string value = (*iter).asString();
-            if (!IsRegexPatternSafe(value)) {
-                HIVIEW_LOGE("regex param (%{public}s) is unsafe.", iter.key().asString().c_str());
-                continue;
-            }
-            param.emplace(iter.key().asString(), value);
+            param.emplace(iter.key().asString(), (*iter).asString());
         }
     }
 }

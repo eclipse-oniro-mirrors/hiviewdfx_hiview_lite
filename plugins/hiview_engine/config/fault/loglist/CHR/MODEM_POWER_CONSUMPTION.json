@@ -1,0 +1,11 @@
+{
+    "name": "MODEM_POWER_CONSUMPTION",
+    "logs": [{
+        "dir": "/data/vendor/log/modem/balonglte/",
+        "pattern": "LOG_\\d+_\\d{14}_\\d+.lpd",
+        "level": 3,
+        "privacy": 3,
+        "option": "latest=1",
+        "extrakey": "FaultClassification:1"
+    }]
+}

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -19,7 +19,7 @@
 
 #include <string>
 
-#include "errors.h"
+// 裁剪说明：errors.h为standard错误码头（small无），本文件未使用其任何符号，移除。
 #include "file_util.h"
 
 namespace OHOS {
@@ -49,9 +49,6 @@ std::string CreateExportFile(const std::string& path, int32_t maxFileNum, const 
 void GetDirRegexFiles(const std::string& path, const std::string& prefix, std::vector<std::string>& files,
     const std::string& pidStr = "");
 pid_t GetPidByProcessName(const std::string &procName);
-std::string GetBundleQuotaPath(const std::string &bundleName);
-int GetFreeRomMb();
-void RefreshPackId(bool forceRefresh = false);
 };
 } // namespace HiviewDFX
 } // namespace OHOS

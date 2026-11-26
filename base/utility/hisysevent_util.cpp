@@ -13,6 +13,10 @@
  * limitations under the License.
  */
 
+// 裁剪说明：hievent_lite的encoded_param.h使用std::isfinite但未包含<cmath>，
+// 依赖调用方传递include。small单文件编译会暴露，此处须在hisysevent_util.h之前显式包含。
+#include <cmath>
+
 #include "hisysevent_util.h"
 
 namespace OHOS {

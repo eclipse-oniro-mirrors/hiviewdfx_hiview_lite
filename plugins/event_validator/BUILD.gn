@@ -10,8 +10,8 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import("//base/hiviewdfx/hiview/hiview.gni")
-import("//build/ohos.gni")
+import("//base/hiviewdfx/hiview_lite/hiview.gni")
+import("//build/lite/config/component/lite_component.gni")
 
 config("event_validator_config") {
   include_dirs = [
@@ -23,23 +23,26 @@ config("event_validator_config") {
   cflags_cc = [ "-D__HIVIEW_OHOS__" ]
 }
 
-ohos_source_set("event_validator") {
-  branch_protector_ret = "pac_ret"
-  sanitize = {
-    cfi = true
-    cfi_cross_dso = true
-    cfi_vcall_icall_only = true
-    debug = false
-  }
-
+# small设备：事件校验插件（事件合法性与频率校验）
+# 裁剪说明：
+#   - relational_store:native_rdb -> 去掉（daily_db_helper.cpp改用small文件存储适配层，
+#     control/db/small/daily_db_helper.cpp，见设计文档4.6.1）
+#   - c_utils/ffrt -> 去掉（small适配层small/ffrt.h）
+#   - init:libbegetutil -> 去掉（参数服务small适配层替代）
+#   - zlib -> 去掉
+#   - hilog/hisysevent/jsoncpp/bounds_checking/cJSON -> 映射lite目标
+static_library("event_validator_small") {
   cflags_cc = [ "-Os" ]
 
-  configs = [ ":event_validator_config" ]
+  configs += [ ":event_validator_config" ]
 
   sources = [
     "control/config/daily_config.cpp",
     "control/daily_controller.cpp",
-    "control/db/daily_db_helper.cpp",
+
+    # 裁剪说明：standard的daily_db_helper.cpp依赖NativeRdb（events_count表），
+    # small改用JSON文件存储适配实现（control/db/small/daily_db_helper.cpp），见设计文档4.6.1
+    "control/db/small/daily_db_helper.cpp",
     "event_delayed_util.cpp",
     "event_param_watcher.cpp",
     "event_period_info_util.cpp",
@@ -48,42 +51,15 @@ ohos_source_set("event_validator") {
   ]
 
   deps = [
-    "$hiview_base:hiviewbase",
-    "$hiview_core:hiview_core",
+    "$hiview_base:hiviewbase_small",
+    "$hiview_core:hiview_core_small",
   ]
 
-  external_deps = [
-    "bounds_checking_function:libsec_shared",
-    "cJSON:cjson",
-    "c_utils:utils",
-    "ffrt:libffrt",
-    "hilog:libhilog",
-    "hisysevent:libhisysevent",
-    "init:libbegetutil",
-    "jsoncpp:jsoncpp",
-    "relational_store:native_rdb",
-    "zlib:shared_libz",
+  public_deps = [
+    "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits/hisysevent:libhisysevent",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//third_party/bounds_checking_function:libsec_shared",
+    "//build/lite/config/component/cJSON:cjson_static",
+    "//third_party/jsoncpp:jsoncpp_static",
   ]
-
-  part_name = "hiview"
-  subsystem_name = "hiviewdfx"
-}
-
-group("unittest") {
-  testonly = true
-  deps = [
-    "test/unittest/common:DailyControllerTest",
-    "test/unittest/common:DailyDbHelperTest",
-    "test/unittest/common:EventValidatorTest",
-  ]
-}
-
-group("moduletest") {
-  testonly = true
-  deps = []
-}
-
-group("fuzztest") {
-  testonly = true
-  deps = []
 }

@@ -1,0 +1,4 @@
+{
+    "name": "VOWIFI_CALL_FAULT",
+    "import": ["CALL_FAULT"]
+}

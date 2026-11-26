@@ -16,9 +16,7 @@
 
 #include <unistd.h>
 
-#include <climits>
 #include <regex>
-#include <sys/stat.h>
 #include "calc_fingerprint.h"
 #include "file_util.h"
 #include "log_parse.h"
@@ -99,7 +97,6 @@ string Tbox::GetStackName(const string& line)
     string str;
     if (GetPartial(line, "^\\s+at (.*)\\).*", str) ||
         GetPartial(line, "^\\s*at (.*)", str) || // for jsCrash
-        GetPartial(line, "#\\d+ at (.*)", str) ||
         GetPartial(line, "#\\d+ pc [0-9a-f]+ (.*\\+\\d+)\\)", str) ||
         GetPartial(line, "#\\d+ pc ([0-9a-f]+ .*)", str) ||
         GetPartial(line, "([0-9a-zA-Z_]+\\+0x[0-9a-f]+/0x[0-9a-f]+)", str)) {
@@ -138,14 +135,9 @@ void Tbox::FilterTrace(std::map<std::string, std::string>& eventInfo, string eve
 
 bool Tbox::WaitForDoneFile(const std::string& file, unsigned int timeout)
 {
-    if (file.empty() || file.length() >= PATH_MAX || !FileUtil::IsLegalPath(file)) {
-        HIVIEW_LOGE("Done file path is illegal: %{public}s", file.c_str());
-        return false;
-    }
     uint64_t remainedTime = timeout * NS_PER_SECOND;
     while (remainedTime > 0) {
-        struct stat fileStat = {0};
-        if ((lstat(file.c_str(), &fileStat) == 0) && S_ISREG(fileStat.st_mode)) {
+        if (FileUtil::FileExists(file)) {
             HIVIEW_LOGD("Done file exist: %{public}s", file.c_str());
             return true;
         }

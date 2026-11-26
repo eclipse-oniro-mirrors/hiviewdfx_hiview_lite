@@ -15,6 +15,8 @@
 
 #include "event_export_task.h"
 
+#include <cmath>
+
 #include "event_export_util.h"
 #include "event_json_parser.h"
 #include "export_db_manager.h"

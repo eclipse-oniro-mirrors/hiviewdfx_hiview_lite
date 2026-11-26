@@ -1,0 +1,16 @@
+{
+    "name": "DB_PERFORMANCE",
+    "logs": [{
+        "path": "/data/service/el1/public/chr/protocol/protocol.db",
+        "level": 5,
+        "privacy": 2
+    },{
+        "path": "/data/vendor/log/mdm_dbg.txt",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/log/chr/HwRepairHelper.db",
+        "level": 5,
+        "privacy": 2
+    }]
+}

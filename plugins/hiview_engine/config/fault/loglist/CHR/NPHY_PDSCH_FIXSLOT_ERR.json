@@ -1,0 +1,4 @@
+{
+    "name": "NPHY_PDSCH_FIXSLOT_ERR",
+    "import": ["MODEM_LOGS"]
+}

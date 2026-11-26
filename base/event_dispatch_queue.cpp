@@ -22,8 +22,8 @@
 namespace OHOS {
 namespace HiviewDFX {
 DEFINE_LOG_TAG("HiView-EventDispatchQueue");
-EventDispatchQueue::EventDispatchQueue(const std::string& name, HiviewContext* context)
-    : isRunning_(false), threadName_(name), context_(context)
+EventDispatchQueue::EventDispatchQueue(const std::string& name, Event::ManageType type, HiviewContext* context)
+    : isRunning_(false), threadName_(name), type_(type), context_(context)
 {}
 
 EventDispatchQueue::~EventDispatchQueue()
@@ -36,15 +36,15 @@ void EventDispatchQueue::ProcessUnorderedEvent(const Event& event)
     auto listeners = context_->GetListenerInfo(event.messageType_, event.eventName_, event.domain_);
     for (auto& listener : listeners) {
         auto ptr = listener.lock();
-        if (ptr == nullptr) {
-            continue;
-        }
-        uint64_t time = 0;
+        auto timePtr = std::make_shared<uint64_t>(0);
         {
-            TimeUtil::TimeCalculator tc(time);
+            TimeUtil::TimeCalculator tc(timePtr);
+            if (ptr == nullptr) {
+                continue;
+            }
             ptr->OnUnorderedEvent(event);
         }
-        HiviewEventReport::UpdatePluginStats(ptr->GetListenerName(), event.eventName_, time);
+        HiviewEventReport::UpdatePluginStats(ptr->GetListenerName(), event.eventName_, *timePtr);
     }
 }
 
@@ -83,7 +83,11 @@ void EventDispatchQueue::Enqueue(std::shared_ptr<Event> event)
 
     auto queuePtr = shared_from_this();
     ffrtQueue_->submit([event, queuePtr] {
-        queuePtr->ProcessUnorderedEvent(*(event.get()));
+        if (queuePtr->type_ == Event::ManageType::UNORDERED) {
+            queuePtr->ProcessUnorderedEvent(*(event.get()));
+        } else {
+            HIVIEW_LOGW("invalid type=%{public}d of queue", queuePtr->type_);
+        }
     }, ffrt::task_attr().name("dft_plat_unorder"));
 }
 } // namespace HiviewDFX

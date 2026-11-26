@@ -11,11 +11,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import("//base/hiviewdfx/hiview/hiview.gni")
-import("//build/ohos.gni")
+import("//base/hiviewdfx/hiview_lite/hiview.gni")
+import("//build/lite/config/component/lite_component.gni")
 
 config("event_export_engine_config") {
-  visibility = [ "*:*" ]
+  visibility = [ "*" ]
 
   include_dirs = [
     "config/include",
@@ -25,26 +25,32 @@ config("event_export_engine_config") {
   ]
 }
 
-ohos_source_set("event_export_engine") {
-  branch_protector_ret = "pac_ret"
-  sanitize = {
-    cfi = true
-    cfi_cross_dso = true
-    cfi_vcall_icall_only = true
-    debug = false
-  }
-
+# small设备：事件导出引擎（事件文件导出/打包/上传）
+# 裁剪说明：
+#   - relational_store:native_rdb -> 去掉（export_db_storage/event_read_handler改用small文件存储适配层，TODO）
+#   - ability_runtime:dataobs_manager / data_share:datashare_consumer -> 去掉（setting_observer_manager在base/utility small裁剪）
+#   - zlib:shared_libz -> 去掉；zlib_static -> 映射lite目标（write_zip_file_strategy用HiviewZipUnit打包，
+#     依赖minizip，见设计文档4.6.1）
+#   - init:libbeget_proxy -> 去掉；libbegetutil -> 映射lite目标
+#     （event_export_util.cpp依赖GetDevUdid（parameter.h），libbegetutil的public_configs提供init头路径，
+#       liteos_a下编译syspara源，见设计文档4.6.1）
+#   - c_utils/ffrt -> 去掉（small适配层small/ffrt.h）
+#   - hilog/hisysevent/ipc/jsoncpp/cJSON -> 映射lite目标
+static_library("event_export_engine_small") {
   cflags_cc = [ "-Os" ]
 
   public_configs = [ ":event_export_engine_config" ]
 
-  configs = [ ":event_export_engine_config" ]
+  configs += [ ":event_export_engine_config" ]
 
   sources = [
     "config/export_config_manager.cpp",
     "config/export_config_parser.cpp",
     "config/export_event_list_parser.cpp",
-    "database/adapter/export_db_storage.cpp",
+
+    # 裁剪说明：standard的export_db_storage.cpp依赖restorable_db_store（native_rdb），
+    # small改用JSON文件存储适配实现（database/adapter/small/export_db_storage.cpp），见设计文档4.6.1
+    "database/adapter/small/export_db_storage.cpp",
     "database/export_db_manager.cpp",
     "event_export_engine.cpp",
     "task/expire/event_delete_handler.cpp",
@@ -62,27 +68,24 @@ ohos_source_set("event_export_engine") {
     "task/export_base_task.cpp",
     "task/export_dir_creator.cpp",
     "task/trigger/trigger_export_task.cpp",
-    "trigger_export_engine.cpp"
+    "trigger_export_engine.cpp",
   ]
 
-  deps = [ "$hiview_base:hiviewbase" ]
+  deps = [
+    "$hiview_base:hiviewbase_small",
 
-  external_deps = [
-    "ability_runtime:dataobs_manager",
-    "cJSON:cjson",
-    "c_utils:utils",
-    "data_share:datashare_consumer",
-    "ffrt:libffrt",
-    "hilog:libhilog",
-    "hisysevent:libhisysevent",
-    "init:libbeget_proxy",
-    "ipc:ipc_single",
-    "jsoncpp:jsoncpp",
-    "relational_store:native_rdb",
-    "zlib:shared_libz",
+    # write_zip_file_strategy.cpp用HiviewZipUnit打包zip，依赖minizip，small静态编译lite zlib目标
+    "//build/lite/config/component/zlib:zlib_static",
   ]
 
-  part_name = "hiview"
+  public_deps = [
+    "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits/hisysevent:libhisysevent",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//foundation/communication/ipc/interfaces/innerkits/c/ipc:ipc_single",
 
-  subsystem_name = "hiviewdfx"
+    # event_export_util.cpp依赖GetDevUdid（parameter.h），libbegetutil提供init头路径与参数API
+    "//base/startup/init/interfaces/innerkits:libbegetutil",
+    "//build/lite/config/component/cJSON:cjson_static",
+    "//third_party/jsoncpp:jsoncpp_static",
+  ]
 }

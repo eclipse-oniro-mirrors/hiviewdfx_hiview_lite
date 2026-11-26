@@ -126,7 +126,6 @@ int AppEventHandler::PostEvent(const ScrollJankInfo& event)
     AddBundleInfoToJsonString(event, jsonStr);
     AddProcessInfoToJsonString(event, jsonStr);
     AddAbilityInfoToJsonString(event, jsonStr);
-    AddValueToJsonString("page_name", event.pageName, jsonStr);
     AddValueToJsonString("begin_time", event.beginTime, jsonStr);
     AddValueToJsonString("duration", event.duration, jsonStr);
     AddValueToJsonString("total_app_frames", event.totalAppFrames, jsonStr);
@@ -239,8 +238,7 @@ int AppEventHandler::PostEvent(const ResourceOverLimitInfo& event)
         "gpu_memory", "rss_memory", "ashmem_memory" };
     if (validResourceTypes.find(event.resourceType) != validResourceTypes.end()) {
         HandleMemoryResourceType(jsonStr, event);
-    } else if (event.resourceType == "js_heap" || event.resourceType == "jsvm_heap" ||
-        event.resourceType == "arkweb_v8_heap") {
+    } else if (event.resourceType == "js_heap") {
         HandleJsHeapResourceType(jsonStr, event);
     } else if (event.resourceType == "fd") {
         HandleFdResourceType(jsonStr, event);

@@ -1,0 +1,32 @@
+{
+    "name": "SYSLOAD_DETECTOR_INFO",
+    "logs": [{
+        "dir": "/data/log/sysres/cpu/",
+        "pattern": "CPU_\\S+_\\d+_\\d+\\.log",
+        "level": 2,
+        "privacy": 4,
+        "option": "latest=10"
+    },{
+        "dir": "/data/log/sysres/mem/",
+        "pattern": "MEM_\\S+_\\d+_\\d+\\.log",
+        "level": 2,
+        "privacy": 4,
+        "option": "latest=10"
+    },{
+        "dir": "/data/log/sysres/mem/",
+        "pattern": "memleak-native-\\S+-\\d+-smaps.txt",
+        "level": 2,
+        "privacy": 4,
+        "option": "latest=3"
+    },{
+        "path": "/data/log/sysres/sysload_info.log",
+        "level": 2,
+        "privacy": 4
+    },{
+        "dir": "/data/log/sysres/kmsg/",
+        "pattern": "kmsg_\\d+_\\d+\\.log",
+        "level": 2,
+        "privacy": 4,
+        "option": "latest=5"
+    }]
+}

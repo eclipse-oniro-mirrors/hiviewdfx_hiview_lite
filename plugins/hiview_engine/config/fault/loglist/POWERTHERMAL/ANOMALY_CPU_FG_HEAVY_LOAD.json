@@ -1,0 +1,16 @@
+{
+    "name": "ANOMALY_CPU_FG_HEAVY_LOAD",
+    "logs": [{
+        "dir": "/data/log/xpower/backtrace/",
+        "pattern": "backtrace[0-9]+",
+        "level": 2,
+        "privacy": 2,
+        "option": "latest=1|delete"
+    },{
+        "dir": "/data/log/xpower/hiperf/",
+        "pattern": "hiperf\\d+(_\\d+)?.data",
+        "level": 2,
+        "privacy": 2,
+        "option": "latest=1|delete"
+    }]
+}

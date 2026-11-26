@@ -1,0 +1,48 @@
+{
+    "name": "TEE_LOG",
+    "logs": [{
+        "path": "/data/hmos4/log/tee/last_teemsg",
+        "level": 5,
+        "privacy": 2
+    },{
+        "path": "/data/log/last_tee/last_teemsg",
+        "level": 5,
+        "privacy": 2
+    },{
+        "dir": "/data/log/tee/",
+        "pattern": "LOG@.+",
+        "level": 5,
+        "privacy": 3,
+        "option": "latest=10"
+    },{
+        "dir": "/data/log/tee/",
+        "pattern": "teeos-log-\\d{1}.tar.gz",
+        "level": 5,
+        "privacy": 2,
+        "option": "latest=4"
+    },{
+        "dir": "/data/log/tee/",
+        "pattern": "teeOS_log-\\d{1}",
+        "level": 5,
+        "privacy": 2,
+        "option": "latest=4"
+    },{
+        "dir": "/data/service/el1/public/teelog/",
+        "pattern": "LOG@.+",
+        "level": 5,
+        "privacy": 3,
+        "option": "latest=10"
+    },{
+        "dir": "/data/service/el1/public/teelog/",
+        "pattern": "teeos-log-\\d{1}.tar.gz",
+        "level": 5,
+        "privacy": 2,
+        "option": "latest=4"
+    },{
+        "dir": "/data/service/el1/public/teelog/",
+        "pattern": "teeOS_log-\\d{1}",
+        "level": 5,
+        "privacy": 2,
+        "option": "latest=4"
+    }]
+}

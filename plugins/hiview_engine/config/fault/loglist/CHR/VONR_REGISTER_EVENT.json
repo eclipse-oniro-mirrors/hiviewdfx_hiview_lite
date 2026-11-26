@@ -1,0 +1,4 @@
+{
+    "name": "VONR_REGISTER_EVENT",
+    "import": ["CALL_FAULT"]
+}

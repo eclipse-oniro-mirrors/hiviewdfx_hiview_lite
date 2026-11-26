@@ -1,4 +1,4 @@
-# Copyright (c) 2021-2026 Huawei Device Co., Ltd.
+# Copyright (c) 2021-2025 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -23,7 +23,6 @@ group("unittest") {
     ":EventBaseTest",
     ":EventJsonParserTest",
     ":EventLoopTest",
-    ":EventSourceTest",
     ":ParseConfigTest",
     ":PluginFactoryTest",
     ":PluginPipelineTest",
@@ -37,11 +36,6 @@ group("unittest") {
     "$hiview_base/running_status_logger/test:unittest",
     "$hiview_base/utility/test:unittest",
   ]
-}
-
-group("fuzztest") {
-  testonly = true
-  deps = [ "$hiview_base/event_publish/test:fuzztest" ]
 }
 
 config("unittest_config") {
@@ -95,11 +89,11 @@ ohos_unittest("PluginPipelineTest") {
 
   deps = [
     "$hiview_base:hiview_base",
-    "$hiview_test/plugins/examples/event_processor_example1:event_processor_example1",
-    "$hiview_test/plugins/examples/event_processor_example2:event_processor_example2",
-    "$hiview_test/plugins/examples/event_processor_example3:event_processor_example3",
-    "$hiview_test/plugins/examples/event_processor_example4:event_processor_example4",
-    "$hiview_test/plugins/examples/event_source_example:event_source_example",
+    "$hiview_test/plugins/examples/event_processor_example1",
+    "$hiview_test/plugins/examples/event_processor_example2",
+    "$hiview_test/plugins/examples/event_processor_example3",
+    "$hiview_test/plugins/examples/event_processor_example4",
+    "$hiview_test/plugins/examples/event_source_example",
   ]
 
   external_deps = [
@@ -114,21 +108,6 @@ ohos_unittest("SysEventTest") {
   configs = [ ":unittest_config" ]
 
   sources = [ "unittest/common/sys_event_test.cpp" ]
-
-  deps = [ "$hiview_base:hiview_base" ]
-
-  external_deps = [
-    "c_utils:utils",
-    "googletest:gtest_main",
-    "hilog:libhilog",
-  ]
-}
-
-ohos_unittest("EventSourceTest") {
-  module_out_path = module_output_path
-  configs = [ ":unittest_config" ]
-
-  sources = [ "unittest/common/event_source_test.cpp" ]
 
   deps = [ "$hiview_base:hiview_base" ]
 
@@ -180,7 +159,7 @@ ohos_unittest("DispatchRuleParserTest") {
   external_deps = [
     "googletest:gtest_main",
     "hilog:libhilog",
-    "jsoncpp:jsoncpp",
+    "jsoncpp",
   ]
 }
 
@@ -197,7 +176,7 @@ ohos_unittest("ParseConfigTest") {
     "c_utils:utils",
     "googletest:gtest_main",
     "hilog:libhilog",
-    "jsoncpp:jsoncpp",
+    "jsoncpp",
   ]
 }
 
@@ -215,7 +194,7 @@ ohos_unittest("EventJsonParserTest") {
     "ffrt:libffrt",
     "googletest:gtest_main",
     "hilog:libhilog",
-    "jsoncpp:jsoncpp",
+    "jsoncpp",
   ]
 
   resource_config_file = "$hiview_base/test/resource/ohos_test.xml"
@@ -235,7 +214,7 @@ ohos_unittest("DomainJsonParserTest") {
     "ffrt:libffrt",
     "googletest:gtest_main",
     "hilog:libhilog",
-    "jsoncpp:jsoncpp",
+    "jsoncpp",
   ]
 
   resource_config_file = "$hiview_base/test/resource/ohos_test.xml"

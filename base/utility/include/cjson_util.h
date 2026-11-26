@@ -16,6 +16,7 @@
 #ifndef HIVIEW_CJSON_UTILS_H
 #define HIVIEW_CJSON_UTILS_H
 
+#include <limits>
 #include <string>
 #include <vector>
 

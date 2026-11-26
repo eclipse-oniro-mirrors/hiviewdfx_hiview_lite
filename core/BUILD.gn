@@ -10,18 +10,14 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import("//base/hiviewdfx/hiview/hiview.gni")
-import("//build/ohos.gni")
+import("//base/hiviewdfx/hiview_lite/hiview.gni")
+import("//build/lite/config/component/lite_component.gni")
 
-ohos_prebuilt_etc("plugin_bundle.json") {
-  source = "bundle_config/config/plugin_bundle.json"
-  relative_install_dir = "hiview/bundle"
-  part_name = "hiview"
-  subsystem_name = "hiviewdfx"
-}
-
+# small设备：plugin_bundle.json配置文件
+# 说明：lite构建无ohos_prebuilt_etc，配置文件由产品侧打包安装
+# （standard下安装到 /system/etc/hiview/bundle/plugin_bundle.json）
 config("hiview_core_config") {
-  visibility = [ "*:*" ]
+  visibility = [ "*" ]
   include_dirs = [
     "bundle_config/include",
     "include",
@@ -29,24 +25,22 @@ config("hiview_core_config") {
   ]
   cflags_cc = [ "-D__HIVIEW_OHOS__" ]
 
-  if (hiview_param_update_enable) {
+  if (hiview_small_param_update_enable) {
     defines = [ "PARAM_UPDATE_ENABLE" ]
   }
 }
 
-ohos_source_set("hiview_core") {
-  branch_protector_ret = "pac_ret"
-  sanitize = {
-    cfi = true
-    cfi_cross_dso = true
-    cfi_vcall_icall_only = true
-    debug = false
-  }
-
+# small设备：hiview核心（替代standard ohos_source_set hiview_core）
+# 裁剪说明：
+#   - param_update默认裁剪（hiview_small_param_update_enable=false，设计文档4.5.4），
+#     去掉ability_base/common_event_service/init/samgr/openssl依赖
+#   - ability_base:base/want、common_event_service:cesfwk_innerkits -> 去掉
+#   - c_utils/ffrt -> 去掉
+#   - init:libbeget_proxy/libbegetutil -> 去掉（TODO：参数服务small适配层替代）
+#   - cJSON/hilog/hisysevent/ipc/jsoncpp -> 映射lite目标
+static_library("hiview_core_small") {
   cflags_cc = [ "-Os" ]
 
-  part_name = "hiview"
-  subsystem_name = "hiviewdfx"
   public_configs = [ ":hiview_core_config" ]
 
   sources = [
@@ -57,71 +51,18 @@ ohos_source_set("hiview_core") {
   ]
 
   deps = [
-    ":plugin_bundle.json",
-    "$hiview_base:hiviewbase",
-    "platform_config:hiviewplatform_config",
+    "$hiview_base:hiviewbase_small",
+    "platform_config:hiviewplatform_config_small",
   ]
 
-  if (hiview_param_update_enable) {
-    deps += [ "param_update:hiview_param_update" ]
-  }
+  # 说明：param_update（云端配置更新）在small设备永久裁剪（设计文档4.5.4），
+  # 不提供small编译目标，core/param_update仅保留standard侧代码。
 
-  external_deps = [
-    "ability_base:base",
-    "ability_base:want",
-    "cJSON:cjson",
-    "common_event_service:cesfwk_innerkits",
-    "c_utils:utils",
-    "ffrt:libffrt",
-    "hilog:libhilog",
-    "hisysevent:libhisysevent",
-    "init:libbeget_proxy",
-    "init:libbegetutil",
-    "ipc:ipc_single",
-    "jsoncpp:jsoncpp",
+  public_deps = [
+    "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits/hisysevent:libhisysevent",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//foundation/communication/ipc/interfaces/innerkits/c/ipc:ipc_single",
+    "//build/lite/config/component/cJSON:cjson_static",
+    "//third_party/jsoncpp:jsoncpp_static",
   ]
-}
-
-ohos_source_set("hiview_core_for_test") {
-  part_name = "hiview"
-  subsystem_name = "hiviewdfx"
-  public_configs = [ ":hiview_core_config" ]
-
-  sources = [
-    "bundle_config/plugin_bundle_config.cpp",
-    "hiview_platform.cpp",
-    "plugin_bundle.cpp",
-    "plugin_config.cpp",
-  ]
-
-  deps = [
-    "$hiview_base:hiviewbase",
-    "param_update:hiview_param_update_for_tdd",
-    "platform_config:hiviewplatform_config_for_tdd",
-  ]
-
-  external_deps = [
-    "ability_base:base",
-    "ability_base:want",
-    "cJSON:cjson",
-    "common_event_service:cesfwk_innerkits",
-    "c_utils:utils",
-    "ffrt:libffrt",
-    "hilog:libhilog",
-    "hisysevent:libhisysevent",
-    "init:libbeget_proxy",
-    "init:libbegetutil",
-    "ipc:ipc_single",
-    "jsoncpp:jsoncpp",
-  ]
-}
-
-group("unittest") {
-  testonly = true
-  deps = []
-}
-
-group("moduletest") {
-  testonly = true
-  deps = []
 }

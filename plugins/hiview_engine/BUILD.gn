@@ -1,0 +1,85 @@
+# Copyright (c) 2022-2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+import("//base/hiviewdfx/hiview_lite/hiview.gni")
+import("//build/lite/config/component/lite_component.gni")
+
+config("hiview_engine_config") {
+  include_dirs = [
+    "utils/include",
+    "engineservice/common/include",
+    "engineservice/event_report/include",
+    "engineservice/log_service/include",
+    "engineservice/log_service/db/small",
+    "$hiview_base/event_raw/include",
+    "$hiview_base/event_store/include",
+    "$hiview_base/utility/include",
+    "$hiview_adapter/plugins/eventservice/service",
+  ]
+  cflags_cc = [ "-D__HIVIEW_OHOS__" ]
+}
+
+# small设备：闭源hiview_engine插件故障日志采集/打包功能（FAULT_LOG_PACK_ENABLE链路）开源迁移
+# 目录结构（镜像闭源hiview_engine插件代码仓结构，后续整体开源时保持一致，见设计文档4.5.4/4.6.3）：
+#   - 根：fault_log_pack_plugin.{cpp,h}（主插件，对应闭源根 hiview_engine.{cpp,h}）
+#   - utils/：engine_common_utils/engine_delay_action/zip_util（闭源 utils/ 模块）
+#   - engineservice/event_report/：event_reporter（闭源 engineservice/event_report/ 模块）
+#   - engineservice/common/：fault_log_pack_common_define（纯宏头，闭源 engineservice/common/ 模块）
+#   - engineservice/log_service/：采集/打包链（闭源 engineservice/log_service/ 模块）
+#   - engineservice/log_service/db/small/：RDB→JSON文件存储适配（small特有，仿 daily_db_helper 范式）
+# 裁剪说明（设计文档4.5.4/开源迁移方案）：
+#   - 仅系统事件（SYS_EVENT）故障日志采集+打包，裁剪SA服务/EventPackager/诊断/重传/上传/分布式日志
+#   - NativeRdb -> db/small JSON文件存储（复用HiviewDbUtil + daily_db_helper范式）
+#   - ZipUtil -> HiviewZipUnit薄封装（去openssl）
+#   - os_account_manager -> 固定userId=0；ability_manager/fdsan -> 裁剪
+#   - c_utils/ffrt -> small适配层（small/ffrt.h）；hisysevent/hilog/cJSON/jsoncpp -> lite目标
+# 配置资产（config/目录）：plugin_config片段/listener_rule/fault.tar分级配置源+gen脚本，
+#   由产品侧打包安装（lite构建无ohos_prebuilt_etc），装配方式见 config/README.md
+static_library("hiview_engine_small") {
+  cflags_cc = [ "-Os" ]
+
+  configs += [ ":hiview_engine_config" ]
+
+  sources = [
+    "engineservice/event_report/src/event_reporter.cpp",
+    "engineservice/log_service/db/small/fault_log_pack_db_file.cpp",
+    "engineservice/log_service/db/small/traffic_db_file.cpp",
+    "engineservice/log_service/src/command_executor.cpp",
+    "engineservice/log_service/src/directory_file_search.cpp",
+    "engineservice/log_service/src/engine_utils.cpp",
+    "engineservice/log_service/src/fault_log_pack_database_helper.cpp",
+    "engineservice/log_service/src/log_file_manager.cpp",
+    "engineservice/log_service/src/log_item.cpp",
+    "engineservice/log_service/src/tar_file_parser.cpp",
+    "engineservice/log_service/src/threshold_config_helper.cpp",
+    "engineservice/log_service/src/threshold_guard.cpp",
+    "engineservice/log_service/src/traffic_database_helper.cpp",
+    "fault_log_pack_plugin.cpp",
+    "utils/src/engine_common_utils.cpp",
+    "utils/src/engine_delay_action.cpp",
+    "utils/src/zip_util.cpp",
+  ]
+
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "$hiview_core:hiview_core_small",
+  ]
+
+  public_deps = [
+    "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits/hisysevent:libhisysevent",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//build/lite/config/component/cJSON:cjson_static",
+    "//build/lite/config/component/zlib:zlib_static",
+    "//third_party/bounds_checking_function:libsec_shared",
+    "//third_party/jsoncpp:jsoncpp_static",
+  ]
+}

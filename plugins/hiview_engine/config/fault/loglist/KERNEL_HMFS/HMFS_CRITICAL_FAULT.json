@@ -1,0 +1,4 @@
+{
+    "name": "HMFS_CRITICAL_FAULT",
+    "import": ["HMFS_TOOLS_LOGS"]
+}

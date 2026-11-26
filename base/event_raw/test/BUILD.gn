@@ -25,7 +25,7 @@ group("unittest") {
 }
 
 config("event_raw_base_config_test") {
-  visibility = [ "*:*" ]
+  visibility = [ "*" ]
 
   include_dirs = [ "unittest/common" ]
 
@@ -57,7 +57,7 @@ ohos_unittest("EventRawBaseTest") {
 }
 
 config("event_raw_encoded_and_decoded_config_test") {
-  visibility = [ "*:*" ]
+  visibility = [ "*" ]
 
   include_dirs = [ "unittest/common" ]
 

@@ -1,0 +1,4 @@
+{
+    "name": "MNTNREESTINFOSTRUCT_D",
+    "import": ["MODEM_LOGS"]
+}

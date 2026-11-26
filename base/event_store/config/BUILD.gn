@@ -10,36 +10,27 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import("//build/ohos.gni")
+import("//build/lite/config/component/lite_component.gni")
 
 config("event_store_config_config") {
-  visibility = [ "*:*" ]
+  visibility = [ "*" ]
 
-  include_dirs = [ "include" ]
+  include_dirs = [
+    "include",
+    "//base/hiviewdfx/hiview_lite/small",
+  ]
 }
 
-ohos_prebuilt_etc("event_store_config.cfg") {
-  source = "event_store_config.json"
-  relative_install_dir = "hiview"
-  part_name = "hiview"
-  subsystem_name = "hiviewdfx"
-}
-
-ohos_source_set("event_store_config_source") {
+# small设备：事件存储配置
+# 裁剪说明：c_utils去掉，jsoncpp映射lite jsoncpp_static
+static_library("event_store_config_source_small") {
   cflags_cc = [ "-Os" ]
-  branch_protector_ret = "pac_ret"
 
   public_configs = [ ":event_store_config_config" ]
 
   sources = [ "src/event_store_config.cpp" ]
 
-  deps = [ ":event_store_config.cfg" ]
+  deps = []
 
-  external_deps = [
-    "c_utils:utils",
-    "jsoncpp:jsoncpp",
-  ]
-
-  part_name = "hiview"
-  subsystem_name = "hiviewdfx"
+  public_deps = [ "//third_party/jsoncpp:jsoncpp_static" ]
 }

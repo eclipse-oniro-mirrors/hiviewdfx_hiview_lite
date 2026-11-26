@@ -1,0 +1,9 @@
+{
+    "name": "HTSEXCEPTION",
+    "import": ["BBOX_LOGS"],
+    "logs": [{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/bbox_split_bin/HTS",
+        "level": 3,
+        "privacy": 3
+    }]
+}

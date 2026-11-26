@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,7 +15,6 @@
 
 #include "common_utils.h"
 
-#include <climits>
 #include <cstdint>
 #include <cstdio>
 #include <charconv>
@@ -24,15 +23,12 @@
 #include <regex>
 #include <sstream>
 #include <string>
-#include <sys/stat.h>
-#include <sys/statvfs.h>
 #include <sys/wait.h>
 #include <sys/syscall.h>
 #include <unistd.h>
 #include <vector>
 
 #include "hiview_logger.h"
-#include "parameter_ex.h"
 #include "securec.h"
 #include "time_util.h"
 #include "string_util.h"
@@ -50,7 +46,6 @@ constexpr char EXPORT_FILE_REGEX[] = "[0-9]{1,}(.*)";
 constexpr char UNDERLINE[] = "_";
 constexpr size_t FORMAT_DATE_LEN = 14;
 constexpr int DECIMAL = 10;
-constexpr char PACK_ID_PROP[] = "persist.hiviewdfx.priv.packid";
 
 std::string GetProcessNameFromProcCmdline(int32_t pid)
 {
@@ -138,25 +133,6 @@ int GetFileNameNum(const std::string& fileName, const std::string& ext)
         return ret;
     }
     return StringUtil::StrToInt(fileName.substr(startPos + 1, endPos - startPos - 1));
-}
-
-std::string GenerateUuid()
-{
-    std::string uuid;
-    int8_t retryTimes = 3; // max retry 3 times
-    do {
-        FileUtil::LoadStringFromFile("/proc/sys/kernel/random/uuid", uuid);
-        if (!uuid.empty()) {
-            break;
-        }
-        --retryTimes;
-    } while (retryTimes > 0);
-
-    if (!uuid.empty() && uuid.back() == '\n') {
-        uuid.pop_back(); // remove line breaks at the end
-    }
-    uuid.erase(std::remove(uuid.begin(), uuid.end(), '-'), uuid.end()); // remove character '-'
-    return uuid;
 }
 }
 
@@ -379,70 +355,6 @@ pid_t GetPidByProcessName(const std::string &procName)
     }
     closedir(procDir);
     return pid;
-}
-
-std::string GetBundleQuotaPath(const std::string &bundleName)
-{
-    if (bundleName.empty() || bundleName.find("..") != std::string::npos ||
-        bundleName.find('/') != std::string::npos || bundleName.find('\\') != std::string::npos) {
-        HIVIEW_LOGE("invalid bundleName: %{public}s", bundleName.c_str());
-        return "";
-    }
-
-    std::string basePath = "/data/app/el2";
-    DIR *dir = opendir(basePath.c_str());
-    if (dir == nullptr) {
-        HIVIEW_LOGE("failed to open %{public}s", basePath.c_str());
-        return "";
-    }
-
-    struct dirent *entry;
-    std::string result;
-    while ((entry = readdir(dir)) != nullptr) {
-        if (entry->d_name[0] == '.') {
-            continue;
-        }
-        std::string accountPath = basePath + "/" + entry->d_name + "/base/" + bundleName + "/cache";
-        struct stat st;
-        if (stat(accountPath.c_str(), &st) == 0 && S_ISDIR(st.st_mode)) {
-            result = accountPath + "/rawheap";
-            break;
-        }
-    }
-    closedir(dir);
-
-    if (result.empty()) {
-        HIVIEW_LOGE("bundle quota path not found for %{public}s", bundleName.c_str());
-    }
-    return result;
-}
-
-int GetFreeRomMb()
-{
-    struct statvfs st;
-    if (statvfs("/data/storage/", &st) != 0) {
-        HIVIEW_LOGE("failed to statvfs, errno: %{public}d", errno);
-        return -1;
-    }
-
-    unsigned long long freeSize = static_cast<unsigned long long>(st.f_bsize) * st.f_bfree;
-    unsigned long long freeSizeMb = freeSize / 1024 / 1024; // KB_PER_MB * BYTE_PER_KB
-    if (freeSizeMb > static_cast<unsigned long long>(INT_MAX)) {
-        HIVIEW_LOGE("freeSize is too big, freeSizeMb: %{public}llu", freeSizeMb);
-        return -1;
-    }
-    return static_cast<int>(freeSizeMb);
-}
-
-void RefreshPackId(bool forceRefresh)
-{
-    if (!forceRefresh && !Parameter::GetString(PACK_ID_PROP, "").empty()) {
-        return;
-    }
-    std::string packId = GenerateUuid();
-    if (packId.empty() || !Parameter::SetProperty(PACK_ID_PROP, packId)) {
-        HIVIEW_LOGW("failed to refresh packid");
-    }
 }
 }
 } // namespace HiviewDFX

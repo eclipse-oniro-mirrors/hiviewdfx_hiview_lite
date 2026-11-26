@@ -1,0 +1,61 @@
+{
+    "name": "ADDR_SANITIZER",
+    "logs": [{
+        "path": "/data/log/faultlog/faultlogger/asan-#{MODULE}-#{UID}-#{HAPPEN_TIME:LMST}.log",
+        "level": 3,
+        "privacy": 3
+    },{
+        "path": "/data/log/faultlog/faultlogger/gwpasan-#{MODULE}-#{UID}-#{HAPPEN_TIME:LMST}.log",
+        "level": 4,
+        "privacy": 3
+    },{
+        "path": "/data/log/faultlog/faultlogger/hwasan-#{MODULE}-#{UID}-#{HAPPEN_TIME:LMST}.log",
+        "level": 3,
+        "privacy": 3
+    },{
+        "path": "/data/log/faultlog/faultlogger/tsan-#{MODULE}-#{UID}-#{HAPPEN_TIME:LMST}.log",
+        "level": 3,
+        "privacy": 3
+    },{
+        "path": "/data/log/faultlog/faultlogger/ubsan-#{MODULE}-#{UID}-#{HAPPEN_TIME:LMST}.log",
+        "level": 3,
+        "privacy": 3
+    },{
+        "path": "/data/log/faultlog/sanitizer/asan/#{LOG_NAME}",
+        "level": 3,
+        "privacy": 3
+    },{
+        "path": "/data/log/faultlog/sanitizer/hwasan/#{LOG_NAME}",
+        "level": 3,
+        "privacy": 3
+    },{
+        "path": "/data/log/faultlog/sanitizer/kasan/#{LOG_NAME}",
+        "level": 3,
+        "privacy": 3
+    },{
+        "dir": "/log/f2fs-tools/",
+        "pattern": "dump.log(.+)?",
+        "level": 4,
+        "privacy": 2,
+        "option": "latest=2"
+    },{
+        "dir": "/log/f2fs-tools/",
+        "pattern": "fsck.log(.+)?",
+        "level": 4,
+        "privacy": 4,
+        "option": "latest=2"
+    },{
+        "dir": "/log/f2fs-tools/",
+        "pattern": "resize.log(.+)?",
+        "level": 4,
+        "privacy": 4,
+        "option": "latest=2"
+    },{
+        "dir": "/data/log/faultlog/temp/",
+        "pattern": "stacktrace-#{PID}-\\d+",
+        "level": 4,
+        "privacy": 3,
+        "option": "latest=1",
+        "extrakey": "REASON:Signal:DEBUG SIGNAL\\(FDSAN\\)\\n?"
+    }]
+}

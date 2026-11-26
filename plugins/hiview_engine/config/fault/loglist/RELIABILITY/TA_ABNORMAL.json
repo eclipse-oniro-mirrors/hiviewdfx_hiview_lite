@@ -1,0 +1,27 @@
+{
+    "name": "TA_ABNORMAL",
+    "import": ["TEE_LOG"],
+    "logs": [{
+        "path": "/data/hisi_logs/history.log",
+        "level": 5,
+        "privacy": 3
+    },{
+        "dir": "/log/f2fs-tools/",
+        "pattern": "dump.log(.+)?",
+        "level": 4,
+        "privacy": 2,
+        "option": "latest=2"
+    },{
+        "dir": "/log/f2fs-tools/",
+        "pattern": "fsck.log(.+)?",
+        "level": 4,
+        "privacy": 4,
+        "option": "latest=2"
+    },{
+        "dir": "/log/f2fs-tools/",
+        "pattern": "resize.log(.+)?",
+        "level": 4,
+        "privacy": 4,
+        "option": "latest=2"
+    }]
+}

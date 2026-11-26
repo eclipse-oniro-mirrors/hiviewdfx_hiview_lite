@@ -1,0 +1,58 @@
+{
+    "name": "ANOMALY_SCREEN_OFF_ENERGY",
+    "logs": [{
+        "path": "/data/hisi_logs/running_trace/hifi_log/hifi.log",
+        "level": 2,
+        "privacy": 3
+    },{
+        "dir": "/data/log/charge-log/",
+        "pattern": "charge-log(\\.\\d)?",
+        "level": 2,
+        "privacy": 4,
+        "option": "latest=5"
+    },{
+        "dir": "/data/log/charge-log/",
+        "pattern": "charge-log-\\d{3}.tar.gz",
+        "level": 2,
+        "privacy": 4,
+        "option": "latest=5"
+    },{
+        "path": "/data/log/sensorhub-log/sensorhub-log",
+        "level": 3,
+        "privacy": 1
+    },{
+        "dir": "/data/log/sensorhub-log/",
+        "pattern": "sensorhub-log-\\d{1}.tar.gz",
+        "level": 3,
+        "privacy": 2,
+        "option": "latest=2"
+    },{
+        "dir": "/data/log/sensorhub-log/",
+        "pattern": "sensorhub-log.\\d{1}",
+        "level": 3,
+        "privacy": 2,
+        "option": "latest=8"
+    },{
+        "path": "/data/log/sensorhub-log/ShLogImage.bin",
+        "level": 3,
+        "privacy": 1
+    },{
+        "dir": "/data/vendor/log/wifi/",
+        "pattern": "wifi_log_.*",
+        "level": 2,
+        "privacy": 3,
+        "option": "latest=8"
+    },{
+        "dir": "/data/log/sensorhub-log/",
+        "pattern": "sensorhub-log.\\d{8}-\\d{6}",
+        "level": 3,
+        "privacy": 3,
+        "option": "latest=8"
+    },{
+        "dir": "/data/log/sensorhub-log/",
+        "pattern": "sensorhub-log.\\d{8}-\\d{6}.tar.gz",
+        "level": 3,
+        "privacy": 3,
+        "option": "latest=2"
+    }]
+}

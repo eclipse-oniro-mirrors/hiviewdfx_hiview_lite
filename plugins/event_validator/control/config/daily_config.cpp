@@ -14,6 +14,8 @@
  */
 #include "daily_config.h"
 
+#include <cstring>
+
 #include "hiview_logger.h"
 #include "parameter_ex.h"
 

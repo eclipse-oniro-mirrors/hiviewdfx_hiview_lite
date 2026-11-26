@@ -1,0 +1,185 @@
+{
+    "name": "MODEMCRASH",
+    "import": ["BBOX_HISTORY_LOGS"],
+    "logs": [{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/bbox.bin",
+        "level": 3,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/cp_log/fipc_dump.bin",
+        "level": 5,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/cp_log/logmem.bin",
+        "level": 5,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/cp_log/modem_dts.bin",
+        "level": 5,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/cp_log/modem_dump.bin",
+        "level": 3,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/cp_log/modem_dump.txt",
+        "level": 5,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/cp_log/modem_dump_backup.bin",
+        "level": 3,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/cp_log/modem_ko.bin",
+        "level": 5,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/cp_log/pde.txt",
+        "level": 5,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/cp_log/phy_dump.bin",
+        "level": 5,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/cp_log/phy_dump.txt",
+        "level": 5,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/cp_log/phy_tsp_dump.bin",
+        "level": 3,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/cp_log/phy_tsp_dump.txt",
+        "level": 5,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/cp_log/psa_dump.txt",
+        "level": 5,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/cp_log/reset.log",
+        "level": 5,
+        "privacy": 4,
+        "option": "latest=1"
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/cp_log/rfdsp_dump.txt",
+        "level": 5,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/bbox_split_bin/LPM3.txt",
+        "level": 4,
+        "privacy": 3
+    },{
+        "dir": "/data/log/bbox/",
+        "pattern": "\\d{14}-\\d{8}/cp_log/fipc_dump.bin",
+        "level": 4,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/log/bbox/",
+        "pattern": "\\d{14}-\\d{8}/cp_log/logmem.bin",
+        "level": 4,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/log/bbox/",
+        "pattern": "\\d{14}-\\d{8}/cp_log/modem_dts.bin",
+        "level": 4,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/log/bbox/",
+        "pattern": "\\d{14}-\\d{8}/cp_log/modem_dump.bin",
+        "level": 3,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/log/bbox/",
+        "pattern": "\\d{14}-\\d{8}/cp_log/modem_dump.txt",
+        "level": 4,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/log/bbox/",
+        "pattern": "\\d{14}-\\d{8}/cp_log/modem_dump_backup.bin",
+        "level": 3,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/log/bbox/",
+        "pattern": "\\d{14}-\\d{8}/cp_log/modem_ko.bin",
+        "level": 4,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/log/bbox/",
+        "pattern": "\\d{14}-\\d{8}/cp_log/pde.txt",
+        "level": 4,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/log/bbox/",
+        "pattern": "\\d{14}-\\d{8}/cp_log/phy_dump.bin",
+        "level": 4,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/log/bbox/",
+        "pattern": "\\d{14}-\\d{8}/cp_log/phy_dump.txt",
+        "level": 4,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/log/bbox/",
+        "pattern": "\\d{14}-\\d{8}/cp_log/reset.log",
+        "level": 4,
+        "privacy": 4,
+        "option": "latest=1"
+    },{
+        "dir": "/data/log/bbox/",
+        "pattern": "\\d{14}-\\d{8}/cp_log/rfdsp_dump.txt",
+        "level": 4,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "path": "/data/log/bbox/#{SUB_LOG_PATH}/bbox_split_bin/LPM3.txt",
+        "level": 4,
+        "privacy": 3
+    },{
+        "path": "/data/vendor/log/modem/ril/ril_stack.txt",
+        "level": 4,
+        "privacy": 3
+    }]
+}

@@ -1,0 +1,4 @@
+{
+    "name": "PHY_INFO_RPT",
+    "import": ["MODEM_LOGS"]
+}

@@ -1,0 +1,61 @@
+{
+    "name": "MEMORY_LEAK",
+    "logs": [{
+        "path": "/data/log/reliability/resource_leak/memory_leak/memleak-js-#{MODULE}-#{PID}-sample.txt",
+        "level": 4,
+        "privacy": 4
+    },{
+        "path": "/data/log/reliability/resource_leak/memory_leak/memleak-js-#{MODULE}-#{PID}-smaps.txt",
+        "level": 4,
+        "privacy": 4
+    },{
+        "path": "/data/log/reliability/resource_leak/memory_leak/memleak-kernel-#{MODULE}-0-#{HAPPEN_TIME}.txt",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/log/reliability/resource_leak/memory_leak/memleak-kernel-#{MODULE}-0-sample.txt",
+        "level": 5,
+        "privacy": 4
+    },{
+        "path": "/data/log/reliability/resource_leak/memory_leak/memleak-leakstack-#{MODULE}-#{PID}-#{HAPPEN_TIME}.txt",
+        "level": 2,
+        "privacy": 4
+    },{
+        "path": "/data/log/reliability/resource_leak/memory_leak/memleak-native-#{MODULE}-#{PID}-#{HAPPEN_TIME}.txt",
+        "level": 2,
+        "privacy": 4
+    },{
+        "path": "/data/log/reliability/resource_leak/memory_leak/memleak-native-#{MODULE}-#{PID}-sample.txt",
+        "level": 5,
+        "privacy": 4
+    },{
+        "path": "/data/log/reliability/resource_leak/memory_leak/memleak-native-#{MODULE}-#{PID}-smaps.txt",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/log/reliability/resource_leak/memory_leak/memleak-temp-#{MODULE}-#{PID}-rsGpu.txt",
+        "level": 5,
+        "privacy": 4
+    },{
+        "path": "/data/log/reliability/resource_leak/memory_leak/memleak-temp-#{MODULE}-#{PID}-rsMem.txt",
+        "level": 5,
+        "privacy": 4
+    },{
+        "path": "/data/log/reliability/resource_leak/memory_leak/memleak-js-beta-#{MODULE}-#{PID}-#{TID}-#{HAPPEN_TIME}.zip",
+        "level": 3,
+        "privacy": 4,
+        "option": "delete"
+    },{
+        "path": "/data/log/faultlog/filter/memleak-kernel-#{MODULE}-0-#{HAPPEN_TIME}.txt",
+        "level": 5,
+        "privacy": 4
+    },{
+        "path": "/data/log/faultlog/filter/memleak-native-#{MODULE}-#{PID}-smaps.txt",
+        "level": 5,
+        "privacy": 4
+    },{
+        "path": "/data/log/reliability/resource_leak/memory_leak/memleak-kernel-#{MODULE}-#{PID}-#{HAPPEN_TIME}.txt",
+        "level": 3,
+        "privacy": 4
+    }]
+}

@@ -1,0 +1,4 @@
+{
+    "name": "NRRC_RADIO_RES_CHECK_D",
+    "import": ["MODEM_LOGS"]
+}

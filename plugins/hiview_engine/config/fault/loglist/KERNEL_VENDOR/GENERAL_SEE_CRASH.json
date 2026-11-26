@@ -1,0 +1,72 @@
+{
+    "name": "GENERAL_SEE_CRASH",
+    "logs": [{
+        "path": "/data/hisi_logs/hisi_diaginfo.log",
+        "level": 4,
+        "privacy": 3
+    },{
+        "path": "/data/hisi_logs/history.log",
+        "level": 4,
+        "privacy": 3
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/bbox_split_bin/HISEE",
+        "level": 4,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/hisee_log",
+        "level": 4,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "path": "/data/hisi_logs/hisee_printlog",
+        "level": 4,
+        "privacy": 3
+    },{
+        "path": "/data/hisi_logs/hisee_printlog.1",
+        "level": 4,
+        "privacy": 3
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/ap_log/bl31_mntn_memory.bin",
+        "level": 4,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/ap_log/hm_klog.txt",
+        "level": 4,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/bbox_split_bin/LPM3.txt",
+        "level": 4,
+        "privacy": 3
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/ap_log/thee_mntn_mem.bin",
+        "level": 4,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/ap_log/kernel_logbuff.bin",
+        "level": 4,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/ap_log/hm_snapshot.txt",
+        "level": 4,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/log/tee/",
+        "pattern": "teeOS_log-\\d{1}",
+        "level": 4,
+        "privacy": 2,
+        "option": "latest=1"
+    }]
+}

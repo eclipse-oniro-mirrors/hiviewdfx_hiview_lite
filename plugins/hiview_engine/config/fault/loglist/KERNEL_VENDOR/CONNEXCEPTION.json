@@ -1,0 +1,98 @@
+{
+    "name": "CONNEXCEPTION",
+    "logs": [{
+        "path": "/data/hisi_logs/history.log",
+        "level": 4,
+        "privacy": 3
+    },{
+        "dir": "/data/log/bt/",
+        "pattern": "btsnoop_hci_(.+).log",
+        "level": 4,
+        "privacy": 2,
+        "option": "latest=2"
+    },{
+        "dir": "/data/log/hi110x/bfg_log/",
+        "pattern": "bfg_log_(.+)",
+        "level": 4,
+        "privacy": 2,
+        "option": "latest=1"
+    },{
+        "dir": "/data/log/hi110x/memdump/",
+        "pattern": "readm_(.+).tar.gz",
+        "level": 4,
+        "privacy": 2,
+        "option": "latest=1"
+    },{
+        "path": "/data/vendor/gnss/pgps/HiEE.dat",
+        "level": 4,
+        "privacy": 4
+    },{
+        "dir": "/data/vendor/log/gps/",
+        "pattern": "DEVICE_\\d{1,2}.t",
+        "level": 4,
+        "privacy": 2,
+        "option": "latest=1"
+    },{
+        "dir": "/data/vendor/log/gps/",
+        "pattern": "GNSS_HIGEO_\\d{1,2}\\.t",
+        "level": 4,
+        "privacy": 2,
+        "option": "latest=1"
+    },{
+        "dir": "/data/vendor/log/gps/",
+        "pattern": "GNSS_HIGNSS_\\d{1,2}.t",
+        "level": 4,
+        "privacy": 2,
+        "option": "latest=1"
+    },{
+        "dir": "/data/vendor/log/gps/",
+        "pattern": "GNSS_RTK_\\d{1,2}.t",
+        "level": 4,
+        "privacy": 2,
+        "option": "latest=1"
+    },{
+        "path": "/data/vendor/log/gps/HiEE.dat",
+        "level": 4,
+        "privacy": 4
+    },{
+        "dir": "/data/vendor/log/hi110x/bfg_log/",
+        "pattern": "bfg_log_(.+)",
+        "level": 4,
+        "privacy": 2,
+        "option": "latest=1"
+    },{
+        "dir": "/data/vendor/log/hi110x/memdump/",
+        "pattern": "readm_(.+).tar.gz",
+        "level": 4,
+        "privacy": 2,
+        "option": "latest=1"
+    },{
+        "dir": "/data/vendor/log/hi110x/me_log/",
+        "pattern": "bfg_log_(.+)",
+        "level": 4,
+        "privacy": 2,
+        "option": "latest=1"
+    },{
+        "dir": "/data/vendor/log/wifi/",
+        "pattern": "wifi_log_.*",
+        "level": 4,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/vendor/log/wifi/memdump/",
+        "pattern": "readm_(.+).bin",
+        "level": 4,
+        "privacy": 2,
+        "option": "latest=1"
+    },{
+        "dir": "/data/vendor/log/wifi/memdump/",
+        "pattern": "readm_(.+).tar.gz",
+        "level": 4,
+        "privacy": 2,
+        "option": "latest=1"
+    },{
+        "path": "/vendor/firmware/bisheng/pilot/Total.wdk",
+        "level": 4,
+        "privacy": 4
+    }]
+}

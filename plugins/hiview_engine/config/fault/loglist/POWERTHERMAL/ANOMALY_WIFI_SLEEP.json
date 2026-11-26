@@ -1,0 +1,10 @@
+{
+    "name": "ANOMALY_WIFI_SLEEP",
+    "logs": [{
+        "dir": "/data/vendor/log/wifi/",
+        "pattern": "wifi_log_.*",
+        "level": 2,
+        "privacy": 3,
+        "option": "latest=8"
+    }]
+}

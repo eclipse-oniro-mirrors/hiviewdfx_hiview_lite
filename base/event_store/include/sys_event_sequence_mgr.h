@@ -17,6 +17,7 @@
 #define BASE_EVENT_STORE_SYS_EVENT_SEQ_MGR_H
 
 #include <atomic>
+#include <string>
 
 namespace OHOS {
 namespace HiviewDFX {

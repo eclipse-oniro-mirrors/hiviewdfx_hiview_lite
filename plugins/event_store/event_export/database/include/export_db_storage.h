@@ -51,7 +51,10 @@ private:
     void UpdateExportDetailRecordSeq(ExportDetailRecord& record, const std::string& seqName, int64_t seqValue);
 
 private:
+    // 裁剪说明：standard使用RestorableDbStore（NativeRdb）持久化，small改用JSON文件存储
+    // （database/adapter/small/export_db_storage.cpp），dbStoreDir_记录存储目录
     std::shared_ptr<RestorableDbStore> dbStore_;
+    std::string dbStoreDir_;
 };
 } // namespace HiviewDFX
 } // namespace OHOS

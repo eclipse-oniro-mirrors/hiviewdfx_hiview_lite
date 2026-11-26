@@ -1,0 +1,4 @@
+{
+    "name": "NRRC_NW_PARA_ABNORMAL_D",
+    "import": ["MODEM_LOGS"]
+}

@@ -22,11 +22,9 @@ namespace OHOS {
 namespace HiviewDFX {
 constexpr char KEY_HIVIEW_VERSION_TYPE[] = "const.logsystem.versiontype";
 constexpr char KEY_DEVELOPER_MODE_STATE[] = "const.security.developermode.state";
-constexpr char HIVIEW_UCOLLECTION_STATE[] = "hiviewdfx.ucollection.switchon";
 constexpr char DEVELOP_HIVIEW_TRACE_RECORDER[] = "persist.hiview.trace_recorder";
 constexpr char KEY_LEAKDECTOR_MODE_STATE[] = "persist.hiview.leak_detector";
 constexpr char KEY_IS_DEBUGGABLE[] = "const.debuggable";
-constexpr char KEY_RELEASE_TYPE[] = "const.product.os.dist.releasetype";
 namespace Parameter {
 enum UserType: uint8_t {
     USER_TYPE_CHINA_COMMERCIAL = 1,
@@ -49,7 +47,6 @@ bool IsDeveloperMode();
 bool IsFactoryMode();
 bool IsOversea();
 UserType GetUserType();
-bool IsUCollectionSwitchOn();
 bool IsTraceCollectionSwitchOn();
 bool IsLeakStateMode();
 bool IsUserMode();
@@ -63,8 +60,6 @@ std::string GetProductModelStr();
 std::string GetSysVersionDetailsStr();
 std::string GetVersionTypeStr();
 std::string GetPatchVersionStr();
-std::string GetProductModelAliasStr();
-std::string GetReleaseTypeStr();
 };
 } // namespace HiviewDFX
 } // namespace OHOS

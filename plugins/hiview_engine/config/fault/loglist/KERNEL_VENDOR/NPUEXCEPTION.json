@@ -1,0 +1,23 @@
+{
+    "name": "NPUEXCEPTION",
+    "import": ["BBOX_LOGS"],
+    "logs": [{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/bbox_split_bin/NPU",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/log/sensorhub-log/sensorhub-log",
+        "level": 3,
+        "privacy": 1
+    },{
+        "path": "/data/log/sensorhub-log/ShLogImage.bin",
+        "level": 3,
+        "privacy": 1
+    },{
+        "dir": "/data/vendor/log/isp-log/",
+        "pattern": "isp-log(.[1-8])?",
+        "level": 3,
+        "privacy": 4,
+        "option": "latest=4"
+    }]
+}

@@ -21,22 +21,8 @@ group("unittest") {
   deps = [ ":EventPublishTest" ]
 }
 
-group("fuzztest") {
-  testonly = true
-  deps = [
-    "fuzztest/appeventelapsedtime_fuzzer:AppEventElapsedTimeFuzzTest",
-    "fuzztest/appeventhandlerpostevent_fuzzer:AppEventHandlerPostEventFuzzTest",
-    "fuzztest/appeventpublisherfactory_fuzzer:AppEventPublisherFactoryFuzzTest",
-    "fuzztest/eventpublishisapplistenedevent_fuzzer:EventPublishIsAppListenedEventFuzzTest",
-    "fuzztest/eventpublishinternal_fuzzer:EventPublishInternalFuzzTest",
-    "fuzztest/eventpublishpushevent_fuzzer:EventPublishPushEventFuzzTest",
-    "fuzztest/logfileconverter_fuzzer:LogFileConverterFuzzTest",
-    "fuzztest/userdatasizereporter_fuzzer:UserDataSizeReporterFuzzTest",
-  ]
-}
-
 config("hiview_event_publish_config_test") {
-  visibility = [ "*:*" ]
+  visibility = [ "*" ]
 
   include_dirs = [ "unittest/common" ]
 
@@ -69,9 +55,9 @@ ohos_unittest("EventPublishTest") {
     "googletest:gmock",
     "googletest:gtest_main",
     "hilog:libhilog",
-    "ipc:ipc_single",
     "hisysevent:libhisysevent",
-    "jsoncpp:jsoncpp",
+    "ipc:ipc_single",
+    "jsoncpp",
     "power_manager:powermgr_client",
   ]
 

@@ -16,12 +16,13 @@
 #include <unistd.h>
 
 #include "hiview_platform.h"
-#include "hiview_service.h"
+// 注意：根目录 hiview_service.h 为 mini 版 C 头（C struct HiviewService），
+// 此处需显式引用 small 版 service/hiview_service.h（C++ class HiviewService）
+#include "service/hiview_service.h"
 
 #include "defines.h"
 #include "hiview_logger.h"
 #include "memory_util.h"
-#include "dump_manager_cpu_service.h"
 
 DEFINE_LOG_TAG("HiView-Main");
 using namespace OHOS::HiviewDFX;
@@ -38,9 +39,6 @@ int main(int argc __UNUSED, char* argv[] __UNUSED)
         HIVIEW_LOGW("Fail to init plugin environment. exit");
         _exit(-1); // user _exit to avoid double-free of HiviewPlatform
     }
-
-    auto hidumperCpuService = std::make_unique<DumpManagerCpuService>();
-    hidumperCpuService->StartService();
 
     // start service
     auto hiviewService = std::make_unique<HiviewService>();

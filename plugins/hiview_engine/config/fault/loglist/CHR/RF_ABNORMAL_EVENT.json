@@ -1,0 +1,4 @@
+{
+    "name": "RF_ABNORMAL_EVENT",
+    "import": ["MODEM_LOGS"]
+}

@@ -10,57 +10,29 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import("//base/hiviewdfx/hiview/hiview.gni")
-import("//build/ohos.gni")
+import("//base/hiviewdfx/hiview_lite/hiview.gni")
+import("//build/lite/config/component/lite_component.gni")
 
 config("hiview_platform_config_config") {
-  visibility = [ "*:*" ]
+  visibility = [ "*" ]
   include_dirs = [ "." ]
 }
 
-ohos_prebuilt_etc("hiview_platform_config") {
-  source = "hiview_platform_config"
-  part_name = "hiview"
-  subsystem_name = "hiviewdfx"
-  relative_install_dir = "hiview"
-}
+# small设备：hiview平台配置文件
+# 说明：lite构建无ohos_prebuilt_etc，hiview_platform_config配置文件由产品侧打包安装
+# （standard下安装到 /system/etc/hiview/hiview_platform_config）
 
-ohos_source_set("hiviewplatform_config") {
-  branch_protector_ret = "pac_ret"
-  sanitize = {
-    cfi = true
-    cfi_cross_dso = true
-    cfi_vcall_icall_only = true
-    debug = false
-  }
-
+# small设备：hiview平台配置（替代standard ohos_source_set hiviewplatform_config）
+# 裁剪说明：hilog映射lite hilog_static
+static_library("hiviewplatform_config_small") {
   cflags_cc = [ "-Os" ]
 
-  part_name = "hiview"
-  subsystem_name = "hiviewdfx"
   public_configs = [ ":hiview_platform_config_config" ]
 
   sources = [ "hiview_platform_config.cpp" ]
 
-  deps = [
-    ":hiview_platform_config",
-    "$hiview_base:hiviewbase",
-  ]
+  deps = [ "$hiview_base:hiviewbase_small" ]
 
-  external_deps = [ "hilog:libhilog" ]
-}
-
-ohos_source_set("hiviewplatform_config_for_tdd") {
-  part_name = "hiview"
-  subsystem_name = "hiviewdfx"
-  public_configs = [ ":hiview_platform_config_config" ]
-
-  sources = [ "hiview_platform_config.cpp" ]
-
-  deps = [
-    ":hiview_platform_config",
-    "$hiview_base:hiviewbase",
-  ]
-
-  external_deps = [ "hilog:libhilog" ]
+  public_deps =
+      [ "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static" ]
 }

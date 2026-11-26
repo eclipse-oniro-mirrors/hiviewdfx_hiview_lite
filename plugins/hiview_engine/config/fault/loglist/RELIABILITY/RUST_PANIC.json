@@ -1,0 +1,16 @@
+{
+    "name": "RUST_PANIC",
+    "logs": [{
+        "path": "/data/log/faultlog/faultlogger/rustpanic-#{MODULE}-#{UID}-#{HAPPEN_TIME:LMST}.log",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/log/faultlog/faultlogger/rustpanic-#{MODULE}-#{UID}-#{HAPPEN_TIME:LST}",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/log/faultlog/filter/rustpanic-#{MODULE}-#{UID}-#{HAPPEN_TIME:LMST}.log",
+        "level": 5,
+        "privacy": 4
+    }]
+}

@@ -1,0 +1,4 @@
+{
+    "name": "ANOMALY_SUBSYS_SLEEP",
+    "import": ["SENSORHUB_LOG_FOR_POWER_BETA"]
+}

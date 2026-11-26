@@ -1,0 +1,86 @@
+{
+    "name": "SENSORHUBCRASH",
+    "logs": [{
+        "path": "/data/hisi_logs/history.log",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/bbox_aft.bin",
+        "level": 4,
+        "privacy": 3
+    },{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/ap_log/bl31_mntn_memory.bin",
+        "level": 4,
+        "privacy": 3
+    },{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/ap_log/dmesg-ramoops-0",
+        "level": 4,
+        "privacy": 3
+    },{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/ap_log/kernel_logbuff.bin",
+        "level": 4,
+        "privacy": 3
+    },{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/ap_log/last_kmsg",
+        "level": 4,
+        "privacy": 3
+    },{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/ap_log/thee_mntn_mem.bin",
+        "level": 4,
+        "privacy": 3
+    },{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/bbox_split_bin/LPM3",
+        "level": 4,
+        "privacy": 3
+    },{
+        "path": "/data/log/sensorhub-log/history.log",
+        "level": 4,
+        "privacy": 4
+    },{
+        "path": "/data/log/sensorhub-log/sensorhub-log",
+        "level": 3,
+        "privacy": 3
+    },{
+        "dir": "/data/log/sensorhub-log/",
+        "pattern": "sensorhub-log.\\d{1}",
+        "level": 3,
+        "privacy": 3,
+        "option": "latest=6"
+    },{
+        "dir": "/data/log/sensorhub-log/",
+        "pattern": "sensorhub-\\d{2}.dmp",
+        "level": 3,
+        "privacy": 4,
+        "option": "latest=3"
+    },{
+        "path": "/data/log/sensorhub-log/ShLogImage.bin",
+        "level": 2,
+        "privacy": 1
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/bbox.bin",
+        "level": 3,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/log/sensorhub-log/",
+        "pattern": "sensorhub-log.\\d{8}-\\d{6}",
+        "level": 3,
+        "privacy": 3,
+        "option": "latest=6"
+    },{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/ap_log/hiboot_log",
+        "level": 4,
+        "privacy": 3
+    },{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/ap_log/last_hiboot_log",
+        "level": 4,
+        "privacy": 3
+    },{
+        "dir": "/data/vendor/log/sensorhub-log/",
+        "pattern": "sensorhub-\\d{2}_extracted.txt",
+        "level": 4,
+        "privacy": 4,
+        "option": "latest=3"
+    }]
+}

@@ -10,60 +10,36 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import("//base/hiviewdfx/hiview/hiview.gni")
-import("//build/ohos.gni")
+import("//base/hiviewdfx/hiview_lite/hiview.gni")
+import("//build/lite/config/component/lite_component.gni")
 
 config("sys_dispatcher_config") {
-  visibility = [ "*:*" ]
-  include_dirs = [ "include" ]
+  visibility = [ "*" ]
+  include_dirs = [
+    "include",
+    "$hiview_adapter/plugins/eventservice/service",
+  ]
   cflags_cc = [ "-D__HIVIEW_OHOS__" ]
 }
 
-ohos_source_set("sys_dispatcher") {
-  branch_protector_ret = "pac_ret"
-  sanitize = {
-    cfi = true
-    cfi_cross_dso = true
-    cfi_vcall_icall_only = true
-    debug = false
-  }
-
+# small设备：系统事件分发插件（事件链分发）
+# 裁剪说明：
+#   - eventservice sys_event_service_adapter -> 去掉（small下事件链直接静态链接，服务端SA独立适配，TODO）
+#   - c_utils/ffrt -> 去掉（small适配层small/ffrt.h）
+#   - init/safwk -> 去掉
+#   - hilog/ipc/jsoncpp -> 映射lite目标
+static_library("sys_dispatcher_small") {
   cflags_cc = [ "-Os" ]
 
-  configs = [ ":sys_dispatcher_config" ]
+  configs += [ ":sys_dispatcher_config" ]
 
   sources = [ "sys_dispatcher.cpp" ]
 
-  deps = [
-    "$hiview_adapter/plugins/eventservice/service:sys_event_service_adapter",
-    "$hiview_base:hiviewbase",
+  deps = [ "$hiview_base:hiviewbase_small" ]
+
+  public_deps = [
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//foundation/communication/ipc/interfaces/innerkits/c/ipc:ipc_single",
+    "//third_party/jsoncpp:jsoncpp_static",
   ]
-
-  external_deps = [
-    "c_utils:utils",
-    "ffrt:libffrt",
-    "hilog:libhilog",
-    "init:libbegetutil",
-    "ipc:ipc_single",
-    "jsoncpp:jsoncpp",
-    "safwk:system_ability_fwk",
-  ]
-
-  part_name = "hiview"
-  subsystem_name = "hiviewdfx"
-}
-
-group("unittest") {
-  testonly = true
-  deps = []
-}
-
-group("moduletest") {
-  testonly = true
-  deps = []
-}
-
-group("fuzztest") {
-  testonly = true
-  deps = []
 }

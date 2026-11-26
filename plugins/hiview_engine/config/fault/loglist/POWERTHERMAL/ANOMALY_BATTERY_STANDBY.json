@@ -1,0 +1,16 @@
+{
+    "name": "ANOMALY_BATTERY_STANDBY",
+    "logs": [{
+        "dir": "/data/log/charge-log/",
+        "pattern": "charge-log(\\.\\d)?",
+        "level": 2,
+        "privacy": 4,
+        "option": "latest=5"
+    },{
+        "dir": "/data/log/charge-log/",
+        "pattern": "charge-log-\\d{3}.tar.gz",
+        "level": 2,
+        "privacy": 4,
+        "option": "latest=5"
+    }]
+}

@@ -258,6 +258,7 @@ void BaseEventQueryWrapper::TransportSysEvent(OHOS::HiviewDFX::EventStore::Resul
     const OHOS::sptr<OHOS::HiviewDFX::IQueryBaseCallback>& callback, std::pair<int64_t, int32_t>& details)
 {
     OHOS::HiviewDFX::EventStore::ResultSet::RecordIter iter;
+    CompliantEventChecker compliantEventChecker;
     while (result.HasNext() && argument_.maxEvents > 0) {
         iter = result.Next();
         auto eventJsonStr = iter->AsJsonStr();
@@ -265,7 +266,7 @@ void BaseEventQueryWrapper::TransportSysEvent(OHOS::HiviewDFX::EventStore::Resul
             continue;
         }
         if ((querierInfo_.uid == HID_SHELL) &&
-            !CompliantEventChecker::IsCompliantEvent(iter->domain_, iter->eventName_)) {
+            !compliantEventChecker.IsCompliantEvent(iter->domain_, iter->eventName_)) {
             HIVIEW_LOGD("event [%{public}s|%{public}s] isn't compliant for the process with uid %{public}d",
                 iter->domain_.c_str(), iter->eventName_.c_str(), querierInfo_.uid);
             continue;
@@ -323,6 +324,16 @@ void BaseEventQueryWrapper::SetIsFirstPartialQuery(bool isFirstPartialQuery)
 std::vector<SysEventQueryRule>& BaseEventQueryWrapper::GetSysEventQueryRules()
 {
     return queryRules_;
+}
+
+int64_t BaseEventQueryWrapper::GetMaxSequence() const
+{
+    return maxSeq_;
+}
+
+int64_t BaseEventQueryWrapper::GetEventTotalCount() const
+{
+    return totalEventCnt_;
 }
 
 bool BaseEventQueryWrapper::IsValid() const

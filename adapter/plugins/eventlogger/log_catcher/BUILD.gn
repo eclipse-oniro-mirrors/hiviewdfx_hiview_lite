@@ -14,11 +14,12 @@ import("//base/hiviewdfx/hiview/hiview.gni")
 import("//build/ohos.gni")
 
 config("adapter_log_catcher_config") {
-  visibility = [ "*:*" ]
+  visibility = [ "*" ]
   include_dirs = [ "include" ]
 }
 
 ohos_source_set("eventlogger_adapter_logcatcher") {
+  branch_protector_ret = "pac_ret"
   sanitize = {
     cfi = true
     cfi_cross_dso = true
@@ -26,7 +27,7 @@ ohos_source_set("eventlogger_adapter_logcatcher") {
     debug = false
   }
 
-  cflags_cc = [  "-Os" ]
+  cflags_cc = [ "-Os" ]
 
   part_name = "hiview"
   subsystem_name = "hiviewdfx"

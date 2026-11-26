@@ -14,6 +14,7 @@
  */
 #include "sys_event_database.h"
 
+#include <cmath>
 #include <sstream>
 #include <unordered_map>
 

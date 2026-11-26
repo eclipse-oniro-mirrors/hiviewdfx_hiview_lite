@@ -67,7 +67,7 @@ int CalcFingerprint::ConvertToString(const unsigned char hash[SHA256_DIGEST_LENG
  */
 int CalcFingerprint::CalcBufferSha(const string& buffer, size_t bufSize, char *hash, size_t len)
 {
-    if (buffer.empty() || bufSize > buffer.size()) {
+    if (buffer.empty()) {
         return EINVAL;
     }
     return CalcBufferSha((unsigned char *)buffer.c_str(), bufSize, hash, len);
@@ -92,7 +92,9 @@ int CalcFingerprint::CalcBufferSha(unsigned char* source, size_t sourceLen, char
     }
 
     unsigned char value[SHA256_DIGEST_LENGTH] = {0};
-    SHA256(source, sourceLen, value);
+    if (mbedtls_sha256(source, sourceLen, value, 0) != 0) { // 0 for SHA-256
+        return EINVAL;
+    }
     return ConvertToString(value, hash, hashLen);
 }
 }

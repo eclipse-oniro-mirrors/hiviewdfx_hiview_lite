@@ -1,0 +1,54 @@
+{
+    "name": "SYS_WARNING",
+    "logs": [{
+        "path": "/data/log/eventlog/hiperf-#{PID}.data",
+        "level": 2,
+        "privacy": 4
+    },{
+        "path": "/data/log/eventlog/history.log",
+        "level": 2,
+        "privacy": 3
+    },{
+        "path": "/data/log/eventlog/sysrq-#{SYSRQ_TIME}.log",
+        "level": 2,
+        "privacy": 3
+    },{
+        "dir": "/data/log/eventlog/",
+        "pattern": "[A-Z0-9_]+-#{PID}-\\d{14}-KernelStack-\\d+.log",
+        "level": 2,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "path": "/data/log/faultlog/faultlogger/syswarning-#{MODULE}-#{UID}-#{HAPPEN_TIME:LMST}.log",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/log/faultlog/faultlogger/syswarning-#{MODULE}-#{UID}-#{HAPPEN_TIME:LST}",
+        "level": 5,
+        "privacy": 3
+    },{
+        "dir": "/data/log/hiview/unified_collection/memory/",
+        "pattern": "proc_meminfo_\\d{14}.txt",
+        "level": 4,
+        "privacy": 4,
+        "option": "latest=1"
+    },{
+        "dir": "/data/log/hiview/unified_collection/memory/",
+        "pattern": "proc_memview_\\d{14}.txt",
+        "level": 4,
+        "privacy": 4,
+        "option": "latest=1"
+    },{
+        "path": "/data/log/warninglog/syswarning-#{MODULE}-#{UID}-#{HAPPEN_TIME:LMST}.log",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/log/warninglog/syswarning-#{MODULE}-#{UID}-#{HAPPEN_TIME:LST}",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/log/faultlog/filter/syswarning-#{MODULE}-#{UID}-#{HAPPEN_TIME:LMST}.log",
+        "level": 5,
+        "privacy": 4
+    }]
+}

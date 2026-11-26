@@ -1,0 +1,24 @@
+{
+    "name": "BBOX_HISTORY_LOGS",
+    "logs": [{
+        "path": "/data/hisi_logs/hisi_diaginfo.log",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/hisi_logs/history.log",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/log/bbox/bbox.log",
+        "level": 5,
+        "privacy": 4
+    },{
+        "path": "/data/log/bbox/hisi_diaginfo.log",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/log/bbox/history.log",
+        "level": 5,
+        "privacy": 4
+    }]
+}

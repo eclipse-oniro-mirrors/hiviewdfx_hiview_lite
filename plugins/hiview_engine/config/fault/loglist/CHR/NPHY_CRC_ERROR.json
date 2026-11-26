@@ -1,0 +1,4 @@
+{
+    "name": "NPHY_CRC_ERROR",
+    "import": ["MODEM_LOGS"]
+}

@@ -42,7 +42,7 @@ bool RawDataEncoder::StringValueEncoded(RawData& data, const std::string& val)
 bool RawDataEncoder::ValueTypeEncoded(RawData& data, bool isArray, ValueType type, uint8_t count)
 {
     struct ParamValueType kvType {
-        .isArray = isArray ? 1 : 0,
+        .isArray = isArray ? static_cast<uint8_t>(1) : static_cast<uint8_t>(0),
         .valueType = static_cast<uint8_t>(type),
         .valueByteCnt = count,
     };

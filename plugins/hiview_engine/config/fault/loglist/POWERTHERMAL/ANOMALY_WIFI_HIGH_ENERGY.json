@@ -1,0 +1,12 @@
+{
+    "name": "ANOMALY_WIFI_HIGH_ENERGY",
+    "import": ["WIFI_LOG_FOR_POWER_BETA"],
+    "logs": [{
+        "dir": "/data/log/tcpdump/",
+        "pattern": ".*",
+        "level": 2,
+        "privacy": 2,
+        "option": "latest=3",
+        "extrakey": "LOGPATH:(.*WIFI.*)"
+    }]
+}

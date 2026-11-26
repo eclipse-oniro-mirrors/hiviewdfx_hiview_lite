@@ -53,7 +53,7 @@ ohos_unittest("EventExportConfigTest") {
     "ffrt:libffrt",
     "googletest:gtest_main",
     "hilog:libhilog",
-    "jsoncpp:jsoncpp",
+    "jsoncpp",
   ]
 
   resource_config_file = "resource/ohos_test.xml"
@@ -119,7 +119,7 @@ ohos_unittest("EventExportMgrTest") {
     "init:libbeget_proxy",
     "init:libbegetutil",
     "ipc:ipc_core",
-    "jsoncpp:jsoncpp",
+    "jsoncpp",
     "relational_store:native_rdb",
   ]
 
@@ -176,7 +176,7 @@ ohos_unittest("TriggerExportTest") {
     "init:libbeget_proxy",
     "init:libbegetutil",
     "ipc:ipc_core",
-    "jsoncpp:jsoncpp",
+    "jsoncpp",
     "relational_store:native_rdb",
   ]
 }

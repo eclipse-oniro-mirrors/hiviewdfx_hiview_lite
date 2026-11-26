@@ -16,6 +16,7 @@
 #include "event_json_parser.h"
 
 #include <cctype>
+#include <cmath>
 #include <cinttypes>
 #include <fstream>
 #include <map>
@@ -219,6 +220,11 @@ bool EventJsonParser::HasStringMember(const Json::Value& jsonObj, const std::str
     return jsonObj.isMember(name.c_str()) && jsonObj[name.c_str()].isString();
 }
 
+bool EventJsonParser::HasBoolMember(const Json::Value& jsonObj, const std::string& name) const
+{
+    return jsonObj.isMember(name.c_str()) && jsonObj[name.c_str()].isBool();
+}
+
 void EventJsonParser::InitEventInfoMapRef(const Json::Value& eventJson, JSON_VALUE_LOOP_HANDLER handler) const
 {
     if (!eventJson.isObject()) {
@@ -302,9 +308,6 @@ NAME_INFO_MAP EventJsonParser::ParseEventNameConfig(const std::string& domain, c
 PARAM_INFO_MAP_PTR EventJsonParser::ParseEventParamInfo(const Json::Value& eventContent) const
 {
     PARAM_INFO_MAP_PTR paramMaps = nullptr;
-    if (!eventContent.isObject()) {
-        return paramMaps;
-    }
     auto attrList = eventContent.getMemberNames();
     if (attrList.empty()) {
         return paramMaps;

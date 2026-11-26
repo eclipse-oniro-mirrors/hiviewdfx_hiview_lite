@@ -1,0 +1,19 @@
+# hiview_engine(FaultLogPackPlugin) 插件装配参考片段
+#
+# 背景：hiview_lite 采用 lite 构建（无 ohos_prebuilt_etc），/system/etc/hiview/plugin_config
+# 由产品侧打包安装（见 hiview_lite/service/BUILD.gn 注释）。
+# hiview_engine_small 是静态链接插件（REGISTER(FaultLogPackPlugin)，isStatic=true），
+# 无需独立 bundle 动态插件机制，产品侧在主 plugin_config 中追加以下片段即可。
+#
+# 用法：产品侧主 plugin_config（/system/etc/hiview/plugin_config）中：
+#   - 若已有 plugins 段：将 plugins:1 改为 plugins:N（N=原有插件数+1），并追加 FaultLogPackPlugin 行
+#   - 若为首次装配本插件（独立文件）：直接使用下方完整片段
+#
+# 格式与 hiview_lite core/plugin_config.cpp 解析器一致（正则：
+#   ([^\[]+)\[([^\[]*:?[^:]*:?[^\]]*)\]\s*:(\d+)\s+(dynamic|static)）
+# 其中 [thread:<name>] 可选（缺省为默认工作线程），:0 为插件优先级，static 表示静态链接插件。
+
+plugins:1
+FaultLogPackPlugin[]:0 static
+pipelines:0
+pipelinegroups:0

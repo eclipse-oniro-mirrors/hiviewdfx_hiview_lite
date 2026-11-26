@@ -11,11 +11,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import("//base/hiviewdfx/hiview/hiview.gni")
-import("//build/ohos.gni")
+import("//base/hiviewdfx/hiview_lite/hiview.gni")
+import("//build/lite/config/component/lite_component.gni")
 
 config("hiview_event_report_config") {
-  visibility = [ "*:*" ]
+  visibility = [ "*" ]
 
   include_dirs = [
     "cache/include",
@@ -25,9 +25,10 @@ config("hiview_event_report_config") {
   ]
 }
 
-ohos_source_set("hiview_event_report") {
+# small设备：事件上报
+# 裁剪说明：c_utils去掉，ffrt去掉，hilog/hisysevent/jsoncpp映射lite目标
+static_library("hiview_event_report_small") {
   cflags_cc = [ "-Os" ]
-  branch_protector_ret = "pac_ret"
 
   sources = [
     "cache/hiview_event_cacher.cpp",
@@ -45,19 +46,14 @@ ohos_source_set("hiview_event_report") {
 
   public_configs = [ ":hiview_event_report_config" ]
 
-  external_deps = [
-    "c_utils:utils",
-    "ffrt:libffrt",
-    "hilog:libhilog",
-    "hisysevent:libhisysevent",
-    "jsoncpp:jsoncpp",
-  ]
-
   deps = [
-    "$hiview_base:logger",
-    "$hiview_base/utility:hiview_utility",
+    "$hiview_base:logger_small",
+    "$hiview_base/utility:hiview_utility_small",
   ]
 
-  part_name = "hiview"
-  subsystem_name = "hiviewdfx"
+  public_deps = [
+    "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits/hisysevent:libhisysevent",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//third_party/jsoncpp:jsoncpp_static",
+  ]
 }

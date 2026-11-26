@@ -1,0 +1,9 @@
+{
+    "name": "SERVICE_TIMEOUT",
+    "logs": [{
+        "path": "/data/virt_service/rgm_hmos/anco_hmos_data/anr/framework_boot_fail.log",
+        "level": 5,
+        "privacy": 3,
+        "extrakey": "MODULE_NAME:rgm_manager"
+    }]
+}

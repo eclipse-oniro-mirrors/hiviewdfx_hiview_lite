@@ -14,12 +14,10 @@
  */
 #include "log_util.h"
 
-#include <chrono>
 #include <cstring>
 #include <fcntl.h>
 #include <fstream>
 #include <sstream>
-#include <sys/stat.h>
 #include <unistd.h>
 
 #include "file_util.h"
@@ -40,7 +38,6 @@ DEFINE_LOG_TAG("LogUtil");
 namespace {
     const int BUF_LEN_2048 = 2048;
     const int TOTAL_SKIP_NUM = 4;
-    constexpr size_t MAX_FILE_SIZE = 10 * 1024 * 1024; // 10M: max size of log file to read
 }
 
 /* GetTrace function:
@@ -50,25 +47,20 @@ namespace {
  * result : all trace line will be spliced by "\n"
  * startReg : start place when regex is match, default empty string
  */
-void LogUtil::GetTrace(stringstream& buffer, int cursor, const string& reg, string& result,
-                       int skipNum, string startReg)
+void LogUtil::GetTrace(stringstream& buffer, int cursor, const string& reg, string& result, string startReg)
 {
-    int totalSkip = TOTAL_SKIP_NUM;
-    if (skipNum > 0) {
-        totalSkip = (skipNum > TOTAL_LINE_NUM) ? TOTAL_LINE_NUM : skipNum;
-    }
     buffer.seekg(cursor, ios::beg);
     string line;
     bool start = false;
     int num = 0;
-    int missCount = 0;
+    int skipNum = 0;
     startReg = startReg.empty() ? reg : startReg;
 
     while (getline(buffer, line) && num++ < TOTAL_LINE_NUM) {
         if (line.length() > BUF_LEN_2048) {
             continue;
         }
-        if (line.size() == 0 || missCount >= totalSkip) {
+        if (line.size() == 0 || skipNum >= TOTAL_SKIP_NUM) {
             break; // blank line
         }
         if (!start) {
@@ -80,7 +72,7 @@ void LogUtil::GetTrace(stringstream& buffer, int cursor, const string& reg, stri
 
         smatch matches;
         if (regex_search(line, matches, regex(reg))) {
-            missCount = 0;
+            skipNum = 0;
             result += matches.str(0) + LogUtil::SPLIT_PATTERN;
             continue;
         }
@@ -89,7 +81,7 @@ void LogUtil::GetTrace(stringstream& buffer, int cursor, const string& reg, stri
             break; // match new thread break
         }
 
-        missCount++;
+        skipNum++;
     }
 }
 
@@ -98,13 +90,6 @@ bool LogUtil::ReadFileBuff(const string& file, stringstream& buffer)
     int fd = LogUtil::GetFileFd(file);
     if (fd < 0) {
         HIVIEW_LOGE("%{public}s get fd fail, fd is %{public}d.", file.c_str(), fd);
-        return false;
-    }
-
-    struct stat st = {};
-    if (fstat(fd, &st) != 0 || static_cast<uint64_t>(st.st_size) > MAX_FILE_SIZE) {
-        HIVIEW_LOGE("the system file (%{public}s) is too large or get size failed.", file.c_str());
-        fdsan_close_with_tag(fd, fdsan_create_owner_tag(FDSAN_OWNER_TYPE_FILE, FDSAN_DOMAIN));
         return false;
     }
 
@@ -131,7 +116,7 @@ int LogUtil::GetFileFd(const string& file)
         HIVIEW_LOGE("the system file (%{public}s) is not found.", realFileName.c_str());
         return -1;
     }
-    int fd = open(realFileName.c_str(), O_RDONLY | O_NOFOLLOW);
+    int fd = open(realFileName.c_str(), O_RDONLY);
     if (fd >= 0) {
         fdsan_exchange_owner_tag(fd, 0, fdsan_create_owner_tag(FDSAN_OWNER_TYPE_FILE, FDSAN_DOMAIN));
     }

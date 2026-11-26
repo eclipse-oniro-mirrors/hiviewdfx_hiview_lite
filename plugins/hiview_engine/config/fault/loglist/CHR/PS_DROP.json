@@ -1,0 +1,4 @@
+{
+    "name": "PS_DROP",
+    "import": ["MODEM_LOGS"]
+}

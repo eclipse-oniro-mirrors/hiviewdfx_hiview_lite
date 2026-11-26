@@ -1,0 +1,16 @@
+{
+    "name": "FD_LEAK",
+    "logs": [{
+        "path": "/data/log/faultlog/filter/#{PID}_fd_leak.txt",
+        "level": 5,
+        "privacy": 4
+    },{
+        "path": "/data/log/reliability/resource_leak/fd_leak/fdleak-#{MODULE}-#{PID}-log-#{HAPPEN_TIME}.txt",
+        "level": 5,
+        "privacy": 4
+    },{
+        "path": "/data/log/reliability/resource_leak/fd_leak/fdleak-#{MODULE}-#{PID}-profiler-#{HAPPEN_TIME}.txt",
+        "level": 5,
+        "privacy": 4
+    }]
+}

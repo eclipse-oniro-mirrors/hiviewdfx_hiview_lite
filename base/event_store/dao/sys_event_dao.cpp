@@ -14,6 +14,7 @@
  */
 #include "sys_event_dao.h"
 
+#include <cmath>
 #include <cinttypes>
 
 #include "file_util.h"

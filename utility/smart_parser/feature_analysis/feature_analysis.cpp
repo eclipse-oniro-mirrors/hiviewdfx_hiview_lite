@@ -33,6 +33,7 @@ DEFINE_LOG_TAG("FeatureAnalysis");
 
 namespace {
     constexpr const char *PARAMETER_REASON = "REASON";
+    constexpr size_t MAX_REGEX_LENGTH = 1024;
     std::string EscapeRegexChars(const std::string& input)
     {
         static const std::string specialChars = R"(\.^$*+?{}[]|())";
@@ -154,7 +155,7 @@ bool FeatureAnalysis::IsSourceMatch(const string& line, const FeatureRule& rule)
     // if startwith "@R@"
     if (L3_REGULAR_DESCRIPTOR == cmdSrc.substr(0, strlen(L3_REGULAR_DESCRIPTOR))) {
         cmdSrc = cmdSrc.substr(strlen(L3_REGULAR_DESCRIPTOR));
-        return IsRegexPatternSafe(cmdSrc) && regex_search(line, regex(cmdSrc));
+        return (cmdSrc.length() <= MAX_REGEX_LENGTH) && regex_search(line, regex(cmdSrc));
     }
 
     // handle OR or AND expression
@@ -215,13 +216,13 @@ bool FeatureAnalysis::ParseElementForParam(const string& src, FeatureRule& rule)
         string value;
         if (reg.find(L3_VARIABLE_TRACE_BLOCK) != string::npos) {
             matched = true;
-        } else if (IsRegexPatternSafe(reg) && regex_search(src, result, regex(reg))) {
+        } else if (regex_search(src, result, regex(reg))) {
             matched = true;
             value = result.str(1).empty() ? "" : string(result.str(1));
         }
         if (matched) {
             SetParamRecord(rule.name + "." + iter->first, FormatLineFeature(value, reg), seekType);
-            SetStackRegex(rule.name + "." + iter->first, reg, rule.skipNum);
+            SetStackRegex(rule.name + "." + iter->first, reg);
             if (seekType == FIRST_MATCH && rule.cmdType == L2_RULES) {
                 iter = rule.param.erase(iter);
             } else {
@@ -364,7 +365,7 @@ void FeatureAnalysis::Compose()
 }
 
 string FeatureAnalysis::ComposeTrace(const string& filePath, const string& param,
-    const vector<pair<string, LineFeature>>& lineFeatures, const string& regex, int skipNum) const
+    const vector<pair<string, LineFeature>>& lineFeatures, const string& regex) const
 {
     string result;
     auto iter = find_if(lineFeatures.begin(), lineFeatures.end(),
@@ -372,7 +373,7 @@ string FeatureAnalysis::ComposeTrace(const string& filePath, const string& param
     if (iter != lineFeatures.end()) {
         stringstream buffer("");
         if (LogUtil::ReadFileBuff(filePath, buffer)) {
-            LogUtil::GetTrace(buffer, iter->second.lineCursor, regex, result, skipNum);
+            LogUtil::GetTrace(buffer, iter->second.lineCursor, regex, result);
         }
     }
     return result;
@@ -389,8 +390,7 @@ string FeatureAnalysis::ComposeParam(const string& param) const
         if (iter != lineFeatures.end()) {
             auto regexIter = stackRegex_.find(key);
             if (regexIter != stackRegex_.end()) {
-                auto value = ComposeTrace(featureSet_.fullPath, key, lineFeatures,
-                    regexIter->second.regex, regexIter->second.skipNum);
+                auto value = ComposeTrace(featureSet_.fullPath, key, lineFeatures, regexIter->second);
                 results.emplace_back(value);
             } else {
                 results.emplace_back(iter->second.value);
@@ -436,41 +436,21 @@ void FeatureAnalysis::ProcessReason(map<string, string>& info)
 
 void FeatureAnalysis::SetParamRecord(const std::string& key, const LineFeature& value, const int type)
 {
-    bool keyExist = false;
-    for (auto iter = paramSeekRecord_.begin(); iter != paramSeekRecord_.end(); iter++) {
-        if (iter->first != key) {
-            continue;
+    if (type == LAST_MATCH) {
+        for (auto iter = paramSeekRecord_.begin(); iter != paramSeekRecord_.end(); iter++) {
+            if (iter->first == key) {
+                paramSeekRecord_.erase(iter);
+                break;
+            }
         }
-        if (type == LAST_MATCH) {
-            paramSeekRecord_.erase(iter);
-        } else {
-            keyExist = true; // FIRST_MATCH: the first record is always used
-        }
-        break;
-    }
-    if (keyExist) {
-        return;
-    }
-    if (paramSeekRecord_.size() >= MAX_PARAM_SEEK_RECORD_SIZE) {
-        if (!paramRecordLimitLogged_) {
-            paramRecordLimitLogged_ = true;
-            HIVIEW_LOGE("<%{public}d> param seek record reaches upper limit.", taskId_);
-        }
-        return;
     }
     paramSeekRecord_.emplace_back(pair<string, LineFeature>(key, value));
 }
 
-void FeatureAnalysis::SetStackRegex(const std::string& key, const std::string& regex, int skipNum)
+void FeatureAnalysis::SetStackRegex(const std::string& key, const std::string& regex)
 {
     if (regex.find(L3_VARIABLE_TRACE_BLOCK) != string::npos) {
-        StackRegexInfo info;
-        info.regex = StringUtil::EraseString(regex, L3_VARIABLE_TRACE_BLOCK);
-        if (!IsRegexPatternSafe(info.regex)) {
-            return;
-        }
-        info.skipNum = skipNum;
-        stackRegex_.emplace(pair(key, info));
+        stackRegex_.emplace(pair(key, StringUtil::EraseString(regex, L3_VARIABLE_TRACE_BLOCK)));
     }
 }
 } // namespace HiviewDFX

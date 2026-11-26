@@ -10,43 +10,30 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import("//base/hiviewdfx/hiview/hiview.gni")
-import("//build/ohos.gni")
+import("//base/hiviewdfx/hiview_lite/hiview.gni")
+import("//build/lite/config/component/lite_component.gni")
 
 config("sysevent_source_config") {
   include_dirs = [
-    "$hiview_core/param_update/include",
     "include",
+    "$hiview_base/event_raw/include",
+    "$hiview_adapter/plugins/eventservice/service",
+    "//base/startup/init/interfaces/innerkits/include",
   ]
   cflags_cc = [ "-D__HIVIEW_OHOS__" ]
 }
 
-ohos_prebuilt_etc("hiview.para.dac") {
-  source = "config/hiview.para.dac"
-  relative_install_dir = "param"
-  part_name = "hiview"
-  subsystem_name = "hiviewdfx"
-}
-
-ohos_prebuilt_etc("monitor_config") {
-  source = "config/monitor.cfg"
-  relative_install_dir = "hiview"
-  part_name = "hiview"
-  subsystem_name = "hiviewdfx"
-}
-
-ohos_source_set("sysevent_source") {
-  branch_protector_ret = "pac_ret"
-  sanitize = {
-    cfi = true
-    cfi_cross_dso = true
-    cfi_vcall_icall_only = true
-    debug = false
-  }
-
+# small设备：系统事件源插件（事件链入口，收hisysevent客户端上报）
+# 裁剪说明：
+#   - 配置文件 hiview.para.dac/monitor.cfg 由产品侧打包安装（lite无ohos_prebuilt_etc）
+#   - c_utils/ffrt -> 去掉（small适配层small/ffrt.h）
+#   - init:libbegetutil -> 去掉（TODO：参数服务small适配层替代）
+#   - relational_store/safwk/zlib -> 去掉
+#   - hilog/hisysevent/ipc/jsoncpp/bounds_checking/cJSON -> 映射lite目标
+static_library("sysevent_source_small") {
   cflags_cc = [ "-Os" ]
 
-  configs = [ ":sysevent_source_config" ]
+  configs += [ ":sysevent_source_config" ]
 
   sources = [
     "event_server.cpp",
@@ -56,46 +43,17 @@ ohos_source_set("sysevent_source") {
   ]
 
   deps = [
-    ":hiview.para.dac",
-    ":monitor_config",
-    "$hiview_adapter/plugins/eventservice/service:sys_event_service_adapter",
-    "$hiview_base:hiviewbase",
-    "$hiview_core:hiview_core",
+    "$hiview_base:hiviewbase_small",
+    "$hiview_core:hiview_core_small",
   ]
 
-  external_deps = [
-    "bounds_checking_function:libsec_shared",
-    "cJSON:cjson",
-    "c_utils:utils",
-    "ffrt:libffrt",
-    "hilog:libhilog",
-    "hisysevent:libhisysevent",
-    "init:libbegetutil",
-    "jsoncpp:jsoncpp",
-    "relational_store:native_rdb",
-    "safwk:system_ability_fwk",
-    "zlib:shared_libz",
-  ]
-
-  part_name = "hiview"
-  subsystem_name = "hiviewdfx"
-}
-
-group("unittest") {
-  testonly = true
-  deps = [ "test/unittest/common:EventServerTest" ]
-}
-
-group("moduletest") {
-  testonly = true
-  deps = []
-}
-
-group("fuzztest") {
-  testonly = true
-  deps = [
-    "test/fuzztest/common/eventserver_fuzzer:EventServerFuzzTest",
-    "test/fuzztest/common/eventserversocket_fuzzer:EventServerSocketFuzzTest",
-    "test/fuzztest/common/eventsource_fuzzer:EventSourceFuzzTest",
+  public_deps = [
+    "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits/hisysevent:libhisysevent",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//base/startup/init/interfaces/innerkits:libbegetutil_static",
+    "//build/lite/config/component/cJSON:cjson_static",
+    "//foundation/communication/ipc/interfaces/innerkits/c/ipc:ipc_single",
+    "//third_party/bounds_checking_function:libsec_shared",
+    "//third_party/jsoncpp:jsoncpp_static",
   ]
 }

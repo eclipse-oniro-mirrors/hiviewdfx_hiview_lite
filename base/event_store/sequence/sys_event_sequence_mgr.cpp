@@ -15,6 +15,7 @@
 
 #include "sys_event_sequence_mgr.h"
 
+#include <cmath>
 #include <fstream>
 
 #include "event_db_file_util.h"

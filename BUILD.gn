@@ -85,3 +85,52 @@ group("hiview_lite") {
     public_deps = [ ":hiview_lite_static" ]
   }
 }
+
+# ==================== small设备hiview服务（hisysevent服务端宿主） ====================
+# 设计文档4.4.3/4.5.4/4.6.2：small设备hiview采用迁移standard设备hiview能力方案，
+# 仅保留基础服务框架能力（8个构建目标）与hisysevent服务端功能，裁剪其余插件。
+# 目录结构与standard设备hiview一致，共用hiview_lite代码仓。
+
+import("//build/lite/config/component/lite_component.gni")
+import("hiview.gni")
+
+declare_args() {
+  # small设备特性开关（默认裁剪standard专属能力）
+  # hiview_small_param_update_enable = false
+  # hiview_small_appevent_publish_enable = false
+}
+
+# small设备hiview主程序可执行目标
+lite_library("hiview_small_exe") {
+  target_type = "executable"
+  sources = [ "main.cpp" ]
+  cflags_cc = [ "-D__HIVIEW_OHOS__" ]
+  deps = [
+    "base:hiviewbase_small",
+    "core:hiview_core_small",
+
+    # 事件链5插件（small静态链接进主程序，设计文档4.5.4插件保留表）
+    "plugins/event_store:sys_event_store_small",
+    "plugins/event_validator:event_validator_small",
+    "plugins/privacy_controller:privacy_controller_small",
+    "plugins/sys_dispatcher:sys_dispatcher_small",
+    "plugins/sysevent_source:sysevent_source_small",
+
+    # hiview_engine故障日志采集打包插件（系统事件故障采集，设计文档4.5.4开源迁移）
+    "plugins/hiview_engine:hiview_engine_small",
+    "service:hiview_service_small",
+
+    # hisysevent服务端（samgr_lite Service + IpcIo分发，设计文档4.6.1）
+    "adapter/plugins/eventservice/service/small:sys_event_service_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//foundation/communication/ipc/interfaces/innerkits/c/ipc:ipc_single",
+    "//foundation/systemabilitymgr/samgr_lite/samgr",
+  ]
+}
+
+lite_component("hiview_small") {
+  features = [
+    # hiview主程序
+    ":hiview_small_exe",
+  ]
+}

@@ -17,10 +17,14 @@
 #define CALC_FINGERPRINT_H
 
 #include <string>
-#include <openssl/sha.h>
+// 裁剪说明（design 4.6.1）：small设备不装配openssl部件，SHA256计算改用mbedtls。
+// SHA256摘要长度为32字节（等价openssl的SHA256_DIGEST_LENGTH）。
+#include <mbedtls/sha256.h>
 
 namespace OHOS {
 namespace HiviewDFX {
+constexpr size_t SHA256_DIGEST_LENGTH = 32;
+
 class CalcFingerprint {
 public:
     CalcFingerprint() {};

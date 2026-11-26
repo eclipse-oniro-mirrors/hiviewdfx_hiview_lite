@@ -62,13 +62,13 @@ bool Plugin::OnEventProxy(std::shared_ptr<Event> event)
     auto processorSize = dupEvent->GetPendingProcessorSize();
     dupEvent->ResetPendingStatus();
     bool ret = false;
-    uint64_t time = 0;
+    auto timePtr = std::make_shared<uint64_t>(0);
     {
-        TimeUtil::TimeCalculator tc(time);
+        TimeUtil::TimeCalculator tc(timePtr);
         ret = OnEvent(dupEvent);
     }
-    HiviewEventReport::UpdatePluginStats(this->name_, event->eventName_, time);
-    event->realtime_ += time;
+    HiviewEventReport::UpdatePluginStats(this->name_, event->eventName_, *timePtr);
+    event->realtime_ +=  *timePtr;
 
     if (!dupEvent->IsPipelineEvent()) {
         return ret;

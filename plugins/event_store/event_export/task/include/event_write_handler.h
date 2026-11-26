@@ -17,6 +17,7 @@
 #define HIVIEW_BASE_EVENT_EXPORT_EVENT_WRITE_HANDLER_H
 
 #include <list>
+#include <map>
 
 #include "cached_event.h"
 #include "export_base_handler.h"

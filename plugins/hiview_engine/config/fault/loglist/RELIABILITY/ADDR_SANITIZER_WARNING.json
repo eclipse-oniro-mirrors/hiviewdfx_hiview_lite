@@ -1,0 +1,16 @@
+{
+    "name": "ADDR_SANITIZER_WARNING",
+    "logs": [{
+        "path": "/data/log/faultlog/temp/stacktrace-#{PID}-#{HAPPEN_TIME}",
+        "level": 3,
+        "privacy": 3,
+        "extrakey": "REASON:Signal:DEBUG SIGNAL\\(BADFD\\)\\n?"
+    },{
+        "dir": "/data/log/faultlog/temp/",
+        "pattern": "stacktrace-#{PID}-\\d+",
+        "level": 4,
+        "privacy": 3,
+        "option": "latest=1",
+        "extrakey": "REASON:Signal:DEBUG SIGNAL\\(JEMALLOC\\)\\n?"
+    }]
+}

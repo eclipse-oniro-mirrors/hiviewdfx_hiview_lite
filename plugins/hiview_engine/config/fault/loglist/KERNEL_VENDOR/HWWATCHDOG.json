@@ -1,0 +1,17 @@
+{
+    "name": "HWWATCHDOG",
+    "import": ["BBOX_LOGS"],
+    "logs": [{
+        "dir": "/data/log/reliability/resource_leak/memory_leak/",
+        "pattern": "memleak-lowmem-query-dump-\\d+.txt",
+        "level": 3,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/log/reliability/resource_leak/memory_leak/",
+        "pattern": "memleak-lowmem-trigger-dump-\\d+.txt",
+        "level": 3,
+        "privacy": 3,
+        "option": "latest=1"
+    }]
+}

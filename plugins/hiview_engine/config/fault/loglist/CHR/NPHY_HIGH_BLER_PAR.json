@@ -1,0 +1,4 @@
+{
+    "name": "NPHY_HIGH_BLER_PAR",
+    "import": ["MODEM_LOGS"]
+}

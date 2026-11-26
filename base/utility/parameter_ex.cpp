@@ -118,12 +118,6 @@ bool IsUserMode()
     return OHOS::system::GetParameter(KEY_IS_DEBUGGABLE, "0") == "0";
 }
 
-bool IsUCollectionSwitchOn()
-{
-    std::string ucollectionState = GetString(HIVIEW_UCOLLECTION_STATE, "false");
-    return ucollectionState == "true";
-}
-
 bool IsTraceCollectionSwitchOn()
 {
     std::string traceCollectionState = GetString(DEVELOP_HIVIEW_TRACE_RECORDER, "false");
@@ -200,21 +194,6 @@ std::string GetVersionTypeStr()
 std::string GetPatchVersionStr()
 {
     return GetString(PATCH_VERSION, "");
-}
-
-std::string GetProductModelAliasStr()
-{
-    const char* productModelAlias = GetProductModelAlias();
-    if (productModelAlias == nullptr) {
-        return "";
-    }
-    return std::string(productModelAlias);
-}
-
-std::string GetReleaseTypeStr()
-{
-    static std::string releaseTypeStr = GetString(KEY_RELEASE_TYPE, "");
-    return releaseTypeStr;
 }
 } // namespace Parameter
 } // namespace HiviewDFX

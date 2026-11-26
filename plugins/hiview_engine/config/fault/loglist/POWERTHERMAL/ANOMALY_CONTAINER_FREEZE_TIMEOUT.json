@@ -1,0 +1,16 @@
+{
+    "name": "ANOMALY_CONTAINER_FREEZE_TIMEOUT",
+    "logs": [{
+        "dir": "/data/log/xpower/",
+        "pattern": "threadsinfo[0-9]+.txt",
+        "level": 3,
+        "privacy": 2,
+        "option": "latest=1|delete"
+    },{
+        "dir": "/data/log/xpower/hiperf/",
+        "pattern": "hiperf\\d+(_\\d+)?.data",
+        "level": 3,
+        "privacy": 2,
+        "option": "latest=1|delete"
+    }]
+}

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -31,7 +31,6 @@ namespace {
 DEFINE_LOG_TAG("HiView-EventExportUtil");
 constexpr int REGISTER_RETRY_CNT = 100;
 constexpr int REGISTER_LOOP_DURATION = 6;
-constexpr int QUICK_EVENT_TASK_TYPE = 1800; // task type for 30 mins event
 
 std::string GenerateDeviceId()
 {
@@ -43,24 +42,26 @@ std::string GenerateDeviceId()
     return "";
 }
 
-bool HasExportZipFile(const std::string& exportDir)
+bool IsExportDirEmpty(const std::string& exportDir)
 {
     std::vector<std::string> eventZipFiles;
-    FileUtil::GetDirFiles(exportDir, eventZipFiles, false);
-    return any_of(eventZipFiles.begin(), eventZipFiles.end(), [] (const std::string& file) {
+    FileUtil::GetDirFiles(exportDir, eventZipFiles);
+    return !any_of(eventZipFiles.begin(), eventZipFiles.end(), [] (const std::string& file) {
         return !FileUtil::IsDirectory(file);
     });
 }
 
-void PostExportEvent(const std::shared_ptr<ExportConfig> config)
+void PostExportEvent(const std::string& moduleName, int16_t taskType)
 {
     auto event = std::make_shared<Event>("post_export_type_event");
     event->messageType_ = Event::MessageType::EVENT_EXPORT_TYPE;
-    event->SetValue("taskType", std::to_string(config->taskType));
-    event->SetValue("reportModule", config->moduleName);
-    event->SetValue("exportDir", config->exportDir);
-    event->SetValue("reportInterval",
-        ((config->taskType == ALL_EVENT_TASK_TYPE) ? "0" : std::to_string(config->taskType)));
+    event->SetValue("taskType", std::to_string(taskType));
+    event->SetValue("reportModule", moduleName);
+    if (taskType == ALL_EVENT_TASK_TYPE) {
+        event->SetValue("reportInterval", "0");
+    } else {
+        event->SetValue("reportInterval", std::to_string(taskType));
+    }
 
     auto& context = HiviewGlobal::GetInstance();
     if (context == nullptr) {
@@ -76,14 +77,11 @@ bool IsNeedPostEvent(std::shared_ptr<ExportConfig> config)
         HIVIEW_LOGW("no need to post event");
         return false;
     }
-    if (config->taskType == QUICK_EVENT_TASK_TYPE) {
-        return true;
+    if (IsExportDirEmpty(config->exportDir)) {
+        HIVIEW_LOGW("no event zip file found");
+        return false;
     }
-    if (HasExportZipFile(config->exportDir)) {
-        return true;
-    }
-    HIVIEW_LOGW("no event zip file found");
-    return false;
+    return true;
 }
 
 void HandleExportSwitchOn(const std::string& moduleName)
@@ -127,12 +125,9 @@ int64_t GetModuleExportEnabledSeq(std::shared_ptr<ExportConfig> config)
 
 std::string EventExportUtil::GetDeviceId()
 {
-    if (Parameter::GetUserType() == Parameter::USER_TYPE_OVERSEA_COMMERCIAL) {
-        return Parameter::GetString("persist.hiviewdfx.priv.packid", "");
-    } else {
-        static std::string deviceId = GenerateDeviceId();
-        return deviceId;
-    }
+    static std::string deviceId = Parameter::GetUserType() == Parameter::USER_TYPE_OVERSEA_COMMERCIAL ?
+        Parameter::GetString("persist.hiviewdfx.priv.packid", "") : GenerateDeviceId();
+    return deviceId;
 }
 
 bool EventExportUtil::CheckAndPostExportEvent(std::shared_ptr<ExportConfig> config)
@@ -144,7 +139,7 @@ bool EventExportUtil::CheckAndPostExportEvent(std::shared_ptr<ExportConfig> conf
     if (!IsNeedPostEvent(config)) {
         return false;
     }
-    PostExportEvent(config);
+    PostExportEvent(config->moduleName, config->taskType);
     return true;
 }
 

@@ -15,6 +15,7 @@
 
 #include "event_delete_handler.h"
 
+#include <cmath>
 #include <vector>
 
 #include "base_def.h"

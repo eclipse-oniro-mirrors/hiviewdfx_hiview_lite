@@ -1,0 +1,111 @@
+{
+    "name": "PANIC",
+    "import": ["BBOX_LOGS"],
+    "logs": [{
+        "run": "cat /proc/echub_log",
+        "output": "eclog.txt",
+        "protectTime": "10000",
+        "level": 3,
+        "privacy": 3
+    },{
+        "dir": "/data/log/reliability/resource_leak/memory_leak/",
+        "pattern": "memleak-lowmem-query-dump-\\d+.txt",
+        "level": 3,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/log/reliability/resource_leak/memory_leak/",
+        "pattern": "memleak-lowmem-trigger-dump-\\d+.txt",
+        "level": 3,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "path": "/log/reliability/bbox/panic_log/panic_log_#{SUB_LOG_PATH}.zip",
+        "level": 5,
+        "privacy": 3
+    },{
+        "dir": "/data/log/faultlog/filter/",
+        "pattern": "appfreeze-\\S+-\\d+-\\d+\\.log",
+        "level": 5,
+        "privacy": 4,
+        "option": "latest=3",
+        "extrakey": "REASON:(HM_PANIC\\:HM_PANIC_INJECT)"
+    },{
+        "dir": "/data/log/faultlog/filter/",
+        "pattern": "cppcrash-\\S+-\\d+-\\d+\\.log",
+        "level": 5,
+        "privacy": 4,
+        "option": "latest=3",
+        "extrakey": "REASON:(HM_PANIC\\:HM_PANIC_INJECT)"
+    },{
+        "dir": "/data/log/faultlog/filter/",
+        "pattern": "sysfreeze-\\S+-\\d+-\\d+\\.log",
+        "level": 5,
+        "privacy": 4,
+        "option": "latest=3",
+        "extrakey": "REASON:(HM_PANIC\\:HM_PANIC_INJECT)"
+    },{
+        "dir": "/data/log/faultlog/faultlogger/",
+        "pattern": "appfreeze-\\S+-\\d+-\\d+",
+        "level": 5,
+        "privacy": 3,
+        "option": "latest=3",
+        "extrakey": "REASON:(HM_PANIC\\:HM_PANIC_INJECT)"
+    },{
+        "dir": "/data/log/faultlog/faultlogger/",
+        "pattern": "appfreeze-\\S+-\\d+-\\d+\\.log",
+        "level": 5,
+        "privacy": 3,
+        "option": "latest=3",
+        "extrakey": "REASON:(HM_PANIC\\:HM_PANIC_INJECT)"
+    },{
+        "dir": "/data/log/faultlog/faultlogger/",
+        "pattern": "cppcrash-\\S+-\\d+-\\d+",
+        "level": 5,
+        "privacy": 3,
+        "option": "latest=3",
+        "extrakey": "REASON:(HM_PANIC\\:HM_PANIC_INJECT)"
+    },{
+        "dir": "/data/log/faultlog/faultlogger/",
+        "pattern": "cppcrash-\\S+-\\d+-\\d+\\.log",
+        "level": 5,
+        "privacy": 3,
+        "option": "latest=3",
+        "extrakey": "REASON:(HM_PANIC\\:HM_PANIC_INJECT)"
+    },{
+        "dir": "/data/log/faultlog/faultlogger/",
+        "pattern": "jscrash-\\S+-\\d+-\\d+",
+        "level": 5,
+        "privacy": 3,
+        "option": "latest=3",
+        "extrakey": "REASON:(HM_PANIC\\:HM_PANIC_INJECT)"
+    },{
+        "dir": "/data/log/faultlog/faultlogger/",
+        "pattern": "jscrash-\\S+-\\d+-\\d+\\.log",
+        "level": 5,
+        "privacy": 3,
+        "option": "latest=3",
+        "extrakey": "REASON:(HM_PANIC\\:HM_PANIC_INJECT)"
+    },{
+        "dir": "/data/log/faultlog/faultlogger/",
+        "pattern": "sysfreeze-\\S+-\\d+-\\d+",
+        "level": 5,
+        "privacy": 3,
+        "option": "latest=3",
+        "extrakey": "REASON:(HM_PANIC\\:HM_PANIC_INJECT)"
+    },{
+        "dir": "/data/log/faultlog/faultlogger/",
+        "pattern": "sysfreeze-\\S+-\\d+-\\d+\\.log",
+        "level": 5,
+        "privacy": 3,
+        "option": "latest=3",
+        "extrakey": "REASON:(HM_PANIC\\:HM_PANIC_INJECT)"
+    },{
+        "dir": "/data/log/faultlog/filter/",
+        "pattern": "jscrash-\\S+-\\d+-\\d+\\.log",
+        "level": 5,
+        "privacy": 4,
+        "option": "latest=3",
+        "extrakey": "REASON:(HM_PANIC\\:HM_PANIC_INJECT)"
+    }]
+}

@@ -151,7 +151,7 @@ int SysEventDocWriter::WriteHeader(const std::shared_ptr<SysEvent>& sysEvent, ui
 
     DocHeader header = {
         .magicNum = MAGIC_NUM,
-        .pageSize = pageSize,
+        .pageSize = static_cast<uint8_t>(pageSize),
         .version = EventStore::EVENT_DATA_FORMATE_VERSION::CURRENT,
     };
     if (!sysEvent->GetTag().empty() && strcpy_s(header.tag, MAX_TAG_LEN, sysEvent->GetTag().c_str()) != EOK) {

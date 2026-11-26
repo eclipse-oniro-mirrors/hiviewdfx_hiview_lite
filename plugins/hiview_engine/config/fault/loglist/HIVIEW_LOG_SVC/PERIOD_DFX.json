@@ -1,0 +1,10 @@
+{
+    "name": "PERIOD_DFX",
+    "logs": [{
+        "dir": "/data/log/hiview/stack/",
+        "pattern": "hiview_stack_(.*).log",
+        "level": 3,
+        "privacy": 4,
+        "option": "latest=5|delete"
+    }]
+}

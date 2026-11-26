@@ -1,0 +1,4 @@
+{
+    "name": "PS_FAIL_EVENT",
+    "import": ["MODEM_LOGS"]
+}
