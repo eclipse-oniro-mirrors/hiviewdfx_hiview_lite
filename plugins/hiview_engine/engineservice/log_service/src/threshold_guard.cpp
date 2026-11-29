@@ -16,7 +16,8 @@
  * limitations under the License.
  */
 
-// 裁剪说明：standard的threshold_guard.cpp依赖NativeRdb（经TrafficDatabaseHelper/\n// FaultLogPackDatabaseHelper），small适配后两者改为JSON文件存储（db/small/），
+// 裁剪说明：standard的threshold_guard.cpp依赖NativeRdb（经TrafficDatabaseHelper/
+// FaultLogPackDatabaseHelper），small适配后两者改为JSON文件存储（db/small/），
 // 本文件逻辑不变，仅头文件依赖路径对齐hiview_lite。
 
 #include "threshold_guard.h"

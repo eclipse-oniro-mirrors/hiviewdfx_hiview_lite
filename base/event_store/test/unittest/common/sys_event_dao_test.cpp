@@ -243,6 +243,20 @@ HWTEST_F(SysEventDaoTest, TestEventDaoQuery_005, testing::ext::TestSize.Level3)
     ASSERT_TRUE(count == 0);
 }
 
+namespace {
+// 执行一次查询并记录非成功的查询状态，供多个查询用例复用以降低嵌套层级
+void RecordQueryStatus(const std::shared_ptr<EventStore::SysEventQuery>& query, int queryCount,
+    EventStore::DbQueryTag tag, EventStore::DbQueryStatus& queryStatus)
+{
+    (void)(query->Execute(queryCount, tag, std::make_pair(EventStore::INNER_PROCESS_ID, ""),
+        [&queryStatus] (EventStore::DbQueryStatus status) {
+            if (status != EventStore::DbQueryStatus::SUCCEED) {
+                queryStatus = status;
+            }
+        }));
+}
+}
+
 /**
  * @tc.name: TestEventDaoQuery_008
  * @tc.desc: test query in different threads (more than 4) at the same time.
@@ -257,12 +271,7 @@ HWTEST_F(SysEventDaoTest, TestEventDaoQuery_008, testing::ext::TestSize.Level3)
         std::thread t([&queryStatus] () {
             auto sysEventQuery = EventStore::SysEventDao::BuildQuery("d1", {"e1"});
             int queryCount = 10;
-            (void)(sysEventQuery->Execute(queryCount, { true, false }, std::make_pair(EventStore::INNER_PROCESS_ID, ""),
-                [&queryStatus] (EventStore::DbQueryStatus status) {
-                    if (status != EventStore::DbQueryStatus::SUCCEED) {
-                        queryStatus = status;
-                    }
-                }));
+            RecordQueryStatus(sysEventQuery, queryCount, { true, false }, queryStatus);
         });
         t.join();
     }
@@ -281,12 +290,7 @@ HWTEST_F(SysEventDaoTest, TestEventDaoQuery_009, testing::ext::TestSize.Level3)
     auto sysEventQuery = EventStore::SysEventDao::BuildQuery("d1", {"e1"});
     EventStore::DbQueryStatus queryStatus = EventStore::DbQueryStatus::SUCCEED;
     int queryCount = 51;
-    (void)(sysEventQuery->Execute(queryCount, { true, true }, std::make_pair(EventStore::INNER_PROCESS_ID, ""),
-        [&queryStatus] (EventStore::DbQueryStatus status) {
-            if (status != EventStore::DbQueryStatus::SUCCEED) {
-                queryStatus = status;
-            }
-        }));
+    RecordQueryStatus(sysEventQuery, queryCount, { true, true }, queryStatus);
     ASSERT_EQ(queryStatus, EventStore::DbQueryStatus::OVER_LIMIT);
 }
 
@@ -306,12 +310,7 @@ HWTEST_F(SysEventDaoTest, TestEventDaoQuery_010, testing::ext::TestSize.Level3)
         sleep(delayDuration);
         for (int j = 0; j <= threshhold; j++) { // more than 50 queries in 1 second is never allowed
             EventStore::DbQueryStatus queryStatus = EventStore::DbQueryStatus::SUCCEED;
-            (void)sysEventQuery->Execute(queryCount, { true, true }, std::make_pair(EventStore::INNER_PROCESS_ID, ""),
-                [&queryStatus] (EventStore::DbQueryStatus status) {
-                    if (status != EventStore::DbQueryStatus::SUCCEED) {
-                        queryStatus = status;
-                    }
-                });
+            RecordQueryStatus(sysEventQuery, queryCount, { true, true }, queryStatus);
             ASSERT_TRUE((queryStatus == EventStore::DbQueryStatus::TOO_FREQENTLY) ||
                 (queryStatus == EventStore::DbQueryStatus::SUCCEED));
         }

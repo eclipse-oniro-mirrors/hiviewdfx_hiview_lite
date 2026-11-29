@@ -90,7 +90,8 @@ bool ExportEventPackager::Package()
 void ExportEventPackager::ClearPackagedFiles()
 {
     // delete all temporary pacakaged files
-    std::for_each(packagedFiles_.begin(), packagedFiles_.end(), [] (const std::pair<const std::string, std::string>& item) {
+    std::for_each(packagedFiles_.begin(), packagedFiles_.end(),
+        [] (const std::pair<const std::string, std::string>& item) {
         if (!FileUtil::RemoveFile(item.first)) {
             HIVIEW_LOGE("failed to delete %{public}s", StringUtil::HideDeviceIdInfo(item.first).c_str());
         }
@@ -101,7 +102,8 @@ void ExportEventPackager::ClearPackagedFiles()
 void ExportEventPackager::HandlePackagedFiles()
 {
     // move all temporary packaged file to dest directory
-    std::for_each(packagedFiles_.begin(), packagedFiles_.end(), [] (const std::pair<const std::string, std::string>& item) {
+    std::for_each(packagedFiles_.begin(), packagedFiles_.end(),
+        [] (const std::pair<const std::string, std::string>& item) {
         if (!FileUtil::RenameFile(item.first, item.second)) {
             HIVIEW_LOGE("failed to move %{public}s",
                 StringUtil::HideDeviceIdInfo(FileUtil::ExtractFileName(item.first)).c_str());

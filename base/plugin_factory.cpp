@@ -18,7 +18,8 @@
 namespace OHOS {
 namespace HiviewDFX {
 DEFINE_LOG_TAG("HiView-PluginFactory");
-std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<PluginRegistInfo>>> PluginFactory::GetGlobalPluginRegistryMap()
+std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<PluginRegistInfo>>>
+    PluginFactory::GetGlobalPluginRegistryMap()
 {
     static std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<PluginRegistInfo>>> pluginMap;
     if (pluginMap == nullptr) {

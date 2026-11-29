@@ -44,7 +44,7 @@ std::string TransNumberVecToStr(const std::vector<T>& nums)
     }
     for (auto num : nums) {
         jsonStr.append(std::to_string(num));
-        jsonStr.append(",");
+        jsonStr.append(", ");
     }
     jsonStr.erase(jsonStr.length() - 1);
     jsonStr.append("]");
@@ -53,27 +53,27 @@ std::string TransNumberVecToStr(const std::vector<T>& nums)
 
 std::string GetOriginTestString()
 {
-    std::string jsonStr = R"~({"domain_":"DEMO","name_":"NAME1","type_":1,"tz_":"+0800","time_":1620271291188,
+    std::string jsonStr = R"~({"domain_":"DEMO", "name_":"NAME1", "type_":1, "tz_":"+0800", "time_":1620271291188,
         "pid_":6527, "tid_":6527, "traceid_":"f0ed6160bb2df4b", "spanid_":"10", "pspanid_":"20", "trace_flag_":4,)~";
-    jsonStr.append(R"~("EMPTY_ARRAY":[],"INT_ARRAY1":[)~");
+    jsonStr.append(R"~("EMPTY_ARRAY":[], "INT_ARRAY1":[)~");
     jsonStr.append(std::to_string(std::numeric_limits<int64_t>::min()));
     jsonStr.append(R"~(,)~");
     jsonStr.append(std::to_string(std::numeric_limits<int64_t>::max()));
-    jsonStr.append(R"~(],"INT_ARRAY2":)~");
+    jsonStr.append(R"~(], "INT_ARRAY2":)~");
     jsonStr.append(TransNumberVecToStr(ORIGIN_INT_VEC));
-    jsonStr.append(R"~(,"UINT_ARRAY1":[)~");
+    jsonStr.append(R"~(, "UINT_ARRAY1":[)~");
     jsonStr.append(std::to_string(std::numeric_limits<uint64_t>::min()));
     jsonStr.append(R"~(,)~");
     jsonStr.append(std::to_string(std::numeric_limits<uint64_t>::max()));
-    jsonStr.append(R"~(],"UINT_ARRAY2":)~");
+    jsonStr.append(R"~(], "UINT_ARRAY2":)~");
     jsonStr.append(TransNumberVecToStr(ORIGIN_UINT_VEC));
-    jsonStr.append(R"~(,"FLOAT_ARRAY1":[)~");
+    jsonStr.append(R"~(, "FLOAT_ARRAY1":[)~");
     jsonStr.append(std::to_string((static_cast<double>(std::numeric_limits<int64_t>::min()) * SCALE_FACTOR)));
     jsonStr.append(R"~(,)~");
     jsonStr.append(std::to_string((static_cast<double>(std::numeric_limits<uint64_t>::max()) * SCALE_FACTOR)));
-    jsonStr.append(R"~(],"FLOAT_ARRAY2":)~");
+    jsonStr.append(R"~(], "FLOAT_ARRAY2":)~");
     jsonStr.append(TransNumberVecToStr(ORIGIN_DOUBLE_VEC));
-    jsonStr.append(R"~(,"STR_ARRAY":["STR1","STR2","STR3"]})~");
+    jsonStr.append(R"~(, "STR_ARRAY":["STR1", "STR2", "STR3"]})~");
     return jsonStr;
 }
 }
@@ -108,8 +108,8 @@ HWTEST_F(SysEventTest, TestSendBaseType001, testing::ext::TestSize.Level3)
     SysEventCreator sysEventCreator("DEMO", "EVENT_NAME", SysEventCreator::FAULT);
     sysEventCreator.SetKeyValue("KEY", 1);
     std::shared_ptr<SysEvent> sysEvent = std::make_shared<SysEvent>("test", nullptr, sysEventCreator);
-    std::regex expValue(R"~(\{"domain_":"DEMO","name_":"EVENT_NAME","type_":1,"time_":\d+,"tz_":"[\+\-]\d+",)~"
-        R"~("pid_":\d+,"tid_":\d+,"uid_":\d+,"log_":0,"id_":"\d+","KEY":1\})~");
+    std::regex expValue(R"~(\{"domain_":"DEMO", "name_":"EVENT_NAME", "type_":1, "time_":\d+, "tz_":"[\+\-]\d+",)~"
+        R"~("pid_":\d+, "tid_":\d+, "uid_":\d+, "log_":0, "id_":"\d+", "KEY":1\})~");
     std::cout << "size=" << sysEvent->AsJsonStr().size() << ", jsonStr:" << sysEvent->AsJsonStr() << std::endl;
     std::smatch baseMatch;
     auto eventJsonStr = sysEvent->AsJsonStr();
@@ -133,8 +133,8 @@ HWTEST_F(SysEventTest, TestSendIntVectorType002, testing::ext::TestSize.Level3)
     std::vector<int> values = {1, 2, 3};
     sysEventCreator.SetKeyValue("KEY", values);
     std::shared_ptr<SysEvent> sysEvent = std::make_shared<SysEvent>("test", nullptr, sysEventCreator);
-    std::regex expValue(R"~(\{"domain_":"DEMO","name_":"EVENT_NAME","type_":1,"time_":\d+,"tz_":"[\+\-]\d+",)~"
-        R"~("pid_":\d+,"tid_":\d+,"uid_":\d+,"log_":0,"id_":"\d+","KEY":\[1,2,3\]\})~");
+    std::regex expValue(R"~(\{"domain_":"DEMO", "name_":"EVENT_NAME", "type_":1, "time_":\d+, "tz_":"[\+\-]\d+",)~"
+        R"~("pid_":\d+, "tid_":\d+, "uid_":\d+, "log_":0, "id_":"\d+", "KEY":\[1,2,3\]\})~");
     std::cout << "size=" << sysEvent->AsJsonStr().size() << ", jsonStr:" << sysEvent->AsJsonStr() << std::endl;
     std::smatch baseMatch;
     auto eventJsonStr = sysEvent->AsJsonStr();
@@ -153,15 +153,16 @@ HWTEST_F(SysEventTest, TestSysEventValueParse001, testing::ext::TestSize.Level3)
     /**
      * @tc.steps: step1. create base sys event
      */
-    std::string jsonStr = R"~({"domain_":"DEMO","name_":"VALUE_PARSE001","type_":1,"tz_":"+0800","time_":1620271291188,
-        "pid_":6527,"tid_":6527,"traceid_":"f0ed5160bb2df4b","spanid_":"10","pspanid_":"20","trace_flag_":4,)~";
-    jsonStr.append(R"~("INT_VAL1":-1,"INT_VAL2":1,"INT_VAL3":)~");
+    std::string jsonStr = R"~({"domain_":"DEMO", "name_":"VALUE_PARSE001", "type_":1, "tz_":"+0800",
+        "time_":1620271291188, "pid_":6527, "tid_":6527, "traceid_":"f0ed5160bb2df4b",
+        "spanid_":"10", "pspanid_":"20", "trace_flag_":4,)~";
+    jsonStr.append(R"~("INT_VAL1":-1, "INT_VAL2":1, "INT_VAL3":)~");
     jsonStr.append(std::to_string(std::numeric_limits<int64_t>::min()));
-    jsonStr.append(R"~(,"INT_VAL4":)~");
+    jsonStr.append(R"~(, "INT_VAL4":)~");
     jsonStr.append(std::to_string(std::numeric_limits<int64_t>::max()));
-    jsonStr.append(R"~(,"UINT_VAL1":10,"UINT_VAL2":1000,"UINT_VAL3":)~");
+    jsonStr.append(R"~(, "UINT_VAL1":10, "UINT_VAL2":1000, "UINT_VAL3":)~");
     jsonStr.append(std::to_string(std::numeric_limits<uint64_t>::min()));
-    jsonStr.append(R"~(,"UINT_VAL4":)~");
+    jsonStr.append(R"~(, "UINT_VAL4":)~");
     jsonStr.append(std::to_string(std::numeric_limits<uint64_t>::max()));
     jsonStr.append("}");
 
@@ -196,15 +197,16 @@ HWTEST_F(SysEventTest, TestSysEventValueParse002, testing::ext::TestSize.Level3)
     /**
      * @tc.steps: step1. create base sys event
      */
-    std::string jsonStr = R"~({"domain_":"DEMO","name_":"VALUE_PARSE001","type_":1,"tz_":"+0800","time_":1620271291188,
-        "pid_":6527,"tid_":6527,"traceid_":"f0ed5160bb2df4b","spanid_":"10","pspanid_":"20","trace_flag_":4,)~";
-    jsonStr.append(R"~("INT_VAL1":-1,"INT_VAL2":1,"INT_VAL3":)~");
+    std::string jsonStr = R"~({"domain_":"DEMO", "name_":"VALUE_PARSE001", "type_":1, "tz_":"+0800",
+        "time_":1620271291188,
+        "pid_":6527, "tid_":6527, "traceid_":"f0ed5160bb2df4b", "spanid_":"10", "pspanid_":"20", "trace_flag_":4,)~";
+    jsonStr.append(R"~("INT_VAL1":-1, "INT_VAL2":1, "INT_VAL3":)~");
     jsonStr.append(std::to_string(std::numeric_limits<int64_t>::min()));
-    jsonStr.append(R"~(,"INT_VAL4":)~");
+    jsonStr.append(R"~(, "INT_VAL4":)~");
     jsonStr.append(std::to_string(std::numeric_limits<int64_t>::max()));
-    jsonStr.append(R"~(,"UINT_VAL1":10,"UINT_VAL2":1000,"UINT_VAL3":)~");
+    jsonStr.append(R"~(, "UINT_VAL1":10, "UINT_VAL2":1000, "UINT_VAL3":)~");
     jsonStr.append(std::to_string(std::numeric_limits<uint64_t>::min()));
-    jsonStr.append(R"~(,"UINT_VAL4":)~");
+    jsonStr.append(R"~(, "UINT_VAL4":)~");
     jsonStr.append(std::to_string(std::numeric_limits<uint64_t>::max()));
     jsonStr.append("}");
 
@@ -699,7 +701,8 @@ HWTEST_F(SysEventTest, TestEventPeriodSeqInfo001, testing::ext::TestSize.Level3)
  */
 HWTEST_F(SysEventTest, TestEventReportInterval001, testing::ext::TestSize.Level3)
 {
-    std::string jsonStr = R"~({"domain_":"TEST_DEMO","name_":"TEST_NAME","type_":1,"tz_":"+0800","time_":1620271291188,
+    std::string jsonStr = R"~({"domain_":"TEST_DEMO", "name_":"TEST_NAME", "type_":1, "tz_":"+0800",
+        "time_":1620271291188,
         "pid_":1, "tid_":1, "traceid_":"f0ed6160bb2df3a", "spanid_":"11", "pspanid_":"12", "trace_flag_":1,
         "reportInterval_":-1})~";
     auto sysEvent = std::make_shared<SysEvent>("SysEventSource", nullptr, jsonStr);

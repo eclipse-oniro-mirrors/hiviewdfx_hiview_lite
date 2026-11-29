@@ -95,8 +95,12 @@ private:
 
 private:
     bool HasAccessPermission() const;
+    ErrCode AddValidatedListener(const std::vector<SysEventRule>& rules,
+        const OHOS::sptr<ISysEventCallback>& callback);
     bool BuildEventQuery(std::shared_ptr<EventQueryWrapperBuilder> builder,
         const std::vector<SysEventQueryRule>& rules);
+    void AppendEventQuery(std::shared_ptr<EventQueryWrapperBuilder> builder,
+        const SysEventQueryRule& rule, const std::string& eventName);
     void MergeEventList(const std::vector<SysEventQueryRule>& rules, std::vector<std::string>& events) const;
 
 private:

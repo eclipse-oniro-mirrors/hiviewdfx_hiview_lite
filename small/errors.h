@@ -48,8 +48,15 @@ enum {
     ERR_TIMED_OUT         = ETIMEDOUT
 };
 
-#define SUCCEEDED(errCode) ((errCode) == ERR_OK)
-#define FAILED(errCode) ((errCode) != ERR_OK)
+inline bool SUCCEEDED(ErrCode errCode)
+{
+    return errCode == ERR_OK;
+}
+
+inline bool FAILED(ErrCode errCode)
+{
+    return errCode != ERR_OK;
+}
 
 } // namespace OHOS
 

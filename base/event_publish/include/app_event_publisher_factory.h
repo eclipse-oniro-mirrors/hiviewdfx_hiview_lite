@@ -46,7 +46,7 @@ class RegisterPublisher##ClassName {                                            
     private:                                                                                   \
         static const PublisherRegister g_staticPublisherRegister;                              \
 };                                                                                             \
-const PublisherRegister RegisterPublisher##ClassName::g_staticPublisherRegister(#ClassName);   \
+const PublisherRegister RegisterPublisher##ClassName::g_staticPublisherRegister(#ClassName)
 
 #define PUBLISHER_ASSERT(ClassName)                                                            \
     class AppEventPublisher;                                                                   \

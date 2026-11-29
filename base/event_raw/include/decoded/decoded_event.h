@@ -104,7 +104,8 @@ private:
     }
 
     template<typename T>
-    typename std::enable_if<!IsSameDecayed<T, std::vector<std::string>>::value && !IsNumericVector<T>::value, void>::type
+    typename std::enable_if<!IsSameDecayed<T, std::vector<std::string>>::value
+        && !IsNumericVector<T>::value, void>::type
     AppendArrayValue(std::stringstream& ss, const std::string& key, T)
     {
         ss << "\"" << key << "\":";

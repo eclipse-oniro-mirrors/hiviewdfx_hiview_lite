@@ -98,24 +98,37 @@ void PlatformMonitor::CollectPerfProfiler()
     HIVIEW_LOGD("collect performance profiler");
     // collect data every 5 minute
     // collect event max size and max count
+    UpdateTotalStat();
+    UpdateSpeedStat();
+}
+
+void PlatformMonitor::UpdateTotalStat()
+{
+    // collect event max size and max count
     if (maxTotalCount_ < SysEvent::totalCount_) {
         maxTotalCount_.store(SysEvent::totalCount_);
     }
     if (maxTotalSize_ < SysEvent::totalSize_) {
         maxTotalSize_.store(SysEvent::totalSize_);
     }
-    // total count, total size
     totalCount_ = SysEvent::totalCount_;
     totalSize_ = static_cast<uint32_t>(SysEvent::totalSize_);
-    // min speed, max speed
-    uint32_t onceTotalRealTime = onceTotalRealTime_;
-    uint32_t onceTotalProcTime = onceTotalProcTime_;
-    uint32_t onceTotalWaitTime = onceTotalWaitTime_;
-    uint32_t onceTotalCnt = onceTotalCnt_;
+}
+
+void PlatformMonitor::ResetOnceTotalStat(uint32_t& realTime, uint32_t& procTime, uint32_t& waitTime, uint32_t& cnt)
+{
+    realTime = onceTotalRealTime_;
+    procTime = onceTotalProcTime_;
+    waitTime = onceTotalWaitTime_;
+    cnt = onceTotalCnt_;
     onceTotalRealTime_ = 0;
     onceTotalProcTime_ = 0;
     onceTotalWaitTime_ = 0;
     onceTotalCnt_ = 0;
+}
+
+void PlatformMonitor::UpdateRealSpeedStat(uint32_t onceTotalCnt, uint32_t onceTotalRealTime)
+{
     if (onceTotalRealTime > 0) {
         curRealSpeed_ = (TimeUtil::SEC_TO_MICROSEC * onceTotalCnt) / onceTotalRealTime;
         if (minSpeed_ == 0 || (minSpeed_ > curRealSpeed_)) {
@@ -129,16 +142,36 @@ void PlatformMonitor::CollectPerfProfiler()
         maxSpeed_ = 0;
         curRealSpeed_ = 0;
     }
-    if (onceTotalProcTime > 0) {
-        curProcSpeed_ = (TimeUtil::SEC_TO_MICROSEC * onceTotalCnt) / onceTotalProcTime;
-    } else {
-        curProcSpeed_ = 0;
+}
+
+void PlatformMonitor::UpdateAvgStat(uint32_t cnt, uint32_t realTime, uint32_t procTime, uint32_t waitTime)
+{
+    if (cnt == 0) {
+        return;
     }
-    if (onceTotalCnt > 0) {
-        avgRealTime_ = static_cast<double>(onceTotalRealTime) / onceTotalCnt;
-        avgProcessTime_ = static_cast<double>(onceTotalProcTime) / onceTotalCnt;
-        avgWaitTime_ = static_cast<double>(onceTotalWaitTime) / onceTotalCnt;
-    }
+    avgRealTime_ = static_cast<double>(realTime) / cnt;
+    avgProcessTime_ = static_cast<double>(procTime) / cnt;
+    avgWaitTime_ = static_cast<double>(waitTime) / cnt;
+}
+
+void PlatformMonitor::UpdateSpeedStat()
+{
+    uint32_t onceTotalRealTime = 0;
+    uint32_t onceTotalProcTime = 0;
+    uint32_t onceTotalWaitTime = 0;
+    uint32_t onceTotalCnt = 0;
+    ResetOnceTotalStat(onceTotalRealTime, onceTotalProcTime, onceTotalWaitTime, onceTotalCnt);
+    UpdateRealSpeedStat(onceTotalCnt, onceTotalRealTime);
+    // min speed, max speed
+    curProcSpeed_ = (onceTotalProcTime > 0) ?
+        ((TimeUtil::SEC_TO_MICROSEC * onceTotalCnt) / onceTotalProcTime) : 0;
+    UpdateAvgStat(onceTotalCnt, onceTotalRealTime, onceTotalProcTime, onceTotalWaitTime);
+    LogPerfProfiler(onceTotalRealTime, onceTotalProcTime, onceTotalWaitTime, onceTotalCnt);
+}
+
+void PlatformMonitor::LogPerfProfiler(uint32_t onceTotalRealTime, uint32_t onceTotalProcTime,
+    uint32_t onceTotalWaitTime, uint32_t onceTotalCnt)
+{
     HIVIEW_LOGD("maxTotalCount_=%{public}u, maxTotalSize_=%{public}u, totalCount_=%{public}u, totalSize_=%{public}u, "
         "onceTotalRealTime=%{public}u, onceTotalProcTime=%{public}u, onceTotalWaitTime=%{public}u, "
         "onceTotalCnt=%{public}u, minSpeed_=%{public}u, maxSpeed_=%{public}u, "
@@ -415,10 +448,7 @@ void PlatformMonitor::Breaking()
     breakTimestamp_ = TimeUtil::GenerateTimestamp();
     ReportBreakProfile();
     int64_t recoveryBenchMark = static_cast<int64_t>(totalSizeBenchMark_ * 0.8); // 0.8 of total size will recover
-    while (true) {
-        if (SysEvent::totalSize_ <= recoveryBenchMark) {
-            break;
-        }
+    while (SysEvent::totalSize_ > recoveryBenchMark) {
         TimeUtil::Sleep(SLEEP_TEN_SECONDS);
     }
     breakCount_++;

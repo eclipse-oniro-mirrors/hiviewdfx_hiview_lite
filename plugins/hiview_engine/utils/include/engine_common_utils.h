@@ -22,7 +22,7 @@
 #include <string>
 
 namespace OHOS::HiviewDFX {
-struct AgeFileInfo{
+struct AgeFileInfo {
     std::string path;
     uint64_t size;
     time_t modifyTime;

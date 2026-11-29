@@ -152,7 +152,8 @@ void TarFileParser::GetPosByKey(const std::vector<std::string>& key,
     for (auto& logId : key) {
         cJSON* jsonLogId = CJsonUtil::GetArrayValue(jsonRoot, logId.c_str());
         // only 2 numbers, mean startPos and blockNum
-        if (jsonLogId == nullptr || cJSON_GetArraySize(jsonLogId) != 2) {
+        constexpr int BLOCK_RANGE_ITEM_CNT = 2;
+        if (jsonLogId == nullptr || cJSON_GetArraySize(jsonLogId) != BLOCK_RANGE_ITEM_CNT) {
             continue;
         }
         cJSON* jsonStartPos = cJSON_GetArrayItem(jsonLogId, 0); // first number is start position
@@ -205,7 +206,9 @@ void TarFileParser::GetFileInfoFromTar(std::unordered_map<std::string, std::pair
         }
         delete[] buffer;
     }
-    fclose(tarFile);
+    if (fclose(tarFile) != 0) {
+        HIVIEW_LOGE("failed to close tar file");
+    }
 }
 
 void TarFileParser::GetMaxQuotaByIndex(const std::vector<std::string>& index,

@@ -172,9 +172,11 @@ HWTEST_F(EventQueryWrapperBuilderTest, EventQueryWrapperBuilderTest009, testing:
     auto millisecs = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch());
     QueryArgument queryArgument(0, millisecs.count(), 10); // 10 is a test value
     auto builder = std::make_shared<EventQueryWrapperBuilder>(queryArgument);
-    builder->Append("HIVIEWDFX", "PLUGIN_UNLOAD", 4, "{\"version\":\"V1\",\"condition\":{\"and\":[{\"param\":\"PID\",\"op\":\">\","
+    builder->Append("HIVIEWDFX", "PLUGIN_UNLOAD", 4,
+        "{\"version\":\"V1\",\"condition\":{\"and\":[{\"param\":\"PID\",\"op\":\">\","
         "\"value\":0}]}}");
-    builder->Append("HIVIEWDFX", "PLUGIN_LOAD", 4, "{\"version\":\"V1\",\"condition\":{\"and\":[{\"param\":\"PID\",\"op\":\">\","
+    builder->Append("HIVIEWDFX", "PLUGIN_LOAD", 4,
+        "{\"version\":\"V1\",\"condition\":{\"and\":[{\"param\":\"PID\",\"op\":\">\","
         "\"value\":0}]}}");
     ASSERT_TRUE(builder->IsValid());
     auto queryWrapper = builder->Build();
@@ -191,9 +193,11 @@ HWTEST_F(EventQueryWrapperBuilderTest, EventQueryWrapperBuilderTest010, testing:
 {
     QueryArgument queryArgument(0, 0, 10, 1000, 2000); // 10 is a test query count, 1000-2000 is test query range
     auto builder = std::make_shared<EventQueryWrapperBuilder>(queryArgument);
-    builder->Append("HIVIEWDFX", "PLUGIN_LOAD", 4, "{\"version\":\"V1\",\"condition\":{\"and\":[{\"param\":\"PID\",\"op\":\">\","
+    builder->Append("HIVIEWDFX", "PLUGIN_LOAD", 4,
+        "{\"version\":\"V1\",\"condition\":{\"and\":[{\"param\":\"PID\",\"op\":\">\","
         "\"value\":0}]}}");
-    builder->Append("HIVIEWDFX", "PLUGIN_UNLOAD", 4, "{\"version\":\"V1\",\"condition\":{\"and\":[{\"param\":\"PID\",\"op\":\">\","
+    builder->Append("HIVIEWDFX", "PLUGIN_UNLOAD", 4,
+        "{\"version\":\"V1\",\"condition\":{\"and\":[{\"param\":\"PID\",\"op\":\">\","
         "\"value\":0}]}}");
     ASSERT_TRUE(builder->IsValid());
     auto queryWrapper = builder->Build();

@@ -46,6 +46,22 @@ def write_json_file(output_file, content):
         json.dump(content, output_f)
 
 
+def append_plugin_dep_items(plugin, info, root_path, so_items, items, ut_items, mst_items):
+    gn_path = realpath(join(root_path, info['path'], "BUILD.gn"))
+    if not os.path.exists(gn_path):
+        print('%s %s' % (gn_path, 'is not exist.'))
+        return False
+    if 'loadType' in info:
+        if info['loadType'] == 'dynamic':
+            target = 'lib%s' % (plugin.lower())
+            so_items.append('\"%s:%s\",\n' % (info['path'], target))
+    else:
+        items.append('\"%s:%s\",\n' % (info['path'], info['name']))
+    ut_items.append('\"%s:unittest\",\n' % (info['path']))
+    mst_items.append('\"%s:moduletest\",\n' % (info['path']))
+    return True
+
+
 def get_gn_build_content(plugins, plugin_so):
     so_items = []
     items = []
@@ -55,18 +71,8 @@ def get_gn_build_content(plugins, plugin_so):
     mst_items = []
     for plugin_info in plugins:
         for plugin, info in plugin_info.items():
-            gn_path = realpath(join(root_path, info['path'], "BUILD.gn"))
-            if not os.path.exists(gn_path):
-                print('%s %s' % (gn_path, 'is not exist.'))
+            if not append_plugin_dep_items(plugin, info, root_path, so_items, items, ut_items, mst_items):
                 break
-            if 'loadType' in info:
-                if info['loadType'] == 'dynamic':
-                    target = 'lib%s' % (plugin.lower())
-                    so_items.append('\"%s:%s\",\n' % (info['path'], target))
-            else:
-                items.append('\"%s:%s\",\n' % (info['path'], info['name']))
-            ut_items.append('\"%s:unittest\",\n' % (info['path']))
-            mst_items.append('\"%s:moduletest\",\n' % (info['path']))
     dynamic_info = 'plugin_dynamic_deps = [\n%s\n]\n' % (''.join(so_items))
     static_info = ('plugin_static_deps = [\n%s\n]\n' % (''.join(items)))
     ut_deps = ('plugin_ut_deps = [\n%s\n]\n' % (''.join(list(set(ut_items)))))
@@ -89,25 +95,23 @@ def write_build_file(output_file, plugins, plugin_so, cnt_type):
         file_id.write(build_info)
 
 
-def write_config_file(output_file, plugins, pipelines, pipelinegroups, is_so):
-    items = []
-    # plugins
-    items.append('plugins:%d \n' % (len(plugins)))
-    for plugin_info in plugins:
-        for plugin, info in plugin_info.items():
-            items.append('%s[' % (plugin))
-            if "threadtype" in info:
-                items.append('%s:%s' %
-                      (info['threadtype'], info['threadname']))
-                if info['threadtype'] == "pool":
-                    items.append(':%d' % (info['threadnumber']))
-            loadtime = 0
-            if "loadtime" in info:
-                loadtime = info['loadtime']
-            load_type = "static"
-            if "loadType" in info:
-                load_type = info['loadType']
-            items.append(']:%d %s\n' % (loadtime, load_type))
+def append_plugin_config_items(plugin, info, items):
+    items.append('%s[' % (plugin))
+    if "threadtype" in info:
+        items.append('%s:%s' %
+              (info['threadtype'], info['threadname']))
+        if info['threadtype'] == "pool":
+            items.append(':%d' % (info['threadnumber']))
+    loadtime = 0
+    if "loadtime" in info:
+        loadtime = info['loadtime']
+    load_type = "static"
+    if "loadType" in info:
+        load_type = info['loadType']
+    items.append(']:%d %s\n' % (loadtime, load_type))
+
+
+def append_pipeline_items(pipelines, items):
     if len(pipelines) > 0:
         items.append('pipelines:%d\n' % (len(pipelines)))
         for pipeline, plugin_list in pipelines.items():
@@ -115,6 +119,9 @@ def write_config_file(output_file, plugins, pipelines, pipelinegroups, is_so):
             for plugin in plugin_list:
                 items.append('%s ' % (plugin))
             items.append('\n')
+
+
+def append_pipeline_group_items(pipelinegroups, items):
     if len(pipelinegroups) > 0:
         items.append('pipelinegroups:%d\n' % (len(pipelinegroups)))
         for pipelinegroup in pipelinegroups:
@@ -123,6 +130,17 @@ def write_config_file(output_file, plugins, pipelines, pipelinegroups, is_so):
                 for pipeline in pipeline_list:
                     items.append('%s ' % (pipeline))
             items.append('\n')
+
+
+def write_config_file(output_file, plugins, pipelines, pipelinegroups, is_so):
+    items = []
+    # plugins
+    items.append('plugins:%d \n' % (len(plugins)))
+    for plugin_info in plugins:
+        for plugin, info in plugin_info.items():
+            append_plugin_config_items(plugin, info, items)
+    append_pipeline_items(pipelines, items)
+    append_pipeline_group_items(pipelinegroups, items)
     config_info = ''.join(items)
     out_dir = os.path.dirname(output_file)
     if os.path.isdir(out_dir) is False:
@@ -170,7 +188,7 @@ class ArgsPara():
 
 
     def is_less(self, args_para):
-        if self.target_os != "double"and args_para.target_os != "double":
+        if self.target_os != "double" and args_para.target_os != "double":
             if self.target_os != args_para.target_os:
                 return False
         if self.product != args_para.product:
@@ -219,41 +237,44 @@ def is_build_rule(rule_list, args_para):
     return False
 
 
-def add_plugin(plugins, loadorder, threads, config_plugins):
-    thread_list = {}
-    for name, value in threads.items():
-        if name == "singledthread":
-            for plugin, thread_name in value.items():
-                if plugin not in config_plugins:
-                    raise Exception("[{}] not exist in plugins".format(plugin))
-                thread_list.update({plugin: {'threadtype': 'thread',
-                                            'threadname': thread_name}})
-        if name == "sharedthread":
-            for thread_name, plugin_list in value.items():
-                for plugin in plugin_list:
-                    if plugin not in config_plugins:
-                        raise Exception("[{}] not in plugins".format(plugin))
-                    thread_list.update({plugin: {'threadtype': 'thread',
-                                                'threadname': thread_name}})
-        if name == "threadpool":
-            number = 4
-            if "number" in value:
-                number = value['number']
-            if "poolinfo" not in value:
-                raise Exception("[{}] not exist in threadpool".format(value))
-            poolinfo = value['poolinfo']
-            threadpool_name = "pool"
-            if "poolname" in poolinfo:
-                threadpool_name = poolinfo['poolname']
-            if "plugins" not in poolinfo:
-                raise Exception("[{}] not exist in poolinfo".format(poolinfo))
+def update_single_thread_list(value, config_plugins, thread_list):
+    for plugin, thread_name in value.items():
+        if plugin not in config_plugins:
+            raise Exception("[{}] not exist in plugins".format(plugin))
+        thread_list.update({plugin: {'threadtype': 'thread',
+                                    'threadname': thread_name}})
 
-            for plugin in poolinfo['plugins']:
-                if plugin not in config_plugins:
-                    raise Exception("[{}] notexist in plugins".format(plugin))
-                thread_list.update({plugin: {'threadtype': 'pool',
-                                            'threadname': threadpool_name,
-                                            'threadnumber': number}})
+
+def update_shared_thread_list(value, config_plugins, thread_list):
+    for thread_name, plugin_list in value.items():
+        for plugin in plugin_list:
+            if plugin not in config_plugins:
+                raise Exception("[{}] not in plugins".format(plugin))
+            thread_list.update({plugin: {'threadtype': 'thread',
+                                        'threadname': thread_name}})
+
+
+def update_pool_thread_list(value, config_plugins, thread_list):
+    number = 4
+    if "number" in value:
+        number = value['number']
+    if "poolinfo" not in value:
+        raise Exception("[{}] not exist in threadpool".format(value))
+    poolinfo = value['poolinfo']
+    threadpool_name = "pool"
+    if "poolname" in poolinfo:
+        threadpool_name = poolinfo['poolname']
+    if "plugins" not in poolinfo:
+        raise Exception("[{}] not exist in poolinfo".format(poolinfo))
+    for plugin in poolinfo['plugins']:
+        if plugin not in config_plugins:
+            raise Exception("[{}] notexist in plugins".format(plugin))
+        thread_list.update({plugin: {'threadtype': 'pool',
+                                    'threadname': threadpool_name,
+                                    'threadnumber': number}})
+
+
+def append_loadorder_plugins(plugins, loadorder, config_plugins, thread_list):
     for plugin, value in loadorder.items():
         plugin_info = {}
         if plugin not in config_plugins:
@@ -263,6 +284,18 @@ def add_plugin(plugins, loadorder, threads, config_plugins):
         if plugin in thread_list:
             plugin_info.update(thread_list[plugin])
         plugins.append({plugin: plugin_info})
+
+
+def add_plugin(plugins, loadorder, threads, config_plugins):
+    thread_list = {}
+    for name, value in threads.items():
+        if name == "singledthread":
+            update_single_thread_list(value, config_plugins, thread_list)
+        if name == "sharedthread":
+            update_shared_thread_list(value, config_plugins, thread_list)
+        if name == "threadpool":
+            update_pool_thread_list(value, config_plugins, thread_list)
+    append_loadorder_plugins(plugins, loadorder, config_plugins, thread_list)
 
 
 def add_pipelines(pipelines, config_pipelines, config_plugins):

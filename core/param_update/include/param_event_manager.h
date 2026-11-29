@@ -28,7 +28,7 @@
 namespace OHOS {
 namespace HiviewDFX {
 class ParamEventManager {
-    DECLARE_SINGLETON(ParamEventManager)
+    DECLARE_SINGLETON(ParamEventManager);
 public:
     void SubscriberEvent();
     void UnSubscriberEvent();

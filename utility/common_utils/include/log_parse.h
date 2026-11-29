@@ -39,6 +39,8 @@ private:
     std::vector<std::string> GetValidStack(size_t num, std::stack<std::string>& inStack) const;
     std::vector<std::string> StackToPart(std::stack<std::string>& inStack, size_t num) const;
     void MatchIgnoreLibrary(std::stack<std::string> inStack, std::stack<std::string>& outStack, size_t num) const;
+    bool FindMatchedPosition(const std::stack<std::string>& inStack, const std::set<std::string>& ignoreLibs,
+        size_t num, std::stack<std::string>& outStack) const;
     std::string GetValidBlock(std::stack<std::string> inStack, std::vector<std::string>& lastPart) const;
 
 private:

@@ -99,12 +99,12 @@ bool IsMatchedRule(const OHOS::HiviewDFX::SysEventRule& rule, const string& doma
     const string& eventName, const string& tag, uint32_t eventType)
 {
     if (rule.tag.empty()) {
-        return MatchContent(rule.ruleType, rule.domain, domain)
-            && MatchContent(rule.ruleType, rule.eventName, eventName)
-            && MatchEventType(rule.eventType, eventType);
+        return MatchContent(rule.ruleType, rule.domain, domain) &&
+            MatchContent(rule.ruleType, rule.eventName, eventName) &&
+            MatchEventType(rule.eventType, eventType);
     }
-    return MatchContent(rule.ruleType, rule.tag, tag)
-        && MatchEventType(rule.eventType, eventType);
+    return MatchContent(rule.ruleType, rule.tag, tag) &&
+        MatchEventType(rule.eventType, eventType);
 }
 
 bool MatchRules(const std::vector<SysEventRule>& rules, const string& domain, const string& eventName,
@@ -154,6 +154,12 @@ bool IsNativeCaller()
     auto tokenType = Security::AccessToken::AccessTokenKit::GetTokenTypeFlag(callerToken);
     return (tokenType == Security::AccessToken::ATokenTypeEnum::TOKEN_NATIVE)
         || (tokenType == Security::AccessToken::ATokenTypeEnum::TOKEN_SHELL);
+}
+
+/* 特权调用方（shell/root/ohos系统uid），对应standard侧uid白名单语义 */
+bool IsPrivilegedCaller(pid_t callingUid)
+{
+    return callingUid == HID_SHELL || callingUid == HID_ROOT || callingUid == HID_OHOS;
 }
 }
 
@@ -255,7 +261,6 @@ ErrCode SysEventServiceOhos::AddListener(const std::vector<SysEventRule>& rules,
         statusMonitor_->RecordAddListener(ListenerStatusUtil::GetListenerCallerInfo(rules), false);
         return ERR_NO_PERMISSION;
     }
-
     if (rules.size() > WATCH_RULE_CNT_LIMIT) {
         OHOS::HiviewDFX::RunningStatusLogUtil::LogTooManyWatchRules(rules);
         statusMonitor_->RecordAddListener(ListenerStatusUtil::GetListenerCallerInfo(rules), false);
@@ -267,6 +272,12 @@ ErrCode SysEventServiceOhos::AddListener(const std::vector<SysEventRule>& rules,
         statusMonitor_->RecordAddListener(ListenerStatusUtil::GetListenerCallerInfo(rules), false);
         return ERR_TOO_MANY_WATCHERS;
     }
+    return AddValidatedListener(rules, callback);
+}
+
+ErrCode SysEventServiceOhos::AddValidatedListener(const std::vector<SysEventRule>& rules,
+    const sptr<ISysEventCallback>& callback)
+{
     if (GetSysEventService() == nullptr) {
         HIVIEW_LOGE("subscribe fail, sys event service is null.");
         return ERR_REMOTE_SERVICE_IS_NULL;
@@ -350,6 +361,22 @@ ErrCode SysEventServiceOhos::RemoveListener(const OHOS::sptr<ISysEventCallback>&
     }
 }
 
+void SysEventServiceOhos::AppendEventQuery(std::shared_ptr<EventQueryWrapperBuilder> builder,
+    const SysEventQueryRule& rule, const string& eventName)
+{
+    auto eventType = EventJsonParser::GetInstance()->GetTypeByDomainAndName(rule.domain, eventName);
+    HIVIEW_LOGD("event type configured with domain[%{public}s] and name[%{public}s] "
+        " is %{public}u, and event type in query rule is %{public}u.",
+        rule.domain.c_str(), eventName.c_str(), eventType, rule.eventType);
+    if ((!rule.domain.empty() && !eventName.empty() && eventType == INVALID_EVENT_TYPE) ||
+        (eventType != INVALID_EVENT_TYPE && rule.eventType != DEFAULT_EVENT_TYPE &&
+        eventType != rule.eventType)) {
+        return;
+    }
+    eventType = eventType == INVALID_EVENT_TYPE ? rule.eventType : eventType;
+    builder->Append(rule.domain, eventName, eventType, rule.condition);
+}
+
 bool SysEventServiceOhos::BuildEventQuery(std::shared_ptr<EventQueryWrapperBuilder> builder,
     const std::vector<SysEventQueryRule>& rules)
 {
@@ -357,33 +384,20 @@ bool SysEventServiceOhos::BuildEventQuery(std::shared_ptr<EventQueryWrapperBuild
         return false;
     }
     auto callingUid = EventServiceBaseUtil::IsCustomSandboxAppCaller() ? HID_SHELL : IPCSkeleton::GetCallingUid();
-    if (rules.empty() && (callingUid == HID_SHELL || callingUid == HID_ROOT ||
-        callingUid == HID_OHOS)) {
+    if (rules.empty() && IsPrivilegedCaller(callingUid)) {
         builder->Append("", "", 0, "");
         return true;
     }
     return !any_of(rules.cbegin(), rules.cend(), [this, callingUid, &builder] (auto& rule) {
-        if (rule.domain.empty() && callingUid != HID_SHELL && callingUid != HID_ROOT &&
-            callingUid != HID_OHOS) {
+        if (rule.domain.empty() && !IsPrivilegedCaller(callingUid)) {
             return true;
         }
         return any_of(rule.eventList.cbegin(), rule.eventList.cend(),
             [this, callingUid, &builder, &rule] (auto& eventName) {
-                if (eventName.empty() && callingUid != HID_SHELL && callingUid != HID_ROOT &&
-                    callingUid != HID_OHOS) {
+                if (eventName.empty() && !IsPrivilegedCaller(callingUid)) {
                     return true;
                 }
-                auto eventType = EventJsonParser::GetInstance()->GetTypeByDomainAndName(rule.domain, eventName);
-                HIVIEW_LOGD("event type configured with domain[%{public}s] and name[%{public}s] "
-                    " is %{public}u, and event type in query rule is %{public}u.",
-                    rule.domain.c_str(), eventName.c_str(), eventType, rule.eventType);
-                if ((!rule.domain.empty() && !eventName.empty() && eventType == INVALID_EVENT_TYPE) ||
-                    (eventType != INVALID_EVENT_TYPE && rule.eventType != DEFAULT_EVENT_TYPE &&
-                    eventType != rule.eventType)) {
-                    return false;
-                }
-                eventType = eventType == INVALID_EVENT_TYPE ? rule.eventType : eventType;
-                builder->Append(rule.domain, eventName, eventType, rule.condition);
+                AppendEventQuery(builder, rule, eventName);
                 return false;
             });
     });

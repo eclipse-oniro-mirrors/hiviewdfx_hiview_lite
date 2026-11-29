@@ -30,7 +30,6 @@
             "hiview_lite_stack_prio",
             "hiview_lite_customize_implementation",
             "hiview_lite_disable_core_init",
-            "hiview_lite_mini",
             "hiview_lite_small_param_update_enable",
             "hiview_lite_small_appevent_publish_enable"
         ],

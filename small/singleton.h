@@ -42,7 +42,7 @@ public: \
     ~MyClass(); \
 private: \
     friend DelayedSingleton<MyClass>; \
-    MyClass();
+    MyClass()
 
 /**
  * @brief Sets `MyClass` as a `DelayedRefSingleton`.
@@ -51,7 +51,7 @@ private: \
 private: \
     friend DelayedRefSingleton<MyClass>; \
     ~MyClass(); \
-    MyClass();
+    MyClass()
 
 /**
  * @brief Sets `MyClass` as a `Singleton`.
@@ -62,7 +62,7 @@ private: \
     MyClass& operator=(const MyClass&) = delete; \
     MyClass(const MyClass&) = delete; \
     MyClass(); \
-    ~MyClass();
+    ~MyClass()
 
 /**
  * @brief DelayedSingleton is a thread-safe, memory-safe lazy initialized

@@ -46,13 +46,13 @@ HiviewPlatformConfig::HiviewPlatformConfig(const std::string& configPath)
 
 void HiviewPlatformConfig::InitData()
 {
-    RegexList_.push_back(std::regex("DEFAULT_PLUGIN_CONFIG_NAME\\s*=\\s*\"(.*)\".*"));
-    RegexList_.push_back(std::regex("PLUGIN_CONFIG_FILE_DIR\\s*=\\s*\"(.*)\".*"));
-    RegexList_.push_back(std::regex("DYNAMIC_LIB_SEARCH_DIR\\s*=\\s*\"(.*)\".*"));
-    RegexList_.push_back(std::regex("DYNAMIC_LIB64_SEARCH_DIR\\s*=\\s*\"(.*)\".*"));
-    RegexList_.push_back(std::regex("WORK_DIR\\s*=\\s*\"(.*)\".*"));
-    RegexList_.push_back(std::regex("COMMERCIAL_WORK_DIR\\s*=\\s*\"(.*)\".*"));
-    RegexList_.push_back(std::regex("PERSIST_DIR\\s*=\\s*\"(.*)\".*"));
+    regexList_.push_back(std::regex("DEFAULT_PLUGIN_CONFIG_NAME\\s*=\\s*\"(.*)\".*"));
+    regexList_.push_back(std::regex("PLUGIN_CONFIG_FILE_DIR\\s*=\\s*\"(.*)\".*"));
+    regexList_.push_back(std::regex("DYNAMIC_LIB_SEARCH_DIR\\s*=\\s*\"(.*)\".*"));
+    regexList_.push_back(std::regex("DYNAMIC_LIB64_SEARCH_DIR\\s*=\\s*\"(.*)\".*"));
+    regexList_.push_back(std::regex("WORK_DIR\\s*=\\s*\"(.*)\".*"));
+    regexList_.push_back(std::regex("COMMERCIAL_WORK_DIR\\s*=\\s*\"(.*)\".*"));
+    regexList_.push_back(std::regex("PERSIST_DIR\\s*=\\s*\"(.*)\".*"));
 }
 
 bool HiviewPlatformConfig::ParsesConfig(HiviewPlatformConfig::PlatformConfigInfo& ret)
@@ -75,15 +75,15 @@ bool HiviewPlatformConfig::ParsesConfig(HiviewPlatformConfig::PlatformConfigInfo
     std::vector<std::string> retString;
     while (getline(in, buf)) {
         std::smatch result;
-        if (!regex_search(buf, result, RegexList_.front())) {
+        if (!regex_search(buf, result, regexList_.front())) {
             HIVIEW_LOGW("match version failed.\n");
             return false;
         }
         retString.push_back(result[DATA_FIELD]);
         HIVIEW_LOGD("_%{public}s_", retString[index].c_str());
-        RegexList_.pop_front();
+        regexList_.pop_front();
         ++index;
-        if (RegexList_.empty()) {
+        if (regexList_.empty()) {
             break;
         }
     }

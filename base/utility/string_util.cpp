@@ -89,21 +89,18 @@ void SplitStr(const string& str, const string& sep, vector<string>& strs,
     strs.clear();
     string strTmp = needTrim ? TrimStr(str) : str;
     string strPart;
-    while (true) {
-        string::size_type pos = strTmp.find(sep);
-        if (string::npos == pos || sep.empty()) {
-            strPart = needTrim ? TrimStr(strTmp) : strTmp;
-            if (!strPart.empty() || canEmpty) {
-                strs.push_back(strPart);
-            }
-            break;
-        } else {
-            strPart = needTrim ? TrimStr(strTmp.substr(0, pos)) : strTmp.substr(0, pos);
-            if (!strPart.empty() || canEmpty) {
-                strs.push_back(strPart);
-            }
-            strTmp = strTmp.substr(sep.size() + pos, strTmp.size() - sep.size() - pos);
+    string::size_type pos = strTmp.find(sep);
+    while (pos != string::npos && !sep.empty()) {
+        strPart = needTrim ? TrimStr(strTmp.substr(0, pos)) : strTmp.substr(0, pos);
+        if (!strPart.empty() || canEmpty) {
+            strs.push_back(strPart);
         }
+        strTmp = strTmp.substr(sep.size() + pos, strTmp.size() - sep.size() - pos);
+        pos = strTmp.find(sep);
+    }
+    strPart = needTrim ? TrimStr(strTmp) : strTmp;
+    if (!strPart.empty() || canEmpty) {
+        strs.push_back(strPart);
     }
 }
 
@@ -129,7 +126,9 @@ bool StrToInt(const string& str, int& value)
 int StrToInt(const string& str)
 {
     int id = -1;
-    StrToInt(str, id);
+    if (!StrToInt(str, id)) {
+        return -1;
+    }
     return id;
 }
 

@@ -48,7 +48,7 @@ public:
     bool OnFileDescriptorEvent(int fd, int type) override;
     int32_t GetPollFd() override;
     int32_t GetPollType() override;
-    const static inline std::string EVENT_LOG_PATH = "/data/log/DataFileEventReader";
+    const static inline std::string eventLogPath = "/data/log/DataFileEventReader";
     int inotifyFd_;
     std::map<std::string, int> fileMap_;
 };

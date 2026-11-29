@@ -385,11 +385,11 @@ HWTEST_F(EventRawEncodedTest, RawDataBuilderJsonParserTest002, testing::ext::Tes
  */
 HWTEST_F(EventRawEncodedTest, RawDataBuilderJsonParserTest003, testing::ext::TestSize.Level1)
 {
-    std::string rawSysEventStr = R"~({"domain_":"KERNEL_VENDOR","name_":"POWER_KEY",
-        "type_":1,"time_":1502603794820,"tz_":"+0800","pid_":1751,"tid_":1751,"uid_":0,
-        "id_":"17835276947892625495","trace_flag_":3,"traceid_":"a92ab1ea12c7144",
-        "spanid_":"0","pspanid_":"0","key1":"-300","key2":[-300, 300],
-        "key3":3.4,"key4":"[3.4,-3.4]","info_":"","level_":"CRITICAL","seq_":972})~";
+    std::string rawSysEventStr = R"~({"domain_":"KERNEL_VENDOR", "name_":"POWER_KEY",
+        "type_":1, "time_":1502603794820, "tz_":"+0800", "pid_":1751, "tid_":1751, "uid_":0,
+        "id_":"17835276947892625495", "trace_flag_":3, "traceid_":"a92ab1ea12c7144",
+        "spanid_":"0", "pspanid_":"0", "key1":"-300", "key2":[-300, 300],
+        "key3":3.4, "key4":"[3.4,-3.4]", "info_":"", "level_":"CRITICAL", "seq_":972})~";
     auto parser = std::make_shared<RawDataBuilderJsonParser>(rawSysEventStr);
     ASSERT_TRUE(parser != nullptr);
     auto eventBuilder = parser->Parse();
@@ -812,9 +812,9 @@ HWTEST_F(EventRawEncodedTest, DecodedEventTest001, testing::ext::TestSize.Level1
     DecodedEvent event1(nullptr, 0);
     ASSERT_TRUE(!event1.IsValid());
 
-    std::string rawSysEventStr = R"~({"domain_":"DEMO","name_":"EVENT_NAME_A","type_":4,
-        "PARAM_A":3.4,"UINT64_T":18446744073709551610,"DOUBLE_T":3.34523e+05,"INT64_T":9223372036854775800,
-        "PARAM_B":["123","456","789"],"PARAM_C":[]})~";
+    std::string rawSysEventStr = R"~({"domain_":"DEMO", "name_":"EVENT_NAME_A", "type_":4,
+        "PARAM_A":3.4, "UINT64_T":18446744073709551610, "DOUBLE_T":3.34523e+05, "INT64_T":9223372036854775800,
+        "PARAM_B":["123", "456", "789"], "PARAM_C":[]})~";
     auto parser = std::make_shared<RawDataBuilderJsonParser>(rawSysEventStr);
     ASSERT_TRUE(parser != nullptr);
     auto builder = parser->Parse();
@@ -833,9 +833,9 @@ HWTEST_F(EventRawEncodedTest, DecodedEventTest001, testing::ext::TestSize.Level1
  */
 HWTEST_F(EventRawEncodedTest, DecodedEventTest002, testing::ext::TestSize.Level1)
 {
-    std::string rawSysEventStr = R"~({"domain_":"DEMO","name_":"EVENT_NAME_A","type_":4,)~";
-    rawSysEventStr.append(R"~("PARAM_A":3.4,"UINT64_T":18446744073709551610,)~");
-    rawSysEventStr.append(R"~("INT64_T":9223372036854775800,"PARAM_B":["123","456","789"],"PARAM_C":[]})~");
+    std::string rawSysEventStr = R"~({"domain_":"DEMO", "name_":"EVENT_NAME_A", "type_":4,)~";
+    rawSysEventStr.append(R"~("PARAM_A":3.4, "UINT64_T":18446744073709551610,)~");
+    rawSysEventStr.append(R"~("INT64_T":9223372036854775800, "PARAM_B":["123", "456", "789"], "PARAM_C":[]})~");
     auto parser = std::make_shared<RawDataBuilderJsonParser>(rawSysEventStr);
     ASSERT_TRUE(parser != nullptr);
     auto builder = parser->Parse();
@@ -845,11 +845,11 @@ HWTEST_F(EventRawEncodedTest, DecodedEventTest002, testing::ext::TestSize.Level1
     DecodedEvent event(rawData->GetData(), rawData->GetDataLength());
     ASSERT_TRUE(event.IsValid());
     ASSERT_TRUE(event.GetRawData() != nullptr);
-    std::string formattedStr = R"~({"domain_":"DEMO","name_":"EVENT_NAME_A","type_":4,)~";
+    std::string formattedStr = R"~({"domain_":"DEMO", "name_":"EVENT_NAME_A", "type_":4,)~";
     formattedStr.append(
-        R"~("time_":0,"tz_":"-0100","pid_":0,"tid_":0,"uid_":0,"log_":0,"id_":"00000000000000000000",)~");
-    formattedStr.append(R"~("PARAM_A":3.4,"UINT64_T":18446744073709551610,)~");
-    formattedStr.append(R"~("INT64_T":9223372036854775800,"PARAM_B":["123","456","789"],"PARAM_C":[]})~");
+        R"~("time_":0, "tz_":"-0100", "pid_":0, "tid_":0, "uid_":0, "log_":0, "id_":"00000000000000000000",)~");
+    formattedStr.append(R"~("PARAM_A":3.4, "UINT64_T":18446744073709551610,)~");
+    formattedStr.append(R"~("INT64_T":9223372036854775800, "PARAM_B":["123", "456", "789"], "PARAM_C":[]})~");
     ASSERT_EQ(event.AsJsonStr(), formattedStr);
     auto header = event.GetHeader();
     ASSERT_EQ(static_cast<int>(header.type), 3); // test value
@@ -869,9 +869,9 @@ HWTEST_F(EventRawEncodedTest, RawDataBuilderTest001, testing::ext::TestSize.Leve
     auto builder1 = std::make_shared<RawDataBuilder>();
     ASSERT_EQ(builder1->GetDomain(), "");
 
-    std::string rawSysEventStr = R"~({"domain_":"DEMO","name_":"EVENT_NAME_A","type_":4,
-        "PARAM_A":3.4,"UINT64_T":18446744073709551610,"DOUBLE_T":3.34523e+05,"INT64_T":9223372036854775800,
-        "PARAM_B":["123","456","789"],"PARAM_C":[]})~";
+    std::string rawSysEventStr = R"~({"domain_":"DEMO", "name_":"EVENT_NAME_A", "type_":4,
+        "PARAM_A":3.4, "UINT64_T":18446744073709551610, "DOUBLE_T":3.34523e+05, "INT64_T":9223372036854775800,
+        "PARAM_B":["123", "456", "789"], "PARAM_C":[]})~";
     auto parser = std::make_shared<RawDataBuilderJsonParser>(rawSysEventStr);
     ASSERT_TRUE(parser != nullptr);
     auto builder2 = parser->Parse();
@@ -890,9 +890,9 @@ HWTEST_F(EventRawEncodedTest, RawDataBuilderTest001, testing::ext::TestSize.Leve
  */
 HWTEST_F(EventRawEncodedTest, RawDataBuilderTest002, testing::ext::TestSize.Level1)
 {
-    std::string rawSysEventStr = R"~({"domain_":"DEMO","name_":"EVENT_NAME_A","type_":4,
-        "PARAM_A":3.4,"UINT64_T":18446744073709551610,"DOUBLE_T":3.34523e+05,"INT64_T":9223372036854775800,
-        "PARAM_B":["123","456","789"],"PARAM_C":[]})~";
+    std::string rawSysEventStr = R"~({"domain_":"DEMO", "name_":"EVENT_NAME_A", "type_":4,
+        "PARAM_A":3.4, "UINT64_T":18446744073709551610, "DOUBLE_T":3.34523e+05, "INT64_T":9223372036854775800,
+        "PARAM_B":["123", "456", "789"], "PARAM_C":[]})~";
     auto parser = std::make_shared<RawDataBuilderJsonParser>(rawSysEventStr);
     ASSERT_TRUE(parser != nullptr);
     auto builder = parser->Parse();

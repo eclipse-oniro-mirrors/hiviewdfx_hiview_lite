@@ -40,7 +40,7 @@ private:
     void InitData();
 
     std::string configPath_;
-    std::list<std::regex> RegexList_;
+    std::list<std::regex> regexList_;
 };
 } // namespace HiviewDFX
 } // namespace OHOS

@@ -25,6 +25,7 @@
 #include "event_loop.h"
 #include "iproxy_server.h"
 #include "message.h"
+#include "query_argument.h"
 #include "samgr_lite.h"
 #include "service.h"
 #include "serializer.h"
@@ -73,6 +74,13 @@ private:
     int32_t HandleAddListener(IpcIo* req, IpcIo* reply);
     int32_t HandleRemoveListener(IpcIo* req, IpcIo* reply);
     int32_t HandleQuery(IpcIo* req, IpcIo* reply);
+
+    /* HandleAddListener/HandleQuery 的参数解析与业务子步骤 */
+    int32_t ReadListenerRules(IpcIo* req, std::vector<SysEventRule>& rules);
+    int32_t SaveListener(const SvcIdentity& callback, std::vector<SysEventRule> rules, int32_t uid);
+    int32_t ReadQueryRules(IpcIo* req, std::vector<SysEventQueryRule>& rules);
+    void ExecuteQueryRules(const QueryArgument& arg, const std::vector<SysEventQueryRule>& rules,
+        int32_t uid, std::vector<SysEvent>& results);
 
     bool MatchRules(const std::vector<SysEventRule>& rules, const std::string& domain,
         const std::string& eventName, const std::string& tag, int32_t eventType) const;

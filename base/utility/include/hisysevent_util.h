@@ -23,7 +23,10 @@
 
 namespace OHOS {
 namespace HiviewDFX {
-#define PARAM_STR(CONST_STR) const_cast<char*>((CONST_STR).c_str())
+inline char* PARAM_STR(const std::string& str)
+{
+    return const_cast<char*>(str.c_str());
+}
 
 #define BUILD_PARAM(KEY, TYPE, MEM_DEF, VAL) \
     { .name = (KEY), .t = (TYPE), .v = { .MEM_DEF = (VAL) }, .arraySize = 0 }

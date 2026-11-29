@@ -76,6 +76,13 @@ private:
     void GetTopDomains(std::vector<std::string> &domains, std::vector<uint32_t> &counts);
     void GetTopEvents(std::vector<std::string> &events, std::vector<uint32_t> &counts);
     void InitData();
+    void UpdateTotalStat();
+    void ResetOnceTotalStat(uint32_t& realTime, uint32_t& procTime, uint32_t& waitTime, uint32_t& cnt);
+    void UpdateRealSpeedStat(uint32_t onceTotalCnt, uint32_t onceTotalRealTime);
+    void UpdateAvgStat(uint32_t cnt, uint32_t realTime, uint32_t procTime, uint32_t waitTime);
+    void UpdateSpeedStat();
+    void LogPerfProfiler(uint32_t onceTotalRealTime, uint32_t onceTotalProcTime,
+        uint32_t onceTotalWaitTime, uint32_t onceTotalCnt);
 
 private:
     static constexpr uint8_t PCT = 100;

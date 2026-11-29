@@ -140,19 +140,19 @@ int32_t DataFileEventReader::GetPollFd()
     }
 
     // create file
-    FILE *targetLogFile = fopen(EVENT_LOG_PATH.c_str(), "w+");
+    FILE *targetLogFile = fopen(eventLogPath.c_str(), "w+");
     if (targetLogFile != nullptr) {
         fclose(targetLogFile);
     }
 
-    int wd = inotify_add_watch(inotifyFd_, EVENT_LOG_PATH.c_str(), IN_CLOSE_WRITE | IN_MOVED_TO);
+    int wd = inotify_add_watch(inotifyFd_, eventLogPath.c_str(), IN_CLOSE_WRITE | IN_MOVED_TO);
     if (wd < 0) {
         printf("failed to add watch entry : %s \n", strerror(errno));
         close(inotifyFd_);
         inotifyFd_ = -1;
         return -1;
     }
-    fileMap_[EVENT_LOG_PATH] = wd;
+    fileMap_[eventLogPath] = wd;
     return inotifyFd_;
 }
 
@@ -249,16 +249,16 @@ HWTEST_F(EventLoopTest, EventLoopEventProcessTest002, TestSize.Level3)
     currentLooper_->AddEvent(eventhandler1, event3, nullptr);
 
     std::ofstream testFile;
-    testFile.open(DataFileEventReader::EVENT_LOG_PATH);
+    testFile.open(DataFileEventReader::eventLogPath);
     testFile << "Writing this to a file.\n";
     testFile.close();
 
     sleep(1);
-    testFile.open(DataFileEventReader::EVENT_LOG_PATH);
+    testFile.open(DataFileEventReader::eventLogPath);
     testFile << "Writing this to a file.\n";
     testFile.close();
     sleep(1);
-    testFile.open(DataFileEventReader::EVENT_LOG_PATH);
+    testFile.open(DataFileEventReader::eventLogPath);
     testFile << "Writing this to a file.\n";
     testFile.close();
     sleep(1);

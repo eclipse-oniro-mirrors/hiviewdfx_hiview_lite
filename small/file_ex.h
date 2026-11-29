@@ -36,57 +36,54 @@ namespace OHOS {
 
 constexpr int MAX_FILE_LENGTH = 32 * 1024 * 1024;
 
+inline bool GetValidFileLength(int fd, off_t& fileLength)
+{
+    fileLength = lseek(fd, 0, SEEK_END);
+    return (fileLength >= 0) && (fileLength <= MAX_FILE_LENGTH);
+}
+
+inline bool ReadFileRange(int fd, std::string& content, off_t fileLength)
+{
+    content.resize(fileLength);
+    if (lseek(fd, 0, SEEK_SET) == -1) {
+        return false;
+    }
+    const ssize_t len = read(fd, &content[0], fileLength);
+    return len == fileLength;
+}
+
+inline bool ReadFileRangeToBuffer(int fd, std::vector<char>& content, off_t fileLength)
+{
+    content.resize(fileLength);
+    if (lseek(fd, 0, SEEK_SET) == -1) {
+        return false;
+    }
+    const ssize_t len = read(fd, content.data(), fileLength);
+    return len == fileLength;
+}
+
+inline bool LoadStringFromFd(int fd, std::string& content)
+{
+    off_t fileLength = 0;
+    if ((fd <= 0) || !GetValidFileLength(fd, fileLength)) {
+        return false;
+    }
+    if (fileLength == 0) {
+        content.clear();
+        return true;
+    }
+    return ReadFileRange(fd, content, fileLength);
+}
+
 inline bool LoadStringFromFile(const std::string& filePath, std::string& content)
 {
     int fd = open(filePath.c_str(), O_RDONLY | O_CLOEXEC);
     if (fd < 0) {
         return false;
     }
-    const off_t fileLength = lseek(fd, 0, SEEK_END);
-    if (fileLength < 0 || fileLength > MAX_FILE_LENGTH) {
-        close(fd);
-        return false;
-    }
-    if (fileLength == 0) {
-        close(fd);
-        content.clear();
-        return true;
-    }
-    content.resize(fileLength);
-    if (lseek(fd, 0, SEEK_SET) == -1) {
-        close(fd);
-        return false;
-    }
-    const ssize_t len = read(fd, &content[0], fileLength);
+    bool ret = LoadStringFromFd(fd, content);
     close(fd);
-    if (len != fileLength) {
-        return false;
-    }
-    return true;
-}
-
-inline bool LoadStringFromFd(int fd, std::string& content)
-{
-    if (fd <= 0) {
-        return false;
-    }
-    const off_t fileLength = lseek(fd, 0, SEEK_END);
-    if (fileLength < 0 || fileLength > MAX_FILE_LENGTH) {
-        return false;
-    }
-    if (fileLength == 0) {
-        content.clear();
-        return true;
-    }
-    content.resize(fileLength);
-    if (lseek(fd, 0, SEEK_SET) == -1) {
-        return false;
-    }
-    const ssize_t len = read(fd, &content[0], fileLength);
-    if (len != fileLength) {
-        return false;
-    }
-    return true;
+    return ret;
 }
 
 inline bool SaveStringToFile(const std::string& filePath, const std::string& content, bool truncated = true)
@@ -120,22 +117,10 @@ inline bool LoadBufferFromFile(const std::string& filePath, std::vector<char>& c
     if (fd < 0) {
         return false;
     }
-    const off_t fileLength = lseek(fd, 0, SEEK_END);
-    if (fileLength < 0 || fileLength > MAX_FILE_LENGTH) {
-        close(fd);
-        return false;
-    }
-    content.resize(fileLength);
-    if (lseek(fd, 0, SEEK_SET) == -1) {
-        close(fd);
-        return false;
-    }
-    const ssize_t len = read(fd, content.data(), fileLength);
+    off_t fileLength = 0;
+    bool ret = GetValidFileLength(fd, fileLength) && ReadFileRangeToBuffer(fd, content, fileLength);
     close(fd);
-    if (len != fileLength) {
-        return false;
-    }
-    return true;
+    return ret;
 }
 
 inline bool FileExists(const std::string& fileName)

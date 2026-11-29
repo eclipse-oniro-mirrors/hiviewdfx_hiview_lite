@@ -157,20 +157,28 @@ void LogParse::MatchIgnoreLibrary(stack<string> inStack, stack<string>& outStack
             outStack = inStack;
             return;
         }
-
-        stack<string> src = inStack;
-        while (src.size() > num) {
-            string name = src.top();
-            for (auto str : it->second) {
-                if (name.find(str, 0) != string::npos) {
-                    outStack = src;
-                    return;
-                }
-            }
-            src.pop();
+        if (FindMatchedPosition(inStack, it->second, num, outStack)) {
+            return;
         }
         count++;
     }
+}
+
+bool LogParse::FindMatchedPosition(const stack<string>& inStack, const set<string>& ignoreLibs,
+    size_t num, stack<string>& outStack) const
+{
+    stack<string> src = inStack;
+    while (src.size() > num) {
+        string name = src.top();
+        for (auto str : ignoreLibs) {
+            if (name.find(str, 0) != string::npos) {
+                outStack = src;
+                return true;
+            }
+        }
+        src.pop();
+    }
+    return false;
 }
 
 /*

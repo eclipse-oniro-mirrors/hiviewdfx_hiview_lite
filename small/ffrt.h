@@ -199,38 +199,49 @@ private:
         cv_.notify_one();
     }
 
+    // 已停止且队列已清空时worker才退出（排水语义）
+    bool ShouldExitWorker()
+    {
+        return stopped_ && tasks_.empty();
+    }
+
+    // 弹出到期任务；队首未到期返回false（调用方继续等待）
+    bool PopIfExpired(internal::QueueTask& task)
+    {
+        if (tasks_.front().first > std::chrono::steady_clock::now()) {
+            return false;
+        }
+        task = std::move(tasks_.front().second);
+        tasks_.pop_front();
+        return true;
+    }
+
+    // 取出一个到期任务；仅在队列终止且清空时返回false
+    bool TakeNextTask(internal::QueueTask& task)
+    {
+        std::unique_lock<std::mutex> lock(mtx_);
+        cv_.wait(lock, [this] { return stopped_ || !tasks_.empty(); });
+        while (!ShouldExitWorker() && !PopIfExpired(task)) {
+            cv_.wait_until(lock, tasks_.front().first);
+        }
+        return !ShouldExitWorker();
+    }
+
+    void ExecuteIfNotCanceled(const internal::QueueTask& task)
+    {
+        if (task.canceled == nullptr || !task.canceled->load()) {
+            task.func();
+        }
+    }
+
     void WorkerLoop()
     {
+        internal::QueueTask task;
         while (true) {
-            internal::QueueTask task;
-            {
-                std::unique_lock<std::mutex> lock(mtx_);
-                cv_.wait(lock, [this] { return stopped_ || !tasks_.empty(); });
-                if (stopped_ && tasks_.empty()) {
-                    return;
-                }
-                auto now = std::chrono::steady_clock::now();
-                auto& front = tasks_.front();
-                if (front.first > now) {
-                    // 队首任务未到执行时间，等待到时间点（期间可被新任务或stop唤醒）
-                    cv_.wait_until(lock, front.first);
-                    if (stopped_ && tasks_.empty()) {
-                        return;
-                    }
-                    if (tasks_.front().first > std::chrono::steady_clock::now()) {
-                        continue;
-                    }
-                    front = std::move(tasks_.front());
-                    tasks_.pop_front();
-                    task = std::move(front.second);
-                } else {
-                    task = std::move(front.second);
-                    tasks_.pop_front();
-                }
+            if (!TakeNextTask(task)) {
+                return;
             }
-            if (task.canceled == nullptr || !task.canceled->load()) {
-                task.func();
-            }
+            ExecuteIfNotCanceled(task);
         }
     }
 

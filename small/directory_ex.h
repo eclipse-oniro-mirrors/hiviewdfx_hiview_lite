@@ -27,6 +27,7 @@
 #ifndef HIVIEW_SMALL_DIRECTORY_EX_H
 #define HIVIEW_SMALL_DIRECTORY_EX_H
 
+#include <cstdint>
 #include <dirent.h>
 #include <fcntl.h>
 #include <limits.h>
@@ -84,9 +85,8 @@ inline std::string IncludeTrailingPathDelimiter(const std::string& path)
     return path;
 }
 
-inline bool ForceCreateDirectory(const std::string& path, mode_t mode = S_IRWXU | S_IRGRP | S_IXGRP | S_IROTH | S_IXOTH)
+inline bool CreateSubDirectories(const std::string& currentPath, mode_t mode)
 {
-    std::string currentPath = ExcludeTrailingPathDelimiter(path);
     std::string::size_type pos = 0;
     while ((pos = currentPath.find("/", pos)) != std::string::npos) {
         std::string subPath = currentPath.substr(0, pos + 1);
@@ -97,7 +97,42 @@ inline bool ForceCreateDirectory(const std::string& path, mode_t mode = S_IRWXU 
         }
         pos++;
     }
+    return true;
+}
+
+inline bool ForceCreateDirectory(const std::string& path, mode_t mode = S_IRWXU | S_IRGRP | S_IXGRP | S_IROTH | S_IXOTH)
+{
+    std::string currentPath = ExcludeTrailingPathDelimiter(path);
+    if (!CreateSubDirectories(currentPath, mode)) {
+        return false;
+    }
     return (mkdir(currentPath.c_str(), mode) == 0 || errno == EEXIST);
+}
+
+bool ForceRemoveDirectory(const std::string& path);
+
+inline bool RemoveSingleEntry(const std::string& path, const std::string& name)
+{
+    std::string fullPath = path + "/" + name;
+    struct stat st {};
+    if ((name == "." || name == "..") || (lstat(fullPath.c_str(), &st) != 0)) {
+        return true;
+    }
+    if (S_ISDIR(st.st_mode)) {
+        return ForceRemoveDirectory(fullPath);
+    }
+    return (unlink(fullPath.c_str()) == 0);
+}
+
+inline bool RemoveEntriesInDir(DIR* dir, const std::string& path)
+{
+    struct dirent* ptr = nullptr;
+    while ((ptr = readdir(dir)) != nullptr) {
+        if (!RemoveSingleEntry(path, ptr->d_name)) {
+            return false;
+        }
+    }
+    return true;
 }
 
 inline bool ForceRemoveDirectory(const std::string& path)
@@ -106,31 +141,35 @@ inline bool ForceRemoveDirectory(const std::string& path)
     if (dir == nullptr) {
         return (errno == ENOENT);
     }
+    bool ret = RemoveEntriesInDir(dir, path);
+    closedir(dir);
+    return ret && (rmdir(path.c_str()) == 0);
+}
+
+uint64_t GetFolderSize(const std::string& path);
+
+inline int64_t GetSingleEntrySize(const std::string& path, const std::string& name)
+{
+    std::string fullPath = path + "/" + name;
+    struct stat st {};
+    if ((name == "." || name == "..") || (lstat(fullPath.c_str(), &st) != 0)) {
+        return -1;
+    }
+    if (S_ISDIR(st.st_mode)) {
+        return static_cast<int64_t>(GetFolderSize(fullPath));
+    }
+    return static_cast<int64_t>(st.st_size);
+}
+
+inline void AccumulateEntrySizes(DIR* dir, const std::string& path, uint64_t& totalSize)
+{
     struct dirent* ptr = nullptr;
     while ((ptr = readdir(dir)) != nullptr) {
-        std::string name = ptr->d_name;
-        if (name == "." || name == "..") {
-            continue;
-        }
-        std::string fullPath = path + "/" + name;
-        struct stat st {};
-        if (lstat(fullPath.c_str(), &st) != 0) {
-            continue;
-        }
-        if (S_ISDIR(st.st_mode)) {
-            if (!ForceRemoveDirectory(fullPath)) {
-                closedir(dir);
-                return false;
-            }
-        } else {
-            if (unlink(fullPath.c_str()) != 0) {
-                closedir(dir);
-                return false;
-            }
+        int64_t entrySize = GetSingleEntrySize(path, ptr->d_name);
+        if (entrySize >= 0) {
+            totalSize += static_cast<uint64_t>(entrySize);
         }
     }
-    closedir(dir);
-    return (rmdir(path.c_str()) == 0);
 }
 
 inline uint64_t GetFolderSize(const std::string& path)
@@ -140,23 +179,7 @@ inline uint64_t GetFolderSize(const std::string& path)
         return 0;
     }
     uint64_t totalSize = 0;
-    struct dirent* ptr = nullptr;
-    while ((ptr = readdir(dir)) != nullptr) {
-        std::string name = ptr->d_name;
-        if (name == "." || name == "..") {
-            continue;
-        }
-        std::string fullPath = path + "/" + name;
-        struct stat st {};
-        if (lstat(fullPath.c_str(), &st) != 0) {
-            continue;
-        }
-        if (S_ISDIR(st.st_mode)) {
-            totalSize += GetFolderSize(fullPath);
-        } else {
-            totalSize += static_cast<uint64_t>(st.st_size);
-        }
-    }
+    AccumulateEntrySizes(dir, path, totalSize);
     closedir(dir);
     return totalSize;
 }

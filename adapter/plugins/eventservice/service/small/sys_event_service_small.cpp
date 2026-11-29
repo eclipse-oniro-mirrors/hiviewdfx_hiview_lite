@@ -106,12 +106,12 @@ bool IsMatchedRule(const SysEventRule& rule, const string& domain,
     const string& eventName, const string& tag, int32_t eventType)
 {
     if (rule.tag.empty()) {
-        return MatchContent(rule.ruleType, rule.domain, domain)
-            && MatchContent(rule.ruleType, rule.eventName, eventName)
-            && MatchEventType(rule.eventType, eventType);
+        return MatchContent(rule.ruleType, rule.domain, domain) &&
+            MatchContent(rule.ruleType, rule.eventName, eventName) &&
+            MatchEventType(rule.eventType, eventType);
     }
-    return MatchContent(rule.ruleType, rule.tag, tag)
-        && MatchEventType(rule.eventType, eventType);
+    return MatchContent(rule.ruleType, rule.tag, tag) &&
+        MatchEventType(rule.eventType, eventType);
 }
 
 bool IsValidCallback(const SvcIdentity& callback)
@@ -219,11 +219,8 @@ int32_t SysEventServiceSmallImpl::Invoke(int funcId, void* origin, IpcIo* req, I
     }
 }
 
-int32_t SysEventServiceSmallImpl::HandleAddListener(IpcIo* req, IpcIo* reply)
+int32_t SysEventServiceSmallImpl::ReadListenerRules(IpcIo* req, vector<SysEventRule>& rules)
 {
-    if (!HasAccessPermission()) {
-        return ERR_NO_PERMISSION;
-    }
     uint32_t ruleNum = 0;
     if (!ReadUint32(req, &ruleNum)) {
         return ERR_CAN_NOT_READ_PARCEL;
@@ -232,7 +229,6 @@ int32_t SysEventServiceSmallImpl::HandleAddListener(IpcIo* req, IpcIo* reply)
         HIVIEW_LOGE("too many watch rules: %{public}u.", ruleNum);
         return ERR_TOO_MANY_WATCH_RULES;
     }
-    vector<SysEventRule> rules;
     rules.reserve(ruleNum);
     for (uint32_t i = 0; i < ruleNum; ++i) {
         SysEventRule rule;
@@ -242,34 +238,52 @@ int32_t SysEventServiceSmallImpl::HandleAddListener(IpcIo* req, IpcIo* reply)
         }
         rules.emplace_back(move(rule));
     }
+    return IPC_CALL_SUCCEED;
+}
+
+int32_t SysEventServiceSmallImpl::SaveListener(const SvcIdentity& callback, vector<SysEventRule> rules,
+    int32_t uid)
+{
+    lock_guard<mutex> lock(listenersMutex_);
+    for (auto& listener : listeners_) {
+        if (IsSvcIdentityEqual(listener.callback, callback)) {
+            listener.uid = uid;
+            listener.rules = move(rules);
+            HIVIEW_LOGI("listener uid %{public}d updated rules.", uid);
+            return IPC_CALL_SUCCEED;
+        }
+    }
+    if (listeners_.size() >= WATCHER_TOTAL_CNT_LIMIT) {
+        HIVIEW_LOGE("too many watchers.");
+        return ERR_TOO_MANY_WATCHERS;
+    }
+    SysEventListener listener;
+    listener.callback = callback;
+    listener.uid = uid;
+    listener.rules = move(rules);
+    listeners_.emplace_back(move(listener));
+    HIVIEW_LOGI("add listener uid %{public}d, total %{public}zu.", uid, listeners_.size());
+    return IPC_CALL_SUCCEED;
+}
+
+int32_t SysEventServiceSmallImpl::HandleAddListener(IpcIo* req, IpcIo* reply)
+{
+    if (!HasAccessPermission()) {
+        return ERR_NO_PERMISSION;
+    }
+    vector<SysEventRule> rules;
+    int32_t errCode = ReadListenerRules(req, rules);
+    if (errCode != IPC_CALL_SUCCEED) {
+        return errCode;
+    }
     SvcIdentity callback;
     if (!ReadRemoteObject(req, &callback) || !IsValidCallback(callback)) {
         HIVIEW_LOGE("failed to read listener callback.");
         return ERR_LISTENER_NOT_EXIST;
     }
-
-    int32_t uid = static_cast<int32_t>(GetCallingUid());
-    {
-        lock_guard<mutex> lock(listenersMutex_);
-        for (auto& listener : listeners_) {
-            if (IsSvcIdentityEqual(listener.callback, callback)) {
-                listener.uid = uid;
-                listener.rules = rules;
-                HIVIEW_LOGI("listener uid %{public}d updated rules.", uid);
-                WriteInt32(reply, IPC_CALL_SUCCEED);
-                return IPC_CALL_SUCCEED;
-            }
-        }
-        if (listeners_.size() >= WATCHER_TOTAL_CNT_LIMIT) {
-            HIVIEW_LOGE("too many watchers.");
-            return ERR_TOO_MANY_WATCHERS;
-        }
-        SysEventListener listener;
-        listener.callback = callback;
-        listener.uid = uid;
-        listener.rules = move(rules);
-        listeners_.emplace_back(move(listener));
-        HIVIEW_LOGI("add listener uid %{public}d, total %{public}zu.", uid, listeners_.size());
+    errCode = SaveListener(callback, move(rules), static_cast<int32_t>(GetCallingUid()));
+    if (errCode != IPC_CALL_SUCCEED) {
+        return errCode;
     }
     WriteInt32(reply, IPC_CALL_SUCCEED);
     return IPC_CALL_SUCCEED;
@@ -298,15 +312,8 @@ int32_t SysEventServiceSmallImpl::HandleRemoveListener(IpcIo* req, IpcIo* reply)
     return ERR_LISTENER_NOT_EXIST;
 }
 
-int32_t SysEventServiceSmallImpl::HandleQuery(IpcIo* req, IpcIo* reply)
+int32_t SysEventServiceSmallImpl::ReadQueryRules(IpcIo* req, vector<SysEventQueryRule>& rules)
 {
-    if (!HasAccessPermission()) {
-        return ERR_NO_PERMISSION;
-    }
-    QueryArgument arg;
-    if (!QueryArgument::Unmarshalling(*req, arg)) {
-        return ERR_CAN_NOT_READ_PARCEL;
-    }
     uint32_t ruleNum = 0;
     if (!ReadUint32(req, &ruleNum)) {
         return ERR_CAN_NOT_READ_PARCEL;
@@ -315,7 +322,6 @@ int32_t SysEventServiceSmallImpl::HandleQuery(IpcIo* req, IpcIo* reply)
         HIVIEW_LOGE("too many query rules: %{public}u.", ruleNum);
         return ERR_TOO_MANY_QUERY_RULES;
     }
-    vector<SysEventQueryRule> rules;
     rules.reserve(ruleNum);
     for (uint32_t i = 0; i < ruleNum; ++i) {
         SysEventQueryRule rule;
@@ -325,32 +331,54 @@ int32_t SysEventServiceSmallImpl::HandleQuery(IpcIo* req, IpcIo* reply)
         }
         rules.emplace_back(move(rule));
     }
+    return IPC_CALL_SUCCEED;
+}
+
+void SysEventServiceSmallImpl::ExecuteQueryRules(const QueryArgument& arg,
+    const vector<SysEventQueryRule>& rules, int32_t uid, vector<SysEvent>& results)
+{
+    if (arg.maxEvents == 0) {
+        return;
+    }
+    for (const auto& rule : rules) {
+        vector<string> eventNames;
+        for (const auto& name : rule.eventList) {
+            eventNames.push_back(name);
+        }
+        SysEventQueryWrapper query(rule.domain, eventNames, rule.eventType, arg.toSeq, arg.fromSeq);
+        ResultSet resultSet = query.Execute(arg.maxEvents, { true, true },
+            make_pair(uid, string("")), nullptr);
+        if (resultSet.GetErrCode() != SUCCEED) {
+            HIVIEW_LOGW("query failed, errCode %{public}d.", resultSet.GetErrCode());
+        }
+        while (resultSet.HasNext()) {
+            results.emplace_back(move(*resultSet.Next()));
+        }
+    }
+}
+
+int32_t SysEventServiceSmallImpl::HandleQuery(IpcIo* req, IpcIo* reply)
+{
+    if (!HasAccessPermission()) {
+        return ERR_NO_PERMISSION;
+    }
+    QueryArgument arg;
+    if (!QueryArgument::Unmarshalling(*req, arg)) {
+        return ERR_CAN_NOT_READ_PARCEL;
+    }
+    vector<SysEventQueryRule> rules;
+    int32_t errCode = ReadQueryRules(req, rules);
+    if (errCode != IPC_CALL_SUCCEED) {
+        return errCode;
+    }
     SvcIdentity callback;
     if (!ReadRemoteObject(req, &callback) || !IsValidCallback(callback)) {
         HIVIEW_LOGE("failed to read query callback.");
         return ERR_LISTENER_NOT_EXIST;
     }
 
-    int32_t uid = static_cast<int32_t>(GetCallingUid());
     vector<SysEvent> results;
-    int32_t errCode = IPC_CALL_SUCCEED;
-    if (arg.maxEvents != 0) {
-        for (const auto& rule : rules) {
-            vector<string> eventNames;
-            for (const auto& name : rule.eventList) {
-                eventNames.push_back(name);
-            }
-            SysEventQueryWrapper query(rule.domain, eventNames, rule.eventType, arg.toSeq, arg.fromSeq);
-            ResultSet resultSet = query.Execute(arg.maxEvents, { true, true },
-                make_pair(uid, string("")), nullptr);
-            if (resultSet.GetErrCode() != SUCCEED) {
-                HIVIEW_LOGW("query failed, errCode %{public}d.", resultSet.GetErrCode());
-            }
-            while (resultSet.HasNext()) {
-                results.emplace_back(move(*resultSet.Next()));
-            }
-        }
-    }
+    ExecuteQueryRules(arg, rules, static_cast<int32_t>(GetCallingUid()), results);
 
     /* 查询结果通过异步回推给客户端，同步reply只回错误码 */
     if (!NotifyQueryResult(callback, errCode, results)) {

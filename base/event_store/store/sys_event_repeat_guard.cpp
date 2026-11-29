@@ -58,6 +58,10 @@ int64_t SysEventRepeatGuard::GetMinValidTime()
 {
     static time_t timeRange = Parameter::IsBetaVersion() ? TIME_RANGE_BETA : TIME_RANGE_COMMERCIAL;
     time_t timeNow = time(nullptr);
+    if (timeNow == static_cast<time_t>(-1)) {
+        HIVIEW_LOGE("failed to get current time");
+        return 0;
+    }
     time_t timeMin = timeNow > timeRange ? (timeNow - timeRange) : 0;
     return timeMin;
 }

@@ -42,9 +42,9 @@ constexpr int32_t UID = 100;
 
 std::string BuildEventStr()
 {
-    return R"~({"domain_":"TEST_DOMAIN","name_":"TEST_NAME","type_":4,"time_":1746415896989,"tz_":"+0000",
-        "pid_":1,"tid_":1,"uid_":0,"log_":0,"id_":"17708195254699639651","PARAM1":"teecd","PARAM2":2317,
-        "period_seq_":"","level_":"CRITICAL","seq_":76258})~";
+    return R"~({"domain_":"TEST_DOMAIN", "name_":"TEST_NAME", "type_":4, "time_":1746415896989, "tz_":"+0000",
+        "pid_":1, "tid_":1, "uid_":0, "log_":0, "id_":"17708195254699639651", "PARAM1":"teecd", "PARAM2":2317,
+        "period_seq_":"", "level_":"CRITICAL", "seq_":76258})~";
 }
 
 std::shared_ptr<CachedEvent> BuildCacheEvent()

@@ -119,12 +119,8 @@ void GetDirFiles(const std::string& path, std::vector<std::string>& files, bool 
         return;
     }
 
-    while (true) {
-        struct dirent* ptr = readdir(dir);
-        if (ptr == nullptr) {
-            break;
-        }
-
+    struct dirent* ptr = nullptr;
+    while ((ptr = readdir(dir)) != nullptr) {
         // current dir or parent dir
         if ((strcmp(ptr->d_name, ".") == 0) || (strcmp(ptr->d_name, "..") == 0)) {
             continue;
@@ -145,11 +141,8 @@ void GetDirDirs(const std::string& path, std::vector<std::string>& dirs)
         return;
     }
 
-    while (true) {
-        struct dirent *ptr = readdir(dir);
-        if (ptr == nullptr) {
-            break;
-        }
+    struct dirent *ptr = nullptr;
+    while ((ptr = readdir(dir)) != nullptr) {
         if (strcmp(ptr->d_name, ".") == 0 || strcmp(ptr->d_name, "..") == 0) {
             continue;
         } else if (ptr->d_type == DT_DIR) {
@@ -165,11 +158,8 @@ void GetDirFileInfos(const std::string& path, std::vector<std::pair<std::string,
     if (dir == nullptr) {
         return;
     }
-    while (true) {
-        struct dirent *ptr = readdir(dir);
-        if (ptr == nullptr) {
-            break;
-        }
+    struct dirent *ptr = nullptr;
+    while ((ptr = readdir(dir)) != nullptr) {
         if (strcmp(ptr->d_name, ".") == 0 || strcmp(ptr->d_name, "..") == 0 || ptr->d_type == DT_DIR) {
             continue;
         }
