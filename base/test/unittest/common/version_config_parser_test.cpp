@@ -20,10 +20,12 @@ using namespace OHOS::HiviewDFX;
 
 namespace OHOS {
 namespace HiviewDFX {
-inline constexpr uint8_t BETA_COLLECT = 0b0001;
-inline constexpr uint8_t COMM_COLLECT = 0b0010;
-inline constexpr uint8_t BETA_PRESERVE = 0b0100;
-inline constexpr uint8_t COMM_PRESERVE = 0b1000;
+// C++11语法：inline变量与二进制字面量分别为C++17/C++14特性，
+// 改用static constexpr与十六进制字面量
+static constexpr uint8_t BETA_COLLECT = 0x01;
+static constexpr uint8_t COMM_COLLECT = 0x02;
+static constexpr uint8_t BETA_PRESERVE = 0x04;
+static constexpr uint8_t COMM_PRESERVE = 0x08;
 
 class VersionConfigParserTest : public testing::Test {
 protected:

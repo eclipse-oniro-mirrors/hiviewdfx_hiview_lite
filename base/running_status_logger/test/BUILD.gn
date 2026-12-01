@@ -11,11 +11,17 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import("//base/hiviewdfx/hiview/hiview.gni")
-import("//build/test.gni")
+import("//base/hiviewdfx/hiview_lite/hiview.gni")
+import("//build/lite/config/test.gni")
 
-module_output_path = hiview_module + "/running_status_logger"
-
+# small设备：运行状态日志测试（standard ohos_unittest映射lite unittest模板）
+# 裁剪说明：
+#   - googletest:gtest_main -> 去掉（lite unittest模板linux内核自动链接gtest_main）；
+#     gmock测试补lite gmock静态库与googlemock头路径
+#   - c_utils:utils -> 去掉（small适配层small/目录提供头）
+#   - hilog:libhilog -> 映射lite hilog_static
+#   - hiviewbase_static_lib_for_tdd/hiview_core/running_status_logger_source
+#     -> 映射small静态库目标
 group("unittest") {
   testonly = true
   deps = [ ":RunningStatusLoggerTest" ]
@@ -29,23 +35,19 @@ config("running_status_logger_config_test") {
   cflags = []
 }
 
-ohos_unittest("RunningStatusLoggerTest") {
-  module_out_path = module_output_path
+unittest("RunningStatusLoggerTest") {
   configs = [ ":running_status_logger_config_test" ]
+
+  include_dirs = [ "//third_party/googletest/googlemock/include" ]
 
   sources = [ "unittest/common/running_status_logger_test.cpp" ]
 
   deps = [
-    "$hiview_base:hiviewbase_static_lib_for_tdd",
-    "$hiview_base/running_status_logger:running_status_logger_source",
-    "$hiview_core:hiview_core",
-  ]
-
-  external_deps = [
-    "c_utils:utils",
-    "googletest:gmock",
-    "googletest:gtest_main",
-    "hilog:libhilog",
+    "$hiview_base:hiviewbase_small",
+    "$hiview_base/running_status_logger:running_status_logger_source_small",
+    "$hiview_core:hiview_core_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//base/hiviewdfx/hiview_lite/test:gmock_lite",
   ]
 
   resource_config_file =

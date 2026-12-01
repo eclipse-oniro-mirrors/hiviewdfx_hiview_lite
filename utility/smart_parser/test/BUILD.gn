@@ -11,44 +11,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import("//base/hiviewdfx/hiview/hiview.gni")
-import("//build/ohos.gni")
-import("//build/test.gni")
-
-module_output_path = "hiview/faultlogger/utility/smart_parser"
-
-config("smart_parser_test_config") {
-  include_dirs = [
-    "$hiview_root/utility/smart_parser",
-    "$hiview_root/utility/smart_parser/rule/include",
-    "$hiview_root/utility/smart_parser/feature_analysis/include",
-  ]
-
-  cflags_cc = [ "-DUNITTEST" ]
-}
-
-ohos_moduletest("SmartParserModuleTest") {
-  sources = [
-    "$hiview_root/utility/smart_parser/feature_analysis/feature_analysis.cpp",
-    "$hiview_root/utility/smart_parser/feature_analysis/log_util.cpp",
-    "$hiview_root/utility/smart_parser/rule/compose_rule.cpp",
-    "$hiview_root/utility/smart_parser/rule/extract_rule.cpp",
-    "$hiview_root/utility/smart_parser/rule/rule.cpp",
-    "$hiview_root/utility/smart_parser/smart_parser.cpp",
-    "moduletest/common/smart_parser_module_test.cpp",
-  ]
-
-  configs = [ ":smart_parser_test_config" ]
-
-  deps = [ "$hiview_base:hiviewbase_static_lib_for_tdd" ]
-
-  external_deps = [
-    "c_utils:utils",
-    "googletest:gtest_main",
-    "hilog:libhilog",
-    "jsoncpp",
-  ]
-
-  module_out_path = module_output_path
-  resource_config_file = "./resource/ohos_test.xml"
-}
+# small设备：smart_parser测试（standard ohos_moduletest映射lite moduletest模板）
+# 裁剪说明：
+#   - SmartParserModuleTest -> 去掉（smart_parser为standard侧faultlogger专属
+#     解析链，源码依赖fdsan（FDSAN_OWNER_TYPE_FILE，bionic扩展）等standard
+#     能力，small不编译（见utility/smart_parser/BUILD.gn内核守卫），
+#     待按small实现重写）

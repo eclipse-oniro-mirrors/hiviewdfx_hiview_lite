@@ -10,45 +10,14 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import("//base/hiviewdfx/hiview/hiview.gni")
-import("//build/test.gni")
-module_output_path = "hiview/faultlogger/smart_parser"
 
-ohos_unittest("SmartParserUnitTest") {
-  module_out_path = module_output_path
+import("//build/lite/config/test.gni")
 
-  defines = [ "UNIT_TEST" ]
-
-  configs = [ "$hiview_root/utility/smart_parser:smart_parser_config" ]
-
-  cflags = [ "-Dprivate=public" ]
-  sources = [
-    "unittest/cpp_crash_unittest.cpp",
-    "unittest/hw_watchdog_unittest.cpp",
-    "unittest/iom3_exception_unittest.cpp",
-    "unittest/lpm3_exception_unittest.cpp",
-    "unittest/panic_unittest.cpp",
-    "unittest/rgm_manager_sysfreeze_unittest.cpp",
-    "unittest/syswarning_unittest.cpp",
-  ]
-
-  deps = [
-    "$hiview_base:hiviewbase_static_lib_for_tdd",
-    "$hiview_root/utility/common_utils:hiview_reliability_common_utils",
-    "$hiview_root/utility/smart_parser",
-  ]
-
-  external_deps = [
-    "c_utils:utils",
-    "googletest:gtest_main",
-    "hilog:libhilog",
-  ]
-
-  resource_config_file =
-      "//base/hiviewdfx/hiview/utility/test/resource/ohos_test.xml"
-}
-
+# small设备：smart_parser单元测试（standard ohos_unittest映射lite unittest模板）
+# 裁剪说明：
+#   - SmartParserUnitTest -> 去掉（被测utility/smart_parser为standard侧
+#     ohos_source_set（faultlogger专属解析链，small不编译该目标），
+#     保留test:moduletest的SmartParserModuleTest（自带被测源码））
 group("unittest") {
   testonly = true
-  deps = [ ":SmartParserUnitTest" ]
 }

@@ -1,0 +1,109 @@
+# Copyright (c) 2021 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+import("//base/hiviewdfx/hiview_lite/hiview.gni")
+import("//build/lite/config/test.gni")
+
+# small设备：hiview插件平台测试（standard ohos_unittest映射lite unittest模板）
+# 裁剪说明：
+#   - googletest:gtest_main -> 去掉（lite unittest模板linux内核自动链接gtest_main）
+#   - c_utils:utils / ffrt:libffrt -> 去掉（small适配层small/目录提供头）
+#   - hilog:libhilog -> 映射lite hilog_static
+#   - hiviewbase_static_lib_for_tdd/hiview_core_for_test -> 映射small静态库目标
+# small设备：gmock测试支撑库（//third_party/googletest仓的gmock目标面向standard
+# 构建（configs含coverage移除，lite BUILDCONFIG下解析失败），small侧本地编译
+# googlemock源码，供使用gmock的测试目标依赖）
+config("gmock_lite_config") {
+  include_dirs = [ "//third_party/googletest/googlemock/include" ]
+}
+
+static_library("gmock_lite") {
+  public_configs = [ ":gmock_lite_config" ]
+
+  sources = [ "//third_party/googletest/googlemock/src/gmock-all.cc" ]
+
+  include_dirs = [
+    "//third_party/googletest/googlemock/include",
+    "//third_party/googletest/googlemock",
+    "//third_party/googletest/googletest/include",
+    "//third_party/googletest/googletest",
+  ]
+
+  deps = [ "//test/testfwk/developer_test/third_party/lib/cpp:gtest" ]
+}
+
+# 测试链接支撑库：constexpr静态成员类外定义（weak符号，链接器按需提取，
+# 仅在测试二进制存在未解析的STATUS_*引用时拉入本库，不影响其他测试）
+static_library("event_raw_status_defs") {
+  sources = [ "event_raw_status_defs.cpp" ]
+
+  # 头路径来自hiview_base_config（public_configs传播）
+  deps = [ "$hiview_base:hiviewbase_small" ]
+}
+
+group("moduletest") {
+  testonly = true
+}
+
+unittest("HiviewPlatformModuleTest") {
+  include_dirs = [ "moduletest/common" ]
+
+  sources = [ "moduletest/common/hiview_plugin_platform_module_test.cpp" ]
+
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+  ]
+}
+
+config("HolisticPlatformTest_config") {
+  include_dirs = [
+    "../",
+    "$hiview_test/plugins/examples_bundle/bundle_event_source_example",
+    "$hiview_test/plugins/examples/event_source_example",
+  ]
+
+  cflags_cc = [
+    "-D__UNITTEST__",
+    "-D__HIVIEW_OHOS__",
+    "-DUSE_POLL",
+  ]
+}
+
+unittest("HolisticPlatformTest") {
+  configs = [ ":HolisticPlatformTest_config" ]
+
+  sources = [ "unittest/common/holistic_platform_test.cpp" ]
+
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "$hiview_core:hiview_core_small",
+    "$hiview_root/test/plugins/examples/event_processor_example1:event_processor_example1",
+    "$hiview_root/test/plugins/examples/event_processor_example2:event_processor_example2",
+    "$hiview_root/test/plugins/examples/event_processor_example3:event_processor_example3",
+    "$hiview_root/test/plugins/examples/event_processor_example4:event_processor_example4",
+    "$hiview_root/test/plugins/examples/event_processor_example5:event_processor_example5",
+    "$hiview_root/test/plugins/examples/event_source_example:event_source_example",
+    "$hiview_test/plugins/examples_bundle:bundleplugintest",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+  ]
+
+  resource_config_file = "$hiview_test/resource/ohos_test.xml"
+}
+
+group("unittest") {
+  testonly = true
+  deps = [
+    ":HiviewPlatformModuleTest",
+    ":HolisticPlatformTest",
+  ]
+}

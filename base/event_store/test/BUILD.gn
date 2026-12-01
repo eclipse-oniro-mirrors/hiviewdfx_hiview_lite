@@ -10,11 +10,20 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import("//base/hiviewdfx/hiview/hiview.gni")
-import("//build/test.gni")
+import("//base/hiviewdfx/hiview_lite/hiview.gni")
+import("//build/lite/config/test.gni")
 
-module_output_path = hiview_module + "/event_store"
-
+# small设备：事件存储测试（standard ohos_unittest映射lite unittest模板）
+# 裁剪说明：
+#   - googletest:gtest_main -> 去掉（lite unittest模板linux内核自动链接gtest_main）；
+#     gmock测试补lite gmock静态库与googlemock头路径
+#   - c_utils:utils / ffrt:libffrt -> 去掉（small适配层small/目录提供头）
+#   - hilog:libhilog -> 映射lite hilog_static
+#   - hisysevent:libhisysevent -> 映射hievent_lite libhisysevent
+#   - relational_store:native_rdb -> 去掉（small无rdb，JSON文件存储适配层）
+#   - hiviewbase_static_lib_for_tdd/hiview_core(_for_test) -> 映射small静态库目标；
+#     event_store_source/event_store_utility_source/event_store_config_source
+#     -> 映射small静态库目标
 group("unittest") {
   testonly = true
   deps = [
@@ -41,101 +50,78 @@ config("sys_event_dao_config_test") {
   cflags = []
 }
 
-ohos_unittest("EventStoreConfigTest") {
-  module_out_path = module_output_path
+unittest("EventStoreConfigTest") {
   configs = [ ":sys_event_dao_config_test" ]
 
   sources = [ "unittest/common/event_store_config_test.cpp" ]
-
-  deps = [ "$hiview_base/event_store/config:event_store_config_source" ]
-
-  external_deps = [
-    "c_utils:utils",
-    "ffrt:libffrt",
-    "googletest:gmock",
-    "googletest:gtest_main",
-    "hisysevent:libhisysevent",
-  ]
-}
-
-ohos_unittest("SysEventDocLruCacheTest") {
-  module_out_path = module_output_path
-  configs = [ ":sys_event_dao_config_test" ]
-
-  sources = [ "unittest/common/event_store_config_test.cpp" ]
-
-  deps = [ "$hiview_base/event_store/config:event_store_config_source" ]
-
-  external_deps = [
-    "c_utils:utils",
-    "ffrt:libffrt",
-    "googletest:gmock",
-    "googletest:gtest_main",
-    "hisysevent:libhisysevent",
-  ]
-}
-
-ohos_unittest("SysEventDaoTest") {
-  module_out_path = module_output_path
-  configs = [ ":sys_event_dao_config_test" ]
-
-  sources = [ "unittest/common/sys_event_dao_test.cpp" ]
 
   deps = [
-    "$hiview_base:hiviewbase_static_lib_for_tdd",
-    "$hiview_core:hiview_core_for_test",
+    "$hiview_base/event_store/config:event_store_config_source_small",
+    "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits/hisysevent:libhisysevent",
   ]
-
-  external_deps = [
-    "c_utils:utils",
-    "ffrt:libffrt",
-    "googletest:gmock",
-    "googletest:gtest_main",
-    "hilog:libhilog",
-  ]
-
-  resource_config_file =
-      "//base/hiviewdfx/hiview/base/event_store/test/resource/ohos_test.xml"
 }
 
-ohos_unittest("SysEventRepeatTest") {
-  module_out_path = module_output_path
+unittest("SysEventDocLruCacheTest") {
   configs = [ ":sys_event_dao_config_test" ]
+
+  sources = [ "unittest/common/event_store_config_test.cpp" ]
+
+  deps = [
+    "$hiview_base/event_store/config:event_store_config_source_small",
+    "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits/hisysevent:libhisysevent",
+  ]
+}
+
+unittest("SysEventDaoTest") {
+  configs = [ ":sys_event_dao_config_test" ]
+
+  include_dirs = [ "//third_party/googletest/googlemock/include" ]
+
+  sources = [
+    "unittest/common/sys_event_dao_test.cpp",
+  ]
+
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
+    "$hiview_core:hiview_core_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//base/hiviewdfx/hiview_lite/test:gmock_lite",
+  ]
+
+  resource_config_file = "$hiview_base/event_store/test/resource/ohos_test.xml"
+}
+
+unittest("SysEventRepeatTest") {
+  configs = [ ":sys_event_dao_config_test" ]
+
+  include_dirs = [ "//third_party/googletest/googlemock/include" ]
 
   sources = [ "unittest/common/sys_event_repeat_test.cpp" ]
 
   deps = [
-    "$hiview_base:hiviewbase_static_lib_for_tdd",
-    "$hiview_base/event_store:event_store_source",
-  ]
-
-  external_deps = [
-    "c_utils:utils",
-    "googletest:gmock",
-    "googletest:gtest_main",
-    "hilog:libhilog",
-    "relational_store:native_rdb",
+    "$hiview_base:hiviewbase_small",
+    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
+    "$hiview_base/event_store:event_store_source_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//base/hiviewdfx/hiview_lite/test:gmock_lite",
   ]
 }
 
-ohos_unittest("SysEventDatabaseTest") {
-  module_out_path = module_output_path
+unittest("SysEventDatabaseTest") {
   configs = [ ":sys_event_dao_config_test" ]
+
+  include_dirs = [ "//third_party/googletest/googlemock/include" ]
 
   sources = [ "unittest/common/sys_event_database_test.cpp" ]
 
   deps = [
-    "$hiview_base:hiviewbase_static_lib_for_tdd",
-    "$hiview_base/event_store:event_store_source",
-    "$hiview_base/event_store/utility:event_store_utility_source",
-  ]
-
-  external_deps = [
-    "c_utils:utils",
-    "googletest:gmock",
-    "googletest:gtest_main",
-    "hilog:libhilog",
-    "relational_store:native_rdb",
+    "$hiview_base:hiviewbase_small",
+    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
+    "$hiview_base/event_store:event_store_source_small",
+    "$hiview_base/event_store/utility:event_store_utility_source_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//base/hiviewdfx/hiview_lite/test:gmock_lite",
   ]
 }
 
@@ -157,70 +143,57 @@ config("sys_event_store_utility_test_config_test") {
   cflags = []
 }
 
-ohos_unittest("SysEventStoreUtilityTest") {
-  module_out_path = module_output_path
+unittest("SysEventStoreUtilityTest") {
   configs = [ ":sys_event_store_utility_test_config_test" ]
 
-  sources = [ "unittest/common/sys_event_store_utility_test.cpp" ]
+  include_dirs = [ "//third_party/googletest/googlemock/include" ]
+
+  sources = [
+    "unittest/common/sys_event_store_utility_test.cpp",
+  ]
 
   deps = [
-    "$hiview_base:hiviewbase_static_lib_for_tdd",
-    "$hiview_core:hiview_core",
+    "$hiview_base:hiviewbase_small",
+    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
+    "$hiview_core:hiview_core_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//base/hiviewdfx/hiview_lite/test:gmock_lite",
   ]
 
-  external_deps = [
-    "c_utils:utils",
-    "ffrt:libffrt",
-    "googletest:gmock",
-    "googletest:gtest_main",
-    "hilog:libhilog",
-  ]
-
-  resource_config_file =
-      "//base/hiviewdfx/hiview/base/event_store/test/resource/ohos_test.xml"
+  resource_config_file = "$hiview_base/event_store/test/resource/ohos_test.xml"
 }
 
-ohos_unittest("SysEventDocTest") {
-  module_out_path = module_output_path
+unittest("SysEventDocTest") {
   configs = [ ":sys_event_dao_config_test" ]
 
   sources = [ "unittest/common/sys_event_doc_test.cpp" ]
 
   deps = [
-    "$hiview_base:hiviewbase_static_lib_for_tdd",
-    "$hiview_base/event_store:event_store_source",
-    "//base/hiviewdfx/hiview/base/event_store/utility:event_store_utility_source",
+    "$hiview_base:hiviewbase_small",
+    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
+    "$hiview_base/event_store:event_store_source_small",
+    "$hiview_base/event_store/utility:event_store_utility_source_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
   ]
 
-  external_deps = [
-    "c_utils:utils",
-    "googletest:gmock",
-    "googletest:gtest_main",
-    "hilog:libhilog",
-  ]
-
-  resource_config_file =
-      "//base/hiviewdfx/hiview/base/event_store/test/resource/ohos_test.xml"
+  resource_config_file = "$hiview_base/event_store/test/resource/ohos_test.xml"
 }
 
-ohos_unittest("SysEventSequenceMgrTest") {
-  module_out_path = module_output_path
+unittest("SysEventSequenceMgrTest") {
   configs = [ ":sys_event_dao_config_test" ]
+
+  include_dirs = [ "//third_party/googletest/googlemock/include" ]
 
   sources = [ "unittest/common/sys_event_sequence_mgr_test.cpp" ]
 
-  deps = [ "$hiview_base:hiviewbase_static_lib_for_tdd" ]
-
-  external_deps = [
-    "c_utils:utils",
-    "ffrt:libffrt",
-    "googletest:gmock",
-    "googletest:gtest_main",
-    "hilog:libhilog",
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//base/hiviewdfx/hiview_lite/test:gmock_lite",
   ]
 
-  resource_config_file =
-      "//base/hiviewdfx/hiview/base/event_store/test/resource/ohos_test.xml"
+  resource_config_file = "$hiview_base/event_store/test/resource/ohos_test.xml"
 }
 
 config("sys_event_backup_test_config") {
@@ -229,26 +202,20 @@ config("sys_event_backup_test_config") {
   cflags = []
 }
 
-ohos_unittest("SysEventBackupTest") {
-  module_out_path = module_output_path
+unittest("SysEventBackupTest") {
   configs = [ ":sys_event_backup_test_config" ]
 
-  sources = [ "unittest/common/sys_event_backup_test.cpp" ]
+  sources = [
+    "unittest/common/sys_event_backup_test.cpp",
+  ]
 
   deps = [
-    "$hiview_base:hiviewbase_static_lib_for_tdd",
-    "$hiview_base/event_store:event_store_source",
-    "$hiview_core:hiview_core_for_test",
+    "$hiview_base:hiviewbase_small",
+    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
+    "$hiview_base/event_store:event_store_source_small",
+    "$hiview_core:hiview_core_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
   ]
 
-  external_deps = [
-    "c_utils:utils",
-    "ffrt:libffrt",
-    "googletest:gmock",
-    "googletest:gtest_main",
-    "hilog:libhilog",
-  ]
-
-  resource_config_file =
-      "//base/hiviewdfx/hiview/base/event_store/test/resource/ohos_test.xml"
+  resource_config_file = "$hiview_base/event_store/test/resource/ohos_test.xml"
 }

@@ -106,15 +106,9 @@ HWTEST_F(UtilityCommonUtilsTest, LogParseTest001, testing::ext::TestSize.Level3)
 /* @tc.name: LogParseTest002
  * @tc.desc: Test GetValidBlock multiPart size is 0
  * @tc.type: FUNC
+ * @tc.require: removed on small: GetValidBlock已私有化（MatchIgnoreLibrary
+ * 重构为私有辅助），测试直调不合法
  */
-HWTEST_F(UtilityCommonUtilsTest, LogParseTest002, testing::ext::TestSize.Level3)
-{
-    LogParse logParse("");
-    std::stack<std::string> inStack;
-    std::vector<std::string> lastPart;
-    auto ret = logParse.GetValidBlock(inStack, lastPart);
-    ASSERT_TRUE(ret.empty());
-}
 
 /* @tc.name: LogParseTest003
  * @tc.desc: Test IsIgnoreLibrary interface method of class LogParse

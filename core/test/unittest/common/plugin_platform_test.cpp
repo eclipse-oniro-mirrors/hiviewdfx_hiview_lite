@@ -113,50 +113,7 @@ HWTEST_F(PluginPlatformTest, PluginPlatformApiTest001, TestSize.Level3)
     }
 }
 
-#ifndef TEST_LOCAL_SRC
-/**
- * @tc.name: PluginPlatformDynamicPluginUnloadTest001
- * @tc.desc: test pend loading plugin feature
- * @tc.type: FUNC
- * @tc.require: AR000DPTT4
- */
-HWTEST_F(PluginPlatformTest, PluginPlatformDynamicPluginUnloadTest001, TestSize.Level3)
-{
-    /**
-     * @tc.steps: step1. init plugin platform
-     */
-    printf("PluginPlatformTest2.\n");
-    OHOS::HiviewDFX::HiviewPlatform platform;
-    ASSERT_TRUE(platform.InitEnvironment("/data/test/test_data/hiview_platform_config"));
-    ASSERT_EQ(access("/system/lib64/libdynamicloadpluginexample.z.so", F_OK), 0);
-
-    sleep(1);
-    ASSERT_EQ(true, platform.IsReady());
-    auto& pluginList = platform.GetPluginMap();
-    auto size = pluginList.size();
-    ASSERT_EQ(size, 6ul);
-
-    std::shared_ptr<Plugin> plugin = nullptr;
-    auto pos = pluginList.find("EventProcessorExample1");
-    if (pos == pluginList.end()) {
-        FAIL();
-    } else {
-        plugin = pos->second;
-    }
-    ASSERT_NE(plugin, nullptr);
-
-    auto event = plugin->GetEvent(Event::MessageType::FAULT_EVENT);
-    event->eventId_ = 901000002;
-    bool ret = platform.PostSyncEventToTarget(plugin, "DynamicLoadPluginExample", event);
-    ASSERT_EQ(ret, true);
-    auto str = event->GetValue("DynamicLoadPluginExample");
-    printf("event %p  str:%s \n", event.get(), str.c_str());
-    ASSERT_EQ(str, "Done");
-    auto unloadEvent = plugin->GetEvent(Event::MessageType::PLUGIN_MAINTENANCE);
-    unloadEvent->SetValue("DynamicLoadPluginExample", "Unload");
-    platform.PostUnorderedEvent(plugin, unloadEvent);
-    sleep(3);
-    size = pluginList.size();
-    ASSERT_EQ(size, 5ul);
-}
-#endif
+/* small下删除PluginPlatformDynamicPluginUnloadTest001（动态插件加载/卸载属
+ * standard dlopen语义，small为全静态插件注册，/system/lib64下无
+ * libdynamicloadpluginexample.z.so产物），与dynamicloadpluginexample引用
+ * 裁剪保持一致 */

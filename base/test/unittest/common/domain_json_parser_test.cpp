@@ -55,7 +55,7 @@ HWTEST_F(DomainJsonParserTest, DomainJsonParserTest001, testing::ext::TestSize.L
 {
     RenameDefFile("hisysevent_normal.def", "hisysevent.def");
     RemoveConfigVerFile();
-    std::unique_ptr<DomainJsonParser> domainJsonParser = std::make_unique<DomainJsonParser>();
+    std::unique_ptr<DomainJsonParser> domainJsonParser(new DomainJsonParser());
     std::string defPath = "/data/system/hiview/hisysevent.def";
     domainJsonParser->CacheDomainJsonLocation(defPath);
     ASSERT_EQ(domainJsonParser->GetDomainLocationMap()->size(), 2);

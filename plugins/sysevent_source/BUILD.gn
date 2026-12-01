@@ -57,3 +57,13 @@ static_library("sysevent_source_small") {
     "//third_party/jsoncpp:jsoncpp_static",
   ]
 }
+
+group("unittest") {
+  testonly = true
+  deps = [ "test/unittest/common:EventServerTest" ]
+}
+
+group("moduletest") {
+  testonly = true
+  deps = []
+}

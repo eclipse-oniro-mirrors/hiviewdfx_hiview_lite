@@ -58,7 +58,8 @@
         "build": {
             "sub_component": [
                 "//base/hiviewdfx/hiview_lite:hiview_lite"
-            ]
+            ],
+            "test": [ "//base/hiviewdfx/hiview_lite:hiview_lite_test_package" ]
         }
     }
 }

@@ -68,7 +68,7 @@ HWTEST_F(EventJsonParserTest, EventJsonParserInitTest001, testing::ext::TestSize
     // must be the first test case.
     auto baseInfo = EventJsonParser::GetInstance()->GetDefinedBaseInfoByDomainName(FIRST_TEST_DOMAIN,
         FIRST_TEST_NAME);
-    ASSERT_FALSE(baseInfo.has_value());
+    ASSERT_EQ(baseInfo, nullptr);
 
     ExportEventList list;
     EventJsonParser::GetInstance()->GetAllCollectEvents(list, 0);
@@ -95,7 +95,7 @@ HWTEST_F(EventJsonParserTest, EventJsonParserTest001, testing::ext::TestSize.Lev
     ASSERT_EQ(EventJsonParser::GetInstance()->GetPreserveByDomainAndName(FIRST_TEST_DOMAIN, FIRST_TEST_NAME), true);
     auto configBaseInfo = EventJsonParser::GetInstance()->GetDefinedBaseInfoByDomainName(FIRST_TEST_DOMAIN,
         FIRST_TEST_NAME);
-    ASSERT_FALSE(configBaseInfo.has_value());
+    ASSERT_EQ(configBaseInfo, nullptr);
 }
 
 /**
@@ -114,7 +114,7 @@ HWTEST_F(EventJsonParserTest, EventJsonParserTest002, testing::ext::TestSize.Lev
 
     auto configBaseInfo = EventJsonParser::GetInstance()->GetDefinedBaseInfoByDomainName(FIRST_TEST_DOMAIN,
         FIRST_TEST_NAME);
-    ASSERT_TRUE(configBaseInfo.has_value());
+    ASSERT_NE(configBaseInfo, nullptr);
     ASSERT_EQ(configBaseInfo->keyConfig.privacy, PRIVACY_LEVEL_SECRET);
 
     ASSERT_EQ(EventJsonParser::GetInstance()->GetTagByDomainAndName(FIRST_TEST_DOMAIN, FIRST_TEST_NAME),
@@ -124,7 +124,7 @@ HWTEST_F(EventJsonParserTest, EventJsonParserTest002, testing::ext::TestSize.Lev
     ASSERT_EQ(EventJsonParser::GetInstance()->GetPreserveByDomainAndName(FIRST_TEST_DOMAIN, FIRST_TEST_NAME), false);
     configBaseInfo = EventJsonParser::GetInstance()->GetDefinedBaseInfoByDomainName(FIRST_TEST_DOMAIN,
         FIRST_TEST_NAME);
-    ASSERT_TRUE(configBaseInfo.has_value());
+    ASSERT_NE(configBaseInfo, nullptr);
     ASSERT_FALSE(configBaseInfo->keyConfig.preserve);
     ASSERT_EQ(configBaseInfo->keyConfig.privacy, PRIVACY_LEVEL_SECRET);
 
@@ -135,13 +135,13 @@ HWTEST_F(EventJsonParserTest, EventJsonParserTest002, testing::ext::TestSize.Lev
     ASSERT_EQ(EventJsonParser::GetInstance()->GetPreserveByDomainAndName(SECOND_TEST_DOMAIN, SECOND_TEST_NAME), true);
     configBaseInfo = EventJsonParser::GetInstance()->GetDefinedBaseInfoByDomainName(SECOND_TEST_DOMAIN,
         SECOND_TEST_NAME);
-    ASSERT_TRUE(configBaseInfo.has_value());
+    ASSERT_NE(configBaseInfo, nullptr);
     ASSERT_TRUE(configBaseInfo->keyConfig.preserve);
     ASSERT_EQ(configBaseInfo->keyConfig.privacy, DEFAULT_PRIVACY);
 
     // valid domain, invalid name
     configBaseInfo = EventJsonParser::GetInstance()->GetDefinedBaseInfoByDomainName(FIRST_TEST_DOMAIN, "INVALID_NAME");
-    ASSERT_FALSE(configBaseInfo.has_value());
+    ASSERT_EQ(configBaseInfo, nullptr);
 
     RenameDefFile("hisysevent_update.def", "hisysevent.def");
     RemoveConfigVerFile();
@@ -149,11 +149,11 @@ HWTEST_F(EventJsonParserTest, EventJsonParserTest002, testing::ext::TestSize.Lev
 
     auto firstEventUpdated = EventJsonParser::GetInstance()->GetDefinedBaseInfoByDomainName(FIRST_TEST_DOMAIN,
         FIRST_TEST_NAME);
-    ASSERT_TRUE(firstEventUpdated.has_value());
+    ASSERT_NE(firstEventUpdated, nullptr);
     ASSERT_EQ(firstEventUpdated->keyConfig.privacy, PRIVACY_LEVEL_SENSITIVE);
     auto thirdEventUpdated = EventJsonParser::GetInstance()->GetDefinedBaseInfoByDomainName("THIRD_TEST_DOMAIN",
         "THIRD_TEST_NAME");
-    ASSERT_TRUE(thirdEventUpdated.has_value());
+    ASSERT_NE(thirdEventUpdated, nullptr);
     ASSERT_EQ(thirdEventUpdated->keyConfig.privacy, PRIVACY_LEVEL_SECRET);
 }
 

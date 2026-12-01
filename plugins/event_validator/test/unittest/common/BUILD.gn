@@ -1,0 +1,58 @@
+# Copyright (c) 2025 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+import("//base/hiviewdfx/hiview_lite/hiview.gni")
+import("//build/lite/config/test.gni")
+
+# small设备：event_validator插件单测（standard ohos_unittest映射lite unittest模板）
+# 裁剪说明：
+#   - googletest:gtest_main -> 去掉（lite unittest模板linux内核自动链接gtest_main）
+#   - c_utils:utils / ffrt:libffrt -> 去掉（small适配层small/目录提供头）
+#   - hilog:libhilog -> 映射lite hilog_static
+#   - cJSON:cjson / jsoncpp:jsoncpp -> 映射lite cjson_static/jsoncpp_static
+#   - relational_store:native_rdb -> 去掉（small无rdb，改用JSON文件存储适配层）
+#   - hiviewbase_static_lib_for_tdd/hiviewbase/hiview_core/hiview_utility/event_validator
+#     -> 映射small静态库目标
+#   - DailyDbHelperTest -> 去掉（测的是standard rdb行为（建表/查询/升级断言），
+#     small侧daily_db_helper改用JSON文件存储（small/rdb_helper.h仅为头解析shim，
+#     不实例化RDB），rdb行为测试不适用，待按small实现重写）
+#   - DailyControllerTest -> 去掉（用例以NativeRdb直查db文件验证计数结果，
+#     small侧存储改JSON文件，rdb直查验证手段不适用，待按small实现重写）
+config("unittest_config") {
+  visibility = [ ":*" ]
+
+  include_dirs = [
+    ".",
+    "$hiview_plugin/event_validator/control/config/include",
+    "$hiview_plugin/event_validator/control/db/include",
+    "$hiview_plugin/event_validator/control/include",
+    "$hiview_plugin/event_validator/include",
+  ]
+
+  cflags = [ "-D__UNITTEST__" ]
+}
+
+unittest("EventValidatorTest") {
+  configs = [ ":unittest_config" ]
+
+  sources = [ "event_validator_test.cpp" ]
+
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "$hiview_core:hiview_core_small",
+    "$hiview_plugin/event_validator:event_validator_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//build/lite/config/component/cJSON:cjson_static",
+    "//third_party/jsoncpp:jsoncpp_static",
+    "//third_party/bounds_checking_function:libsec_shared",
+  ]
+}

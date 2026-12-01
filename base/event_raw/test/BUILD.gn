@@ -11,11 +11,16 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import("//base/hiviewdfx/hiview/hiview.gni")
-import("//build/test.gni")
+import("//base/hiviewdfx/hiview_lite/hiview.gni")
+import("//build/lite/config/test.gni")
 
-module_output_path = hiview_module + "/event_raw"
-
+# small设备：事件原始数据编解码测试（standard ohos_unittest映射lite unittest模板）
+# 裁剪说明：
+#   - googletest:gtest_main -> 去掉（lite unittest模板linux内核自动链接gtest_main）
+#   - c_utils:utils / ffrt:libffrt -> 去掉（small适配层small/目录提供头）
+#   - hilog:libhilog -> 映射lite hilog_static
+#   - hiviewbase_static_lib_for_tdd/hiview_core -> 映射small静态库目标；
+#     hiview_event_raw_base/decode/encode -> 映射small静态库目标
 group("unittest") {
   testonly = true
   deps = [
@@ -32,27 +37,21 @@ config("event_raw_base_config_test") {
   cflags = []
 }
 
-ohos_unittest("EventRawBaseTest") {
-  module_out_path = module_output_path
-
+unittest("EventRawBaseTest") {
   configs = [ ":event_raw_base_config_test" ]
 
-  sources = [ "unittest/common/event_raw_base_test.cpp" ]
-
-  deps = [
-    "$hiview_base:hiviewbase_static_lib_for_tdd",
-    "$hiview_base/event_raw:hiview_event_raw_base",
-    "$hiview_base/event_raw:hiview_event_raw_decode",
-    "$hiview_base/event_raw:hiview_event_raw_encode",
-    "$hiview_core:hiview_core",
+  sources = [
+    "unittest/common/event_raw_base_test.cpp",
   ]
 
-  external_deps = [
-    "c_utils:utils",
-    "ffrt:libffrt",
-    "googletest:gmock",
-    "googletest:gtest_main",
-    "hilog:libhilog",
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
+    "$hiview_base/event_raw:hiview_event_raw_base_small",
+    "$hiview_base/event_raw:hiview_event_raw_decode_small",
+    "$hiview_base/event_raw:hiview_event_raw_encode_small",
+    "$hiview_core:hiview_core_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
   ]
 }
 
@@ -64,26 +63,20 @@ config("event_raw_encoded_and_decoded_config_test") {
   cflags = []
 }
 
-ohos_unittest("EventRawEncodedAndDecodedTest") {
-  module_out_path = module_output_path
-
+unittest("EventRawEncodedAndDecodedTest") {
   configs = [ ":event_raw_encoded_and_decoded_config_test" ]
 
-  sources = [ "unittest/common/event_raw_encoded_and_decoded_test.cpp" ]
-
-  deps = [
-    "$hiview_base:hiviewbase_static_lib_for_tdd",
-    "$hiview_base/event_raw:hiview_event_raw_base",
-    "$hiview_base/event_raw:hiview_event_raw_decode",
-    "$hiview_base/event_raw:hiview_event_raw_encode",
-    "$hiview_core:hiview_core",
+  sources = [
+    "unittest/common/event_raw_encoded_and_decoded_test.cpp",
   ]
 
-  external_deps = [
-    "c_utils:utils",
-    "ffrt:libffrt",
-    "googletest:gmock",
-    "googletest:gtest_main",
-    "hilog:libhilog",
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
+    "$hiview_base/event_raw:hiview_event_raw_base_small",
+    "$hiview_base/event_raw:hiview_event_raw_decode_small",
+    "$hiview_base/event_raw:hiview_event_raw_encode_small",
+    "$hiview_core:hiview_core_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
   ]
 }

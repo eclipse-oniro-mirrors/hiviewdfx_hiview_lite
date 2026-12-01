@@ -14,7 +14,7 @@
 # （hiview_small_param_update_enable=false，设计文档4.5.4）。本文件仅保留standard侧
 # 代码与构建目标，不参与small构建（依赖ability_base/common_event_service/openssl/
 # safwk/samgr等standard能力，small下无对应lite目标）。
-import("//base/hiviewdfx/hiview/hiview.gni")
+import("//base/hiviewdfx/hiview_lite/hiview.gni")
 import("//build/ohos.gni")
 
 config("hiview_param_update_config") {

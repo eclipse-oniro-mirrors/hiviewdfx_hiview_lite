@@ -10,11 +10,15 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import("//base/hiviewdfx/hiview/hiview.gni")
-import("//build/test.gni")
+import("//base/hiviewdfx/hiview_lite/hiview.gni")
+import("//build/lite/config/test.gni")
 
-module_output_path = hiview_module + "/base"
-
+# small设备：hiview基础框架测试（standard ohos_unittest映射lite unittest模板）
+# 裁剪说明：
+#   - googletest:gtest_main -> 去掉（lite unittest模板linux内核自动链接gtest_main）
+#   - c_utils:utils / ffrt:libffrt -> 去掉（small适配层small/目录提供头）
+#   - hilog:libhilog -> 映射lite hilog_static；jsoncpp -> 映射lite jsoncpp_static
+#   - hiview_base -> hiviewbase_small
 group("unittest") {
   testonly = true
   deps = [
@@ -44,23 +48,19 @@ config("unittest_config") {
   cflags_cc = [ "-D__UNITTEST__" ]
 }
 
-ohos_unittest("EventLoopTest") {
-  module_out_path = module_output_path
+unittest("EventLoopTest") {
   configs = [ ":unittest_config" ]
 
   sources = [ "unittest/common/event_loop_test.cpp" ]
 
-  deps = [ "$hiview_base:hiview_base" ]
-
-  external_deps = [
-    "c_utils:utils",
-    "googletest:gtest_main",
-    "hilog:libhilog",
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
   ]
 }
 
-ohos_unittest("PluginFactoryTest") {
-  module_out_path = module_output_path
+unittest("PluginFactoryTest") {
   configs = [ ":unittest_config" ]
 
   sources = [
@@ -68,18 +68,14 @@ ohos_unittest("PluginFactoryTest") {
     "unittest/common/plugin_factory_test.cpp",
   ]
 
-  deps = [ "$hiview_base:hiview_base" ]
-
-  external_deps = [
-    "c_utils:utils",
-    "googletest:gtest_main",
-    "hilog:libhilog",
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
   ]
 }
 
-ohos_unittest("PluginPipelineTest") {
-  testonly = true
-  module_out_path = module_output_path
+unittest("PluginPipelineTest") {
   configs = [ ":unittest_config" ]
 
   sources = [
@@ -88,133 +84,104 @@ ohos_unittest("PluginPipelineTest") {
   ]
 
   deps = [
-    "$hiview_base:hiview_base",
+    "$hiview_base:hiviewbase_small",
+    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
     "$hiview_test/plugins/examples/event_processor_example1",
     "$hiview_test/plugins/examples/event_processor_example2",
     "$hiview_test/plugins/examples/event_processor_example3",
     "$hiview_test/plugins/examples/event_processor_example4",
     "$hiview_test/plugins/examples/event_source_example",
-  ]
-
-  external_deps = [
-    "c_utils:utils",
-    "googletest:gtest_main",
-    "hilog:libhilog",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
   ]
 }
 
-ohos_unittest("SysEventTest") {
-  module_out_path = module_output_path
+unittest("SysEventTest") {
   configs = [ ":unittest_config" ]
 
   sources = [ "unittest/common/sys_event_test.cpp" ]
 
-  deps = [ "$hiview_base:hiview_base" ]
-
-  external_deps = [
-    "c_utils:utils",
-    "googletest:gtest_main",
-    "hilog:libhilog",
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
   ]
 }
 
-ohos_unittest("PluginTest") {
-  module_out_path = module_output_path
+unittest("PluginTest") {
   configs = [ ":unittest_config" ]
 
   sources = [ "unittest/common/plugin_test.cpp" ]
 
-  deps = [ "$hiview_base:hiview_base" ]
-
-  external_deps = [
-    "c_utils:utils",
-    "googletest:gtest_main",
-    "hilog:libhilog",
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
   ]
 }
 
-ohos_unittest("EventBaseTest") {
-  module_out_path = module_output_path
+unittest("EventBaseTest") {
   configs = [ ":unittest_config" ]
 
   sources = [ "unittest/common/event_base_test.cpp" ]
 
-  deps = [ "$hiview_base:hiview_base" ]
-
-  external_deps = [
-    "c_utils:utils",
-    "googletest:gtest_main",
-    "hilog:libhilog",
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
   ]
 }
 
-ohos_unittest("DispatchRuleParserTest") {
-  module_out_path = module_output_path
+unittest("DispatchRuleParserTest") {
   configs = [ ":unittest_config" ]
 
   sources = [ "unittest/common/dispatch_rule_parser_test.cpp" ]
 
-  deps = [ "$hiview_base:hiview_base" ]
-
-  external_deps = [
-    "googletest:gtest_main",
-    "hilog:libhilog",
-    "jsoncpp",
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//third_party/jsoncpp:jsoncpp_static",
   ]
 }
 
-ohos_unittest("ParseConfigTest") {
-  module_out_path = module_output_path
-
+unittest("ParseConfigTest") {
   include_dirs = [ "unittest/common" ]
 
   sources = [ "unittest/common/version_config_parser_test.cpp" ]
 
-  deps = [ "$hiview_base:hiview_base" ]
-
-  external_deps = [
-    "c_utils:utils",
-    "googletest:gtest_main",
-    "hilog:libhilog",
-    "jsoncpp",
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//third_party/jsoncpp:jsoncpp_static",
   ]
 }
 
-ohos_unittest("EventJsonParserTest") {
-  module_out_path = module_output_path
-
+unittest("EventJsonParserTest") {
   include_dirs = [ "unittest/common" ]
 
   sources = [ "unittest/common/event_json_parser_test.cpp" ]
 
-  deps = [ "$hiview_base:hiview_base" ]
-
-  external_deps = [
-    "c_utils:utils",
-    "ffrt:libffrt",
-    "googletest:gtest_main",
-    "hilog:libhilog",
-    "jsoncpp",
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//third_party/jsoncpp:jsoncpp_static",
   ]
 
   resource_config_file = "$hiview_base/test/resource/ohos_test.xml"
 }
 
-ohos_unittest("DomainJsonParserTest") {
-  module_out_path = module_output_path
-
+unittest("DomainJsonParserTest") {
   include_dirs = [ "unittest/common" ]
 
   sources = [ "unittest/common/domain_json_parser_test.cpp" ]
 
-  deps = [ "$hiview_base:hiview_base" ]
-
-  external_deps = [
-    "c_utils:utils",
-    "ffrt:libffrt",
-    "googletest:gtest_main",
-    "hilog:libhilog",
-    "jsoncpp",
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//third_party/jsoncpp:jsoncpp_static",
   ]
 
   resource_config_file = "$hiview_base/test/resource/ohos_test.xml"

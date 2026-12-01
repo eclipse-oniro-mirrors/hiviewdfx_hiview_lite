@@ -24,16 +24,15 @@
 #include <sys/types.h>
 #include <time.h>
 
-#include "cmsis_os2.h"
-
-#define CHIP_VER_Hi3861
-
-#if defined(CHIP_VER_Hi3861) || \
+#if defined(CHIP_WS63) || \
+    defined(CHIP_VER_Hi3861) || \
     defined(CHIP_VER_Hi3861L) || \
     defined(CHIP_VER_Hi3881)
+#include "cmsis_os2.h"
 #include "los_hwi.h"
 #else
-#include "../../../kernel/liteos_m/arch/include/los_interrupt.h"
+#include "cmsis_os2.h"
+//#include "los_interrupt.h"
 #endif
 
 #define HIVIEW_WAIT_FOREVER           osWaitForever

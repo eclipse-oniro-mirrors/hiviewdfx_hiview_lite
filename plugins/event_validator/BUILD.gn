@@ -63,3 +63,15 @@ static_library("event_validator_small") {
     "//third_party/jsoncpp:jsoncpp_static",
   ]
 }
+
+# small设备：event_validator插件测试聚合（DailyControllerTest/DailyDbHelperTest
+# 随rdb行为测试裁剪，见test/unittest/common/BUILD.gn裁剪说明）
+group("unittest") {
+  testonly = true
+  deps = [ "test/unittest/common:EventValidatorTest" ]
+}
+
+group("moduletest") {
+  testonly = true
+  deps = []
+}

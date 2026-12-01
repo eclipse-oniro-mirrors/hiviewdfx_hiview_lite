@@ -11,18 +11,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import("//base/hiviewdfx/hiview/hiview.gni")
-import("//build/test.gni")
+import("//build/lite/config/test.gni")
 
-module_output_path = "hiview/event_publish"
-
-ohos_js_unittest("EventPublishJsTest") {
-  module_out_path = module_output_path
-  hap_profile = "./config.json"
-  certificate_profile = "./signature/openharmony_sx.p7b"
-}
-
+# small设备：事件发布测试资源（EventPublishTest的resource_config_file引用，
+# testdata/由ohos_test.xml描述；EventPublishJsTest（HAP型JS单测）随small无
+# 应用框架整体裁剪，event_publish.test.js/config.json/signature一并移除）
 group("unittest") {
   testonly = true
-  deps = [ ":EventPublishJsTest" ]
 }

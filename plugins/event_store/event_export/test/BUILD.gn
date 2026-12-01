@@ -11,11 +11,19 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import("//base/hiviewdfx/hiview/hiview.gni")
-import("//build/test.gni")
+import("//base/hiviewdfx/hiview_lite/hiview.gni")
+import("//build/lite/config/test.gni")
 
-module_output_path = hiview_module + "/event_export"
-
+# small设备：事件导出测试（standard ohos_unittest映射lite unittest模板）
+# 裁剪说明：
+#   - googletest:gtest_main -> 去掉（lite unittest模板linux内核自动链接gtest_main）
+#   - c_utils:utils / ffrt:libffrt -> 去掉（small适配层small/目录提供头）
+#   - hilog:libhilog -> 映射lite hilog_static
+#   - ability_base:zuri/ability_runtime:dataobs_manager/data_share:datashare_consumer/
+#     init:libbeget_proxy/relational_store:native_rdb/ipc:ipc_core -> 去掉
+#     （small裁剪，event_export改用JSON文件存储适配与lite ipc）
+#   - cJSON:cjson / jsoncpp -> 映射lite目标
+#   - hiviewbase -> hiviewbase_small；event_export_engine -> event_export_engine_small
 group("unittest") {
   testonly = true
   deps = [
@@ -35,25 +43,17 @@ config("event_export_config_test_config") {
   cflags = []
 }
 
-ohos_unittest("EventExportConfigTest") {
-  module_out_path = module_output_path
-
+unittest("EventExportConfigTest") {
   configs = [ ":event_export_config_test_config" ]
 
   sources = [ "unittest/common/event_export_config_test.cpp" ]
 
   deps = [
-    "$hiview_base:hiviewbase",
-    "../../event_export:event_export_engine",
-  ]
-
-  external_deps = [
-    "cJSON:cjson",
-    "c_utils:utils",
-    "ffrt:libffrt",
-    "googletest:gtest_main",
-    "hilog:libhilog",
-    "jsoncpp",
+    "$hiview_base:hiviewbase_small",
+    "../../event_export:event_export_engine_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//build/lite/config/component/cJSON:cjson_static",
+    "//third_party/jsoncpp:jsoncpp_static",
   ]
 
   resource_config_file = "resource/ohos_test.xml"
@@ -67,24 +67,15 @@ config("event_db_mgr_test_config") {
   cflags = []
 }
 
-ohos_unittest("EventExportDbMgrTest") {
-  module_out_path = module_output_path
-
+unittest("EventExportDbMgrTest") {
   configs = [ ":event_db_mgr_test_config" ]
 
   sources = [ "unittest/common/event_export_db_mgr_test.cpp" ]
 
   deps = [
-    "$hiview_base:hiviewbase",
-    "../../event_export:event_export_engine",
-  ]
-
-  external_deps = [
-    "c_utils:utils",
-    "ffrt:libffrt",
-    "googletest:gtest_main",
-    "hilog:libhilog",
-    "relational_store:native_rdb",
+    "$hiview_base:hiviewbase_small",
+    "../../event_export:event_export_engine_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
   ]
 }
 
@@ -96,87 +87,45 @@ config("event_export_mgr_test_config") {
   cflags = []
 }
 
-ohos_unittest("EventExportMgrTest") {
-  module_out_path = module_output_path
-
+unittest("EventExportMgrTest") {
   configs = [ ":event_export_mgr_test_config" ]
 
   sources = [ "unittest/common/event_export_mgr_test.cpp" ]
 
   deps = [
-    "$hiview_base:hiviewbase",
-    "../../event_export:event_export_engine",
-  ]
-
-  external_deps = [
-    "ability_base:zuri",
-    "ability_runtime:dataobs_manager",
-    "cJSON:cjson",
-    "data_share:datashare_consumer",
-    "ffrt:libffrt",
-    "googletest:gtest_main",
-    "hilog:libhilog",
-    "init:libbeget_proxy",
-    "init:libbegetutil",
-    "ipc:ipc_core",
-    "jsoncpp",
-    "relational_store:native_rdb",
+    "$hiview_base:hiviewbase_small",
+    "../../event_export:event_export_engine_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//build/lite/config/component/cJSON:cjson_static",
+    "//third_party/jsoncpp:jsoncpp_static",
   ]
 
   resource_config_file = "resource/ohos_test.xml"
 }
 
-ohos_unittest("EventExportWriteTest") {
-  module_out_path = module_output_path
-
+unittest("EventExportWriteTest") {
   configs = [ ":event_export_mgr_test_config" ]
 
   sources = [ "unittest/common/event_export_write_test.cpp" ]
 
   deps = [
-    "$hiview_base:hiviewbase",
-    "../../event_export:event_export_engine",
-  ]
-
-  external_deps = [
-    "ability_base:zuri",
-    "ability_runtime:dataobs_manager",
-    "cJSON:cjson",
-    "data_share:datashare_consumer",
-    "ffrt:libffrt",
-    "googletest:gtest_main",
-    "hilog:libhilog",
-    "init:libbeget_proxy",
-    "init:libbegetutil",
-    "ipc:ipc_core",
-    "relational_store:native_rdb",
+    "$hiview_base:hiviewbase_small",
+    "../../event_export:event_export_engine_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//build/lite/config/component/cJSON:cjson_static",
   ]
 }
 
-ohos_unittest("TriggerExportTest") {
-  module_out_path = module_output_path
-
+unittest("TriggerExportTest") {
   configs = [ ":event_export_mgr_test_config" ]
 
   sources = [ "unittest/common/trigger_export_test.cpp" ]
 
   deps = [
-    "$hiview_base:hiviewbase",
-    "../../event_export:event_export_engine",
-  ]
-
-  external_deps = [
-    "ability_base:zuri",
-    "ability_runtime:dataobs_manager",
-    "cJSON:cjson",
-    "data_share:datashare_consumer",
-    "ffrt:libffrt",
-    "googletest:gtest_main",
-    "hilog:libhilog",
-    "init:libbeget_proxy",
-    "init:libbegetutil",
-    "ipc:ipc_core",
-    "jsoncpp",
-    "relational_store:native_rdb",
+    "$hiview_base:hiviewbase_small",
+    "../../event_export:event_export_engine_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//build/lite/config/component/cJSON:cjson_static",
+    "//third_party/jsoncpp:jsoncpp_static",
   ]
 }

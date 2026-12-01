@@ -11,6 +11,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# test_package聚合变量（$hiview_adapter/plugin_ut_deps等）需文件级import，
+# 供文件尾部hiview_lite_test_package引用（linux分支内的import作用域不外泄）
+import("//base/hiviewdfx/hiview_lite/hiview.gni")
+import("//base/hiviewdfx/hiview_lite/build/hiview_var.gni")
+
 declare_args() {
   hiview_lite_output_option = 1
   hiview_lite_hilog_lite_level = 1
@@ -150,5 +155,35 @@ if (ohos_kernel_type == "linux") {
   # //base/hiviewdfx/hiview_lite:hiview_lite（group），需在linux分支同样定义
   group("hiview_lite") {
     public_deps = [ ":hiview_small" ]
+  }
+}
+
+# small设备测试聚合入口（linux内核专属）：
+# mini（liteos_m）全量构建gn gen会对根BUILD.gn内所有target求值并连带解析
+# deps引用链；测试链依赖的*_small目标均在linux分支内定义，且eventservice/
+# smart_parser等目录残留standard目标（ohos_shared_library+ffrt等external_deps）
+# 在mini部件集下无法解析，因此非linux内核下裁剪全部测试deps
+group("hiview_lite_test_package") {
+  testonly = true
+  if (ohos_kernel_type == "linux") {
+    deps = [
+      "$hiview_adapter:moduletest",
+      "$hiview_adapter:unittest",
+      "base/test:unittest",
+      "core/test:unittest",
+      "plugins:moduletest",
+      "plugins:unittest",
+      "test:moduletest",
+      "test:unittest",
+      "utility/common_utils/test:unittest",
+      "utility/test:unittest",
+    ]
+
+    # adapter/service:unittest -> 去掉（无unittest group，仅hiview_service_adapter_small）
+    # utility/common_utils:unittest -> 修正为utility/common_utils/test:unittest
+    deps += plugin_ut_deps
+    deps += plugin_mst_deps
+  } else {
+    deps = []
   }
 }

@@ -23,8 +23,10 @@ declare_args() {
   input_file_config_path = ""
 }
 
+# small设备：插件构建配置（standard仓路径拷贝残留修正为本仓plugin_build.json，
+# plugin_keys为空列表时plugin_ut_deps/plugin_mst_deps为空聚合，无附加依赖）
 input_build_file =
-  rebase_path("//base/hiviewdfx/hiview/build/plugin_build.json")
+  rebase_path("//base/hiviewdfx/hiview_lite/build/plugin_build.json")
 
 plugin_static_deps = []
 plugin_ut_deps = []

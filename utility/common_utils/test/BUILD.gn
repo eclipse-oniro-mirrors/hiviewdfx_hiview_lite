@@ -11,11 +11,16 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import("//base/hiviewdfx/hiview/hiview.gni")
-import("//build/test.gni")
+import("//base/hiviewdfx/hiview_lite/hiview.gni")
+import("//build/lite/config/test.gni")
 
-module_output_path = "hiview/faultlogger/utility/common_utils"
-
+# small设备：可靠性公共工具测试（standard ohos_unittest映射lite unittest模板）
+# 裁剪说明：
+#   - googletest:gtest_main -> 去掉（lite unittest模板linux内核自动链接gtest_main）
+#   - c_utils:utils / openssl:libcrypto_shared -> 去掉（small裁剪）
+#   - hilog:libhilog -> 映射lite hilog_static
+#   - sources/include_dirs改用本仓路径（原引用standard hiview仓测试文件）
+#   - logger/hiview_utility/hiview_reliability_common_utils -> 映射small静态库目标
 group("unittest") {
   testonly = true
   deps = [ ":UtilityCommonUtilsTest" ]
@@ -25,39 +30,29 @@ config("unittest_config") {
   include_dirs = [
     "../",
     "../include",
-    "include",
+    "unittest/common",
     "$hiview_root/utility/common_utils/include",
-    "//base/hiviewdfx/hiview/utility/common_utils/include",
-    "//base/hiviewdfx/hiview/utility/common_utils/test/unittest/common",
   ]
 
   cflags_cc = [ "-D__UNITTEST__" ]
 }
 
-ohos_unittest("UtilityCommonUtilsTest") {
-  module_out_path = module_output_path
-
+unittest("UtilityCommonUtilsTest") {
   configs = [ ":unittest_config" ]
 
-  sources = [ "//base/hiviewdfx/hiview/utility/common_utils/test/unittest/common/utility_common_utils_test.cpp" ]
+  sources =
+      [ "unittest/common/utility_common_utils_test.cpp" ]
 
-  cflags_cc = [
+  # lite unittest模板不消费cflags_cc，统一改用cflags
+  cflags = [
     "-DTEST_LOCAL_SRC",
     "-Dprivate=public",
   ]
 
   deps = [
-    "$hiview_base:logger",
-    "$hiview_base/utility:hiview_utility",
-    "$hiview_root/utility/common_utils:hiview_reliability_common_utils",
-  ]
-
-  external_deps = [
-    "c_utils:utils",
-    "googletest:gtest_main",
-    "hilog:libhilog",
-    "init:libbeget_proxy",
-    "init:libbegetutil",
-    "openssl:libcrypto_shared",
+    "$hiview_base:logger_small",
+    "$hiview_base/utility:hiview_utility_small",
+    "$hiview_root/utility/common_utils:hiview_reliability_common_utils_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
   ]
 }

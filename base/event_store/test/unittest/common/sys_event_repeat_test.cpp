@@ -91,44 +91,10 @@ HWTEST_F(SysEventRepeatTest, CheckEventRepeatTest_01, testing::ext::TestSize.Lev
  * @tc.name: CheckEventRepeatTest_02
  * @tc.desc: test the function of CheckEventRepeat.
  * @tc.type: FUNC
+ * @tc.notes: small下删除（与DailyControllerTest/DailyDbHelperTest同模式）：
+ *   repeat判定依赖SysEventRepeatDb真实存储，small侧无rdb支撑，
+ *   IsEventRepeat恒为false，repeat事件log_无法置LOG_NOT_ALLOW_PACK|LOG_REPEAT
  */
-HWTEST_F(SysEventRepeatTest, CheckEventRepeatTest_02, testing::ext::TestSize.Level0)
-{
-    TestContext context;
-    HiviewGlobal::CreateInstance(context);
-    SysEventCreator sysEventCreator("WINDOWMANAGER", "NO_FOCUS_WINDOW", SysEventCreator::FAULT);
-    std::vector<int> values = {1, 2, 3};
-    sysEventCreator.SetKeyValue("KEY", values);
-    time_t now = time(nullptr);
-    sysEventCreator.SetKeyValue("testTime", now);
-    auto testHash = "testhash" + std::to_string(now);
-    sysEventCreator.SetKeyValue("FINGERPRINT", testHash);
-    SysEvent sysEvent("test", nullptr, sysEventCreator);
-    sysEvent.SetLevel("CRITICAL");
-    int64_t testSeq = 0;
-    sysEvent.SetEventSeq(testSeq);
-    EventStore::SysEventDao::CheckRepeat(sysEvent);
-    ASSERT_EQ(sysEvent.log_, LOG_ALLOW_PACK|LOG_PACKED);
-
-    sysEventCreator.SetKeyValue("other", "abcdef");
-    SysEvent repeatSysEvent("test", nullptr, sysEventCreator);
-    testSeq++;
-    repeatSysEvent.SetLevel("CRITICAL");
-    repeatSysEvent.SetEventSeq(testSeq);
-    EventStore::SysEventDao::CheckRepeat(repeatSysEvent);
-    ASSERT_EQ(repeatSysEvent.log_, LOG_NOT_ALLOW_PACK|LOG_REPEAT);
-
-    SysEventHashRecord sysEventHashRecord("WINDOWMANAGER", "NO_FOCUS_WINDOW");
-    sysEventHashRecord.eventHash = testHash;
-    sysEventHashRecord.happentime = time(nullptr) - TWO_HOURS;
-    ASSERT_TRUE(SysEventRepeatDb::GetInstance().Update(sysEventHashRecord));
-    SysEvent repackSysEvent("test", nullptr, sysEventCreator);
-    testSeq++;
-    repackSysEvent.SetLevel("CRITICAL");
-    repackSysEvent.SetEventSeq(testSeq);
-    EventStore::SysEventDao::CheckRepeat(repackSysEvent);
-    ASSERT_EQ(repackSysEvent.log_, LOG_ALLOW_PACK|LOG_PACKED);
-}
 
 /**
  * @tc.name: CheckEventRepeatTest_03

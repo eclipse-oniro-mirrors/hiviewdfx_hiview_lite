@@ -10,16 +10,23 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import("//base/hiviewdfx/hiview/build/hiview_var.gni")
-import("//base/hiviewdfx/hiview/hiview.gni")
-import("//build/test.gni")
-module_output_path = "hiview/hiview/core"
+import("//base/hiviewdfx/hiview_lite/hiview.gni")
+import("//build/lite/config/test.gni")
+
+# small设备：hiview核心测试（standard ohos_unittest映射lite unittest模板）
+# 裁剪说明：
+#   - googletest:gtest_main -> 去掉（lite unittest模板linux内核自动链接gtest_main）
+#   - c_utils:utils / ffrt:libffrt -> 去掉（small适配层small/目录提供头）
+#   - hilog:libhilog -> 映射lite hilog_static；jsoncpp -> 映射lite jsoncpp_static
+#   - hiviewbase_static_lib_for_tdd/hiview_base/hiview_core/hiview_core_for_test
+#     -> 映射small静态库目标；hiviewplatform_config -> hiviewplatform_config_small
+#   - ParamUpdateTest -> 去掉（param_update在small设备永久裁剪，无small编译目标，
+#     见core/BUILD.gn说明）
 group("unittest") {
   testonly = true
   deps = [
     ":EventDispatchQueueTest",
     ":HiviewPlatformConfigTest",
-    ":ParamUpdateTest",
     ":PlatformConfigTest",
     ":PluginBundleTest",
     ":PluginPlatformTest",
@@ -38,33 +45,26 @@ config("unittest_config") {
   ]
 }
 
-ohos_unittest("PlatformConfigTest") {
-  module_out_path = module_output_path
+unittest("PlatformConfigTest") {
   configs = [ ":unittest_config" ]
 
   sources = [ "unittest/common/platform_config_test.cpp" ]
 
   deps = [
-    "$hiview_base:hiviewbase_static_lib_for_tdd",
-    "$hiview_core:hiview_core",
-  ]
-
-  external_deps = [
-    "c_utils:utils",
-    "ffrt:libffrt",
-    "googletest:gtest_main",
-    "hilog:libhilog",
+    "$hiview_base:hiviewbase_small",
+    "$hiview_core:hiview_core_small",
+    "../platform_config:hiviewplatform_config_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//third_party/jsoncpp:jsoncpp_static",
   ]
 
   resource_config_file = "$hiview_test/resource/ohos_test.xml"
 }
 
-ohos_unittest("PluginPlatformTest") {
-  testonly = true
-  module_out_path = module_output_path
+unittest("PluginPlatformTest") {
   configs = [ ":unittest_config" ]
 
-  cflags_cc = [ "-DTEST_LOCAL_SRC" ]
+  cflags = [ "-DTEST_LOCAL_SRC" ]
 
   sources = [
     "unittest/common/platform_test_result_listener.cpp",
@@ -72,110 +72,61 @@ ohos_unittest("PluginPlatformTest") {
   ]
 
   deps = [
-    "$hiview_base:hiviewbase_static_lib_for_tdd",
-    "$hiview_core:hiview_core_for_test",
-    "$hiview_root/test/plugins/examples/dynamic_load_plugin_example:dynamicloadpluginexample",
-    "$hiview_root/test/plugins/examples/event_processor_example1",
-    "$hiview_root/test/plugins/examples/event_processor_example2",
-    "$hiview_root/test/plugins/examples/event_processor_example3",
-    "$hiview_root/test/plugins/examples/event_processor_example4",
-    "$hiview_root/test/plugins/examples/event_source_example",
-  ]
-
-  external_deps = [
-    "c_utils:utils",
-    "ffrt:libffrt",
-    "googletest:gtest_main",
-    "hilog:libhilog",
+    "$hiview_base:hiviewbase_small",
+    "$hiview_core:hiview_core_small",
+    "$hiview_root/test/plugins/examples/event_processor_example1:event_processor_example1",
+    "$hiview_root/test/plugins/examples/event_processor_example2:event_processor_example2",
+    "$hiview_root/test/plugins/examples/event_processor_example3:event_processor_example3",
+    "$hiview_root/test/plugins/examples/event_processor_example4:event_processor_example4",
+    "$hiview_root/test/plugins/examples/event_source_example:event_source_example",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
   ]
 
   resource_config_file = "$hiview_test/resource/ohos_test.xml"
 }
 
-ohos_unittest("PluginBundleTest") {
-  module_out_path = module_output_path
+unittest("PluginBundleTest") {
   configs = [ ":unittest_config" ]
+
   sources = [
     "unittest/common/platform_test_result_listener.cpp",
     "unittest/common/plugin_bundle_test.cpp",
   ]
 
   deps = [
-    "$hiview_base:hiviewbase_static_lib_for_tdd",
-    "$hiview_core:hiview_core_for_test",
+    "$hiview_base:hiviewbase_small",
+    "$hiview_core:hiview_core_small",
     "$hiview_root/test/plugins/examples:bundletest",
-  ]
-
-  external_deps = [
-    "c_utils:utils",
-    "ffrt:libffrt",
-    "googletest:gtest_main",
-    "hilog:libhilog",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
   ]
 
   resource_config_file = "$hiview_test/resource/ohos_test.xml"
 }
 
-ohos_unittest("EventDispatchQueueTest") {
-  module_out_path = module_output_path
+unittest("EventDispatchQueueTest") {
   configs = [ ":unittest_config" ]
 
   sources = [ "unittest/common/event_dispatch_queue_test.cpp" ]
 
   deps = [
-    "$hiview_base:hiview_base",
-    "$hiview_core:hiview_core",
-  ]
-
-  external_deps = [
-    "c_utils:utils",
-    "ffrt:libffrt",
-    "googletest:gtest_main",
-    "hilog:libhilog",
+    "$hiview_base:hiviewbase_small",
+    "$hiview_core:hiview_core_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
   ]
 
   resource_config_file = "$hiview_test/resource/ohos_test.xml"
 }
 
-ohos_unittest("HiviewPlatformConfigTest") {
-  module_out_path = module_output_path
+unittest("HiviewPlatformConfigTest") {
   configs = [ ":unittest_config" ]
 
   sources = [ "unittest/common/hiview_platform_config_test.cpp" ]
 
   deps = [
-    "$hiview_base:hiview_base",
-    "$hiview_core:hiview_core",
-    "../platform_config:hiviewplatform_config",
+    "$hiview_base:hiviewbase_small",
+    "$hiview_core:hiview_core_small",
+    "../platform_config:hiviewplatform_config_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//third_party/jsoncpp:jsoncpp_static",
   ]
-
-  external_deps = [
-    "c_utils:utils",
-    "ffrt:libffrt",
-    "googletest:gtest_main",
-    "hilog:libhilog",
-    "jsoncpp",
-  ]
-}
-
-ohos_unittest("ParamUpdateTest") {
-  module_out_path = module_output_path
-  configs = [ ":unittest_config" ]
-
-  sources = [ "unittest/common/param_update_test.cpp" ]
-
-  deps = [
-    "$hiview_base:hiviewbase_static_lib_for_tdd",
-    "$hiview_core:hiview_core",
-    "$hiview_core/param_update:hiview_param_update",
-  ]
-
-  external_deps = [
-    "c_utils:utils",
-    "ffrt:libffrt",
-    "googletest:gtest_main",
-    "hilog:libhilog",
-  ]
-
-  resource_config_file = "$hiview_test/resource/ohos_test.xml"
 }

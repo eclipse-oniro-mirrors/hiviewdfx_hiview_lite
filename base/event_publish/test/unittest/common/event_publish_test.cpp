@@ -19,13 +19,13 @@
 #include "app_event_elapsed_time.h"
 #include "app_event_publisher_factory.h"
 #include "event_publish.h"
+// 裁剪说明：power_mgr_client（powermgr部件）small设备裁剪，
+// EventPublishTest008（依赖亮灭屏保持唤醒）随电源管理依赖一并移除
 #include "event_publish_test_util.h"
 #include "file_util.h"
-#include "power_mgr_client.h"
 
 using namespace testing::ext;
 using namespace OHOS::HiviewDFX;
-using namespace OHOS::PowerMgr;
 namespace {
 constexpr int DELAY_TIME_FOR_WRITE = 1;  // Used to wait for events to be written to appevent db
 constexpr int DELAY_TIME_FOR_REPORT = 32;  // sleep 30s and 2s for report
@@ -36,7 +36,6 @@ const std::string TEST_HAP_PATH = "/data/EventPublishJsTest.hap";
 const std::string TEST_SANDBOX_BASE_PATH = "/data/app/el2/100/base/" + TEST_BUNDLE_NAME;
 const std::string APPEVENT_DB_WAL_PATH = "/files/hiappevent/databases/appevent.db-wal";
 const std::string PATH_DIR = "/data/log/hiview/system_event_db/events/temp";
-constexpr int DISPLAY_OFF_TIME_KEEP_AWAKE = 120000;  // 2 minutes in milliseconds for keeping awake
 static int32_t g_testPid = -1;
 
 class EventPublishTest : public testing::Test {
@@ -295,46 +294,6 @@ HWTEST_F(EventPublishTest, EventPublishTest007, TestSize.Level1)
         EventPublish::GetInstance().PushEvent(testUid, "APP_CRASH", HiSysEvent::EventType::FAULT, hasbusinessjank);
         std::string curMd5Sum = GetFileMd5Sum(testDatabaseWALPath, DELAY_TIME_FOR_WRITE);
         EXPECT_NE(curMd5Sum, beginMd5Sum);
-    }
-}
-
-/**
- * @tc.name: EventPublishTest008
- * @tc.desc: used to test PushEvent when the event is not immediate os event
- * @tc.type: FUNC
-*/
-HWTEST_F(EventPublishTest, EventPublishTest008, TestSize.Level1)
-{
-    bool isSuccess = g_testPid != -1;
-    if (!isSuccess) {
-        ASSERT_FALSE(isSuccess);
-        GTEST_LOG_(ERROR) << "Failed to launch target hap.";
-    } else {
-        auto& client = PowerMgrClient::GetInstance();
-        client.WakeupDevice();
-        (void)client.OverrideScreenOffTime(DISPLAY_OFF_TIME_KEEP_AWAKE);
-        uint32_t testUid = GetUidByPid(GetPidByBundleName(TEST_BUNDLE_NAME));
-        EXPECT_GT(testUid, 0);
-        std::string testDatabaseWALPath = TEST_SANDBOX_BASE_PATH + APPEVENT_DB_WAL_PATH;
-        bool existRes = FileExists(testDatabaseWALPath);
-        EXPECT_TRUE(existRes);
-        std::string beginMd5Sum = GetFileMd5Sum(testDatabaseWALPath);
-
-        EventPublish::GetInstance().PushEvent(testUid, "SCROLL_JANK", HiSysEvent::EventType::FAULT, "{\"time\":123}");
-        std::string tempPath = PATH_DIR + "/hiappevent_" + std::to_string(testUid) + ".evt";
-        std::string curLine;
-        std::string endMd5Sum;
-        if (LoadlastLineFromFile(tempPath, curLine)) {  // has not reported
-            EXPECT_NE(curLine.find("SCROLL_JANK"), std::string::npos);
-            std::cout << "sleep " << DELAY_TIME_FOR_REPORT <<
-                "s for testing non-real-time event delay report" << std::endl;
-            std::cout << "please keep the test demo in the foreground, otherwise it may cause failure" << std::endl;
-            sleep(DELAY_TIME_FOR_REPORT);
-            endMd5Sum = GetFileMd5Sum(testDatabaseWALPath);
-        }
-        endMd5Sum = GetFileMd5Sum(testDatabaseWALPath, DELAY_TIME_FOR_WRITE);
-        EXPECT_NE(endMd5Sum, beginMd5Sum);
-        (void)client.RestoreScreenOffTime();
     }
 }
 

@@ -11,11 +11,16 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import("//base/hiviewdfx/hiview/hiview.gni")
-import("//build/test.gni")
+import("//base/hiviewdfx/hiview_lite/hiview.gni")
+import("//build/lite/config/test.gni")
 
-module_output_path = hiview_module + "/event_report"
-
+# small设备：事件上报测试（standard ohos_unittest映射lite unittest模板）
+# 裁剪说明：
+#   - googletest:gtest_main -> 去掉（lite unittest模板linux内核自动链接gtest_main）
+#   - c_utils:utils / ffrt:libffrt -> 去掉（small适配层small/目录提供头）
+#   - hilog:libhilog -> 映射lite hilog_static
+#   - hisysevent:libhisysevent -> 映射hievent_lite libhisysevent
+#   - hiviewbase_static_lib_for_tdd/hiview_core -> 映射small静态库目标
 group("unittest") {
   testonly = true
   deps = [ ":EventReportUnitTest" ]
@@ -35,25 +40,16 @@ config("event_report_config_test") {
   cflags = []
 }
 
-ohos_unittest("EventReportUnitTest") {
-  module_out_path = module_output_path
-
+unittest("EventReportUnitTest") {
   configs = [ ":event_report_config_test" ]
 
   sources = [ "unittest/common/event_report_unit_test.cpp" ]
 
   deps = [
-    "$hiview_base:hiviewbase_static_lib_for_tdd",
-    "$hiview_core:hiview_core",
-    "//base/hiviewdfx/hiview/base/event_report:hiview_event_report",
-  ]
-
-  external_deps = [
-    "c_utils:utils",
-    "ffrt:libffrt",
-    "googletest:gmock",
-    "googletest:gtest_main",
-    "hilog:libhilog",
-    "hisysevent:libhisysevent",
+    "$hiview_base:hiviewbase_small",
+    "$hiview_core:hiview_core_small",
+    "$hiview_base/event_report:hiview_event_report_small",
+    "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits/hisysevent:libhisysevent",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
   ]
 }
