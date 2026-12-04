@@ -23,7 +23,6 @@
 namespace OHOS {
 namespace HiviewDFX {
 DEFINE_LOG_TAG("HiView-ContentReaderVersion4");
-REGISTER_CONTENT_READER(EventStore::EVENT_DATA_FORMATE_VERSION::VERSION4, ContentReaderVersion4);
 int ContentReaderVersion4::ReadDocDetails(std::ifstream& docStream, EventStore::DocHeader& header,
     uint64_t& docHeaderSize, HeadExtraInfo& headExtra)
 {

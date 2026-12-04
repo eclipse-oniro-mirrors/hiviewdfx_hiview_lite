@@ -24,7 +24,6 @@
 namespace OHOS {
 namespace HiviewDFX {
 DEFINE_LOG_TAG("HiView-ContentReaderVersion2");
-REGISTER_CONTENT_READER(EventStore::EVENT_DATA_FORMATE_VERSION::VERSION2, ContentReaderVersion2);
 namespace {
 #pragma pack(1)
 struct DocHeaderVersion2 {

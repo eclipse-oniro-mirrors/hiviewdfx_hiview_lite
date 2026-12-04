@@ -29,10 +29,7 @@ config("hiview_reliability_common_utils_config") {
 #     改用mbedtls/sha256.h，见设计文档4.6.1）
 #   - hilog/bounds_checking -> 映射lite目标
 static_library("hiview_reliability_common_utils_small") {
-  cflags_cc = [
-    "-Os",
-    "-std=c++17",
-  ]
+  cflags_cc = [ "-Os" ]
 
   public_configs = [ ":hiview_reliability_common_utils_config" ]
 

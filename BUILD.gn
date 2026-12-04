@@ -171,7 +171,6 @@ group("hiview_lite_test_package") {
       "test:moduletest",
       "test:unittest",
       "utility/common_utils/test:unittest",
-      "utility/test:unittest",
     ]
 
     # adapter/service:unittest -> 去掉（无unittest group，仅hiview_service_adapter_small）

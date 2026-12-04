@@ -60,10 +60,7 @@ static_library("logger_small") {
 #     relational_store/samgr -> 全部裁剪（设计文档4.5.4，适配层替代）
 #   - zlib -> 映射lite目标zlib_static（event_json_parser.cpp解压hisysevent.def，见设计文档4.6.1）
 static_library("hiview_base_small") {
-  cflags_cc = [
-    "-Os",
-    "-std=c++17",
-  ]
+  cflags_cc = [ "-Os" ]
 
   public_configs = [ ":hiview_base_config" ]
 
@@ -77,9 +74,7 @@ static_library("hiview_base_small") {
     "event_source.cpp",
     "hiview_global.cpp",
 
-    # 裁剪说明：obj_sys_event.cpp依赖standard IPC的IRemoteObject/refbase.h，
-    # small设备无此能力且全仓无引用（standard仅在hiview_service.cpp的UI_TREE用），
-    # 从small构建排除，保留文件供standard构建使用。
+    # obj_sys_event.cpp（standard IPC的IRemoteObject依赖，全仓无引用）已删除
     "pipeline.cpp",
     "plugin.cpp",
     "plugin_factory.cpp",

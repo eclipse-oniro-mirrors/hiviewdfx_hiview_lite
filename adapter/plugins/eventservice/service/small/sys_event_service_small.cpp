@@ -281,6 +281,11 @@ int32_t SysEventServiceSmallImpl::HandleAddListener(IpcIo* req, IpcIo* reply)
         HIVIEW_LOGE("failed to read listener callback.");
         return ERR_LISTENER_NOT_EXIST;
     }
+    // 以内核binder事务的调用方pid覆写token：同一二进制多进程实例的cookie（stub地址）
+    // 数值相同，仅靠handle+cookie区分订阅者不可靠（存在碰撞覆盖、多窗口只有一个
+    // 收到事件的问题）；token取调用方pid后SvcIdentity标识进程唯一（对齐standard
+    // 侧ListenerInfo记录GetCallingPid的区分维度）
+    callback.token = static_cast<uint32_t>(GetCallingPid());
     errCode = SaveListener(callback, move(rules), static_cast<int32_t>(GetCallingUid()));
     if (errCode != IPC_CALL_SUCCEED) {
         return errCode;
@@ -299,6 +304,8 @@ int32_t SysEventServiceSmallImpl::HandleRemoveListener(IpcIo* req, IpcIo* reply)
         HIVIEW_LOGE("failed to read listener callback.");
         return ERR_LISTENER_NOT_EXIST;
     }
+    // 与HandleAddListener对称：覆写token为调用方pid，保证与存储项（Add时已覆写）匹配
+    callback.token = static_cast<uint32_t>(GetCallingPid());
     lock_guard<mutex> lock(listenersMutex_);
     for (auto iter = listeners_.begin(); iter != listeners_.end(); ++iter) {
         if (IsSvcIdentityEqual(iter->callback, callback)) {
