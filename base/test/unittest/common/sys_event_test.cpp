@@ -715,5 +715,114 @@ HWTEST_F(SysEventTest, TestEventReportInterval001, testing::ext::TestSize.Level3
     sysEvent->SetReportInterval(reportIntervalVal);
     ASSERT_EQ(sysEvent->GetReportInterval(), reportIntervalVal);
 }
+
+/**
+ * @tc.name: TestSysEventTagAndSeq001
+ * @tc.desc: Test SetSeq, SetTag and GetTag of SysEvent
+ * @tc.type: FUNC
+ * @tc.require:
+ */
+HWTEST_F(SysEventTest, TestSysEventTagAndSeq001, testing::ext::TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. create sys event and set tag and seq.
+     * @tc.expected: tag is empty before set and equals the set value after set.
+     */
+    std::string jsonStr = R"~({"domain_":"TEST_DEMO", "name_":"TEST_NAME", "type_":1, "tz_":"+0800",
+        "time_":1620271291188, "pid_":1, "tid_":1})~";
+    auto sysEvent = std::make_shared<SysEvent>("SysEventSource", nullptr, jsonStr);
+    ASSERT_TRUE(sysEvent->GetTag().empty());
+
+    std::string tag = "TEST_TAG";
+    sysEvent->SetTag(tag);
+    ASSERT_EQ(sysEvent->GetTag(), tag);
+
+    sysEvent->SetTag("");
+    ASSERT_TRUE(sysEvent->GetTag().empty());
+
+    int64_t seq = 100; // 100 is a test value
+    sysEvent->SetSeq(seq);
+    ASSERT_EQ(sysEvent->GetEventSeq(), seq);
+}
+
+/**
+ * @tc.name: TestSysEventLevelAndPrivacy001
+ * @tc.desc: Test GetLevel and GetPrivacy with default and set values
+ * @tc.type: FUNC
+ * @tc.require:
+ */
+HWTEST_F(SysEventTest, TestSysEventLevelAndPrivacy001, testing::ext::TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. create sys event and check level and privacy defaults.
+     * @tc.steps: step2. set level and privacy then check them again.
+     * @tc.expected: defaults are empty and zero, setters take effect.
+     */
+    std::string jsonStr = R"~({"domain_":"TEST_DEMO", "name_":"TEST_NAME", "type_":1, "tz_":"+0800",
+        "time_":1620271291188, "pid_":1, "tid_":1})~";
+    auto sysEvent = std::make_shared<SysEvent>("SysEventSource", nullptr, jsonStr);
+    ASSERT_TRUE(sysEvent->GetLevel().empty());
+    ASSERT_EQ(sysEvent->GetPrivacy(), 0);
+
+    sysEvent->SetLevel("CRITICAL");
+    ASSERT_EQ(sysEvent->GetLevel(), "CRITICAL");
+
+    uint8_t privacy = 2; // 2 is a test value
+    sysEvent->SetPrivacy(privacy);
+    ASSERT_EQ(sysEvent->GetPrivacy(), privacy);
+}
+
+/**
+ * @tc.name: TestSysEventVersionAndBuilder001
+ * @tc.desc: Test GetSysVersion, GetPatchVersion, InitBuilder and GetInvalidParams
+ * @tc.type: FUNC
+ * @tc.require:
+ */
+HWTEST_F(SysEventTest, TestSysEventVersionAndBuilder001, testing::ext::TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. create sys event without version, check version getters and builder.
+     * @tc.steps: step2. set invalid params and check the getter.
+     * @tc.expected: versions are empty without injection, builder init succeeds.
+     */
+    std::string jsonStr = R"~({"domain_":"TEST_DEMO", "name_":"TEST_NAME", "type_":1, "tz_":"+0800",
+        "time_":1620271291188, "pid_":1, "tid_":1})~";
+    auto sysEvent = std::make_shared<SysEvent>("SysEventSource", nullptr, jsonStr);
+    ASSERT_TRUE(sysEvent->GetSysVersion().empty());
+    ASSERT_TRUE(sysEvent->GetPatchVersion().empty());
+    ASSERT_EQ(sysEvent->GetInvalidParams(), nullptr);
+
+    auto invalidParams = std::make_shared<std::map<std::string, std::shared_ptr<EventParamInfo>>>();
+    auto paramInfo = std::make_shared<EventParamInfo>("allow_list", 0); // 0: test throw type
+    invalidParams->emplace("BUNDLE_NAME", paramInfo);
+    sysEvent->SetInvalidParams(invalidParams);
+    ASSERT_NE(sysEvent->GetInvalidParams(), nullptr);
+    ASSERT_EQ(sysEvent->GetInvalidParams()->size(), 1); // 1 param: BUNDLE_NAME
+}
+
+/**
+ * @tc.name: TestSysEventVersionAndBuilder002
+ * @tc.desc: Test version getters with the constructor that injects versions
+ * @tc.type: FUNC
+ * @tc.require:
+ */
+HWTEST_F(SysEventTest, TestSysEventVersionAndBuilder002, testing::ext::TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. create sys event with raw data and injected versions.
+     * @tc.expected: version getters return the injected values.
+     */
+    std::string jsonStr = R"~({"domain_":"TEST_DEMO", "name_":"TEST_NAME", "type_":1, "tz_":"+0800",
+        "time_":1620271291188, "pid_":1, "tid_":1})~";
+    auto sysEvent = std::make_shared<SysEvent>("SysEventSource", nullptr, jsonStr);
+    int64_t seq = 1; // 1: test seq
+    std::string sysVersion = "5.0.0";
+    std::string patchVersion = "1.0.1";
+    auto versionEvent = std::make_shared<SysEvent>("SysEventSource", nullptr,
+        sysEvent->rawData_, seq, sysVersion, patchVersion);
+    ASSERT_EQ(versionEvent->GetSysVersion(), sysVersion);
+    ASSERT_EQ(versionEvent->GetPatchVersion(), patchVersion);
+    ASSERT_EQ(versionEvent->GetEventSeq(), seq);
+}
 } // HiviewDFX
 } // OHOS

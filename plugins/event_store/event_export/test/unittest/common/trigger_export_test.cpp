@@ -83,6 +83,8 @@ void TriggerExportTest::TearDown()
  */
 HWTEST_F(TriggerExportTest, TriggerExportTaskTest001, testing::ext::TestSize.Level3)
 {
+    // covered chain functions: EventScanHandler EventDeleteHandler EventExpireTask Run
+
     auto triggerTask = std::make_shared<TriggerExportTask>(nullptr, FIRST_TASK_ID);
     ASSERT_NE(triggerTask, nullptr);
     ASSERT_TRUE(triggerTask->GetModuleName().empty());

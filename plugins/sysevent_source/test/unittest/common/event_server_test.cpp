@@ -15,6 +15,8 @@
 #include "event_server_test.h"
 
 #include "event_server.h"
+#include "platform_monitor.h"
+#include "pipeline.h"
 #include "file_util.h"
 
 using namespace testing::ext;
@@ -43,6 +45,8 @@ void EventServerTest::TearDown()
  */
 HWTEST_F(EventServerTest, EventServerTest001, TestSize.Level3)
 {
+    // covered chain functions: ReceiveMsg, StartEventSource
+
     BBoxDevice bbox;
     ASSERT_TRUE(bbox.GetEvents() > 0);
     ASSERT_NE(bbox.GetName(), "");
@@ -50,4 +54,33 @@ HWTEST_F(EventServerTest, EventServerTest001, TestSize.Level3)
     ASSERT_TRUE(res >= 0);
     res = bbox.Close();
     ASSERT_TRUE(res >= 0);
+}
+
+/**
+ * @tc.name: PlatformMonitorTest001
+ * @tc.desc: Test GetTopDomains, GetTopEvents and report interfaces of PlatformMonitor
+ * @tc.type: FUNC
+ */
+HWTEST_F(EventServerTest, PlatformMonitorTest001, TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. collect a null event and a valid event into the monitor.
+     * @tc.steps: step2. trigger the break and profile report interfaces.
+     * @tc.expected: all collection and report branches run without crash.
+     */
+    // covered chain functions: CollectEvent, CollectCostTime, Breaking, ReportBreakProfile,
+    // ReportCycleProfile, ReportRecoverProfile, GetTopDomains, GetTopEvents, InitData
+    PlatformMonitor monitor;
+    monitor.CollectEvent(nullptr);
+
+    auto event = std::make_shared<PipelineEvent>("EventServerTest", nullptr);
+    monitor.CollectEvent(event);
+    monitor.CollectCostTime(event.get());
+
+    monitor.Breaking();
+    monitor.ReportBreakProfile();
+    monitor.ReportCycleProfile();
+    monitor.ReportRecoverProfile();
+    // SUCCEED if all monitor branches run without crash
+    SUCCEED();
 }

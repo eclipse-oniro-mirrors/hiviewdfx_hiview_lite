@@ -83,3 +83,8 @@ static_library("hiview_engine_small") {
     "//third_party/jsoncpp:jsoncpp_static",
   ]
 }
+
+group("unittest") {
+  testonly = true
+  deps = [ "engineservice/log_service/test/unittest/common:unittest" ]
+}

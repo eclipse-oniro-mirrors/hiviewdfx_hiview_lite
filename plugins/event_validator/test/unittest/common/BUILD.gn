@@ -56,3 +56,27 @@ unittest("EventValidatorTest") {
     "//third_party/bounds_checking_function:libsec_shared",
   ]
 }
+
+# 补充未覆盖cpp用例（event_delayed_util.cpp全分支：时跳/超阈值/未延迟/状态翻转）
+unittest("EventDelayedUtilTest") {
+  configs = [ ":unittest_config" ]
+
+  sources = [ "event_delayed_util_test.cpp" ]
+
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "$hiview_base/event_raw:hiview_event_raw_base_small",
+    "$hiview_core:hiview_core_small",
+    "$hiview_plugin/event_validator:event_validator_small",
+    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+  ]
+}
+
+group("unittest") {
+  testonly = true
+  deps = [
+    ":EventDelayedUtilTest",
+    ":EventValidatorTest",
+  ]
+}

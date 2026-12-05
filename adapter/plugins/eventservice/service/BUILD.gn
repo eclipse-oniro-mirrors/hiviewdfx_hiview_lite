@@ -16,5 +16,8 @@
 # small/:sys_event_service_small 替代（见根BUILD.gn hiview_small_exe deps）
 group("unittest") {
   testonly = true
-  deps = [ "test:unittest" ]
+  deps = [
+    "small/test/unittest/common:unittest",
+    "test:unittest",
+  ]
 }

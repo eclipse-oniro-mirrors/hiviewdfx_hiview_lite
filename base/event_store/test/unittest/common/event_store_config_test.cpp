@@ -18,7 +18,8 @@
 #include "event_store_config.h"
 #include "hisysevent.h"
 
-namespace OHOS::HiviewDFX {
+namespace OHOS {
+namespace HiviewDFX {
 namespace EventStore {
 using namespace testing::ext;
 using TestEventType = HiSysEvent::EventType;
@@ -120,6 +121,7 @@ HWTEST_F(EventStoreConfigTest, EventStoreConfigTest005, TestSize.Level1)
     ASSERT_EQ(EventStoreConfig::GetInstance().GetMaxFileSize(TestEventType::STATISTIC), 256); // 256 is expected value
     ASSERT_EQ(EventStoreConfig::GetInstance().GetMaxFileSize(TestEventType::SECURITY), 256); // 256 is expected value
     ASSERT_EQ(EventStoreConfig::GetInstance().GetMaxFileSize(TestEventType::BEHAVIOR), 256); // 256 is expected value
+}
 }
 }
 }

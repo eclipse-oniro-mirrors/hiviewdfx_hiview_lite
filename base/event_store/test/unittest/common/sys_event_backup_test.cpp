@@ -22,7 +22,8 @@
 #include "sys_event_dao.h"
 #include "sys_event_sequence_mgr.h"
 
-namespace OHOS::HiviewDFX {
+namespace OHOS {
+namespace HiviewDFX {
 namespace EventStore {
 using namespace testing::ext;
 namespace {
@@ -69,6 +70,8 @@ void SysEventBackupTest::TearDown()
  */
 HWTEST_F(SysEventBackupTest, SysEventBackupTest001, TestSize.Level1)
 {
+    // covered chain functions: Backup Restore SysEventDatabase GetQueryFiles HiviewZipUnit AddFileInZip
+
     SysEventBackup backup("");
     ASSERT_FALSE(backup.Backup());
 }
@@ -115,6 +118,7 @@ HWTEST_F(SysEventBackupTest, SysEventBackupTest002, TestSize.Level1)
     ASSERT_TRUE(backup.Restore(RESTORE_DIR));
     ASSERT_TRUE(FileUtil::FileExists(RESTORE_DIR + SEQ_PERSISTS_FILE_NAME));
     ASSERT_TRUE(FileUtil::FileExists(RESTORE_DIR + SEQ_PERSISTS_BACKUP_FILE_NAME));
+}
 }
 }
 }

@@ -17,7 +17,8 @@
  
 #include "sys_event_doc_lru_cache.h"
 
-namespace OHOS::HiviewDFX {
+namespace OHOS {
+namespace HiviewDFX {
 namespace EventStore {
 using namespace testing::ext;
 namespace {
@@ -124,6 +125,7 @@ HWTEST_F(SysEventDocLruCacheTest, SysEventDocLruCacheTest005, TestSize.Level1)
     ASSERT_NE(testLruCache.Get("TEST_KEY"), nullptr);
     testLruCache.Clear();
     ASSERT_EQ(testLruCache.Get("TEST_KEY"), nullptr);
+}
 }
 }
 }

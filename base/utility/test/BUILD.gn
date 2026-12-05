@@ -25,7 +25,15 @@ import("//build/lite/config/test.gni")
 #     不编入small目标，见base/utility/BUILD.gn裁剪说明）
 group("unittest") {
   testonly = true
-  deps = [ ":BaseUtilityUnitTest" ]
+  deps = [
+    ":BaseUtilityUnitTest",
+    ":FileUtilExtTest",
+    ":MemoryUtilTest",
+    ":ParameterExTest",
+    ":SettingObserverManagerTest",
+    ":StringUtilTest",
+    ":TimeUtilTest",
+  ]
 }
 
 config("base_utility_config_test") {
@@ -33,6 +41,9 @@ config("base_utility_config_test") {
 
   include_dirs = [
     "unittest/common",
+    # small版setting_observer_manager.h须先于base/utility/include解析
+    # （include/下同名头为standard残留，依赖data_ability_observer_stub.h）
+    "$hiview_root/small",
     "$hiview_base/utility/include",
   ]
 
@@ -43,6 +54,80 @@ unittest("BaseUtilityUnitTest") {
   configs = [ ":base_utility_config_test" ]
 
   sources = [ "unittest/common/base_utility_unit_test.cpp" ]
+
+  deps = [
+    "$hiview_base/utility:hiview_utility_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+  ]
+}
+
+# 移植自hiview仓base/utility/test/unittest/common/setting_observer_manager_test
+# （small适配：setting_observer_manager为small/参数系统实现，断言语义见cpp内注释）
+unittest("SettingObserverManagerTest") {
+  configs = [ ":base_utility_config_test" ]
+
+  sources = [ "unittest/common/setting_observer_manager_test.cpp" ]
+
+  deps = [
+    "$hiview_base/utility:hiview_utility_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+  ]
+}
+
+# 补充未覆盖接口用例（libhiviewbase.map导出、类级零覆盖）：
+# MemoryUtil线程内存开关
+unittest("MemoryUtilTest") {
+  configs = [ ":base_utility_config_test" ]
+
+  sources = [ "unittest/common/memory_util_test.cpp" ]
+
+  deps = [
+    "$hiview_base/utility:hiview_utility_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+  ]
+}
+
+# Parameter属性读写/模式判定/版本串（WatchParamChange等small语义见cpp注释）
+unittest("ParameterExTest") {
+  configs = [ ":base_utility_config_test" ]
+
+  sources = [ "unittest/common/parameter_ex_test.cpp" ]
+
+  deps = [
+    "$hiview_base/utility:hiview_utility_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+  ]
+}
+
+# FileUtil路径安全/符号链接/fd读写/拷贝/权限（file_util.cpp未覆盖方法）
+unittest("FileUtilExtTest") {
+  configs = [ ":base_utility_config_test" ]
+
+  sources = [ "unittest/common/file_util_ext_test.cpp" ]
+
+  deps = [
+    "$hiview_base/utility:hiview_utility_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+  ]
+}
+
+# StringUtil前后缀/裁剪/路径穿越/格式化/脱敏
+unittest("StringUtilTest") {
+  configs = [ ":base_utility_config_test" ]
+
+  sources = [ "unittest/common/string_util_test.cpp" ]
+
+  deps = [
+    "$hiview_base/utility:hiview_utility_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+  ]
+}
+
+# TimeUtil时间戳/纳秒/时区/字符串转时间
+unittest("TimeUtilTest") {
+  configs = [ ":base_utility_config_test" ]
+
+  sources = [ "unittest/common/time_util_test.cpp" ]
 
   deps = [
     "$hiview_base/utility:hiview_utility_small",

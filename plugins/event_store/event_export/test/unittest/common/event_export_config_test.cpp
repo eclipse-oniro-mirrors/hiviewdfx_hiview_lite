@@ -80,6 +80,8 @@ void EventExportConfigParseTest::TearDown()
  */
 HWTEST_F(EventExportConfigParseTest, EventExportConfigParseTest001, testing::ext::TestSize.Level3)
 {
+    // covered chain functions: ParseResidualContent ExportConfigParser ParseConfig
+
     EventExportConfigTestContext context;
     HiviewGlobal::CreateInstance(context);
     auto& manager = ExportConfigManager::GetInstance();

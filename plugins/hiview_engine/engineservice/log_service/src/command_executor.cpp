@@ -27,6 +27,8 @@
 #include "file_util.h"
 #include "hiview_logger.h"
 
+extern char** environ;
+
 namespace OHOS::HiviewDFX {
 DEFINE_LOG_TAG("HIVIEW_COMMAND_EXECUTOR");
 namespace {
@@ -97,7 +99,8 @@ void CommandExecotor::ExecuteChildProcess(const std::string& cmd, const std::vec
         argv.push_back(const_cast<char *>(arg.c_str()));
     }
     argv.push_back(nullptr); // run exec command need argv to end with nullptr.
-    if (execvpe(argv[0], &argv[0], NULL) < 0) {
+    // pass the caller environment so that the command can be found through PATH
+    if (execvpe(argv[0], &argv[0], environ) < 0) {
         HIVIEW_LOGE("run command %{public}s execvp error.", cmd.c_str());
     }
     _exit(-1); // execvp failed.
@@ -161,11 +164,6 @@ int CommandExecotor::ExecCmd(const std::string& cmd, const std::vector<std::stri
         HIVIEW_LOGE("open file %{public}s fail.", path.c_str());
         return COMMAND_OPERATE_ERROR;
     }
-    if (fd >= 0) {
-        dup2(fd, STDIN_FILENO);
-        dup2(fd, STDOUT_FILENO);
-        dup2(fd, STDERR_FILENO);
-    }
     pid_t pid = fork();
     if (pid < 0) {
         if (fd >= 0) {
@@ -174,6 +172,15 @@ int CommandExecotor::ExecCmd(const std::string& cmd, const std::vector<std::stri
         HIVIEW_LOGE("run command fork error.");
         return COMMAND_OPERATE_ERROR;
     } else if (pid == 0) {
+        // redirect stdio in the child process only, so that the caller keeps its own stdio
+        if (fd >= 0) {
+            dup2(fd, STDIN_FILENO);
+            dup2(fd, STDOUT_FILENO);
+            dup2(fd, STDERR_FILENO);
+            if (fd > STDERR_FILENO) {
+                close(fd);
+            }
+        }
         ExecuteChildProcess(cmd, args);
     } else {
         int ret = COMMAND_OPERATE_SUCCESS;

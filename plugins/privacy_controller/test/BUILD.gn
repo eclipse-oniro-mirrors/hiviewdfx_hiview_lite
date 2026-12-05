@@ -1,0 +1,49 @@
+# Copyright (c) 2024-2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+import("//base/hiviewdfx/hiview_lite/hiview.gni")
+import("//build/lite/config/test.gni")
+
+# small设备：隐私控制插件测试（standard ohos_unittest映射lite unittest模板）
+# 移植自hiview仓plugins/privacy_controller/test/unittest/common/privacy_controller_test.cpp
+# 裁剪说明：googletest:gtest_main -> 去掉（lite unittest模板linux内核自动链接gtest_main）
+group("unittest") {
+  testonly = true
+  deps = [ ":PrivacyControllerTest" ]
+}
+
+config("privacy_controller_test_config") {
+  visibility = [ ":*" ]
+
+  include_dirs = [
+    "unittest/common",
+    "$hiview_root/plugins/privacy_controller/include",
+    "$hiview_base/include",
+    "$hiview_base/utility/include",
+  ]
+}
+
+unittest("PrivacyControllerTest") {
+  configs = [ ":privacy_controller_test_config" ]
+
+  sources = [ "unittest/common/privacy_controller_test.cpp" ]
+
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+  ]
+
+  # 被测插件实现
+  deps += [ "$hiview_root/plugins/privacy_controller:privacy_controller_small" ]
+}

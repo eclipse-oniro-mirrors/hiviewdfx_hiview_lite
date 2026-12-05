@@ -68,6 +68,8 @@ void SysEventDaoTest::TearDown()
  */
 HWTEST_F(SysEventDaoTest, TestSysEventDaoInsert_001, testing::ext::TestSize.Level3)
 {
+    // covered chain functions: SysEventDoc Insert SysEventDocWriter WriteContent ContentReaderVersion4
+
     /**
      * @tc.steps: step1. create pipeline event and set event id
      * @tc.steps: step2. invoke OnEvent func
@@ -99,6 +101,8 @@ HWTEST_F(SysEventDaoTest, TestSysEventDaoInsert_001, testing::ext::TestSize.Leve
  */
 HWTEST_F(SysEventDaoTest, TestEventDaoQuery_002, testing::ext::TestSize.Level3)
 {
+    // covered chain functions: IsContainCond, IsContainInnerCond, IsQueryFrequenceValid
+
     /**
      * @tc.steps: step1. create pipeline event and set event id
      * @tc.steps: step2. invoke OnEvent func

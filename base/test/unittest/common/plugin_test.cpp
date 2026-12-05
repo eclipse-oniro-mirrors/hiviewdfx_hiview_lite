@@ -51,7 +51,7 @@ void PluginTest::TearDown()
 
 /**
  * @tc.name: PluginTest001
- * @tc.desc: Test the api of Plugin.
+ * @tc.desc: Test OnLoad/OnEvent and default null function of Plugin.
  * @tc.type: FUNC
  * @tc.require:
  */
@@ -65,7 +65,6 @@ HWTEST_F(PluginTest, PluginTest001, testing::ext::TestSize.Level0)
     Plugin plugin;
     // small侧Plugin构造未初始化loaded_（std::atomic默认构造值未定义），
     // 构造后HasLoaded状态不可靠，去掉构造态断言，保留OnLoad后行为断言
-
     plugin.OnLoad();
     auto event = plugin.GetEvent(Event::SYS_EVENT);
     ASSERT_NE(event, nullptr);
@@ -80,6 +79,27 @@ HWTEST_F(PluginTest, PluginTest001, testing::ext::TestSize.Level0)
     std::string localCfgPath = "test/local/config";
     std::string cloudCfgPath = "test/cloud/config";
     plugin.OnConfigUpdate(localCfgPath, cloudCfgPath);
+    plugin.OnUnload();
+    printf("PluginTest001 end\n");
+}
+
+/**
+ * @tc.name: PluginTest004
+ * @tc.desc: Test DelayProcessEvent with work loop of Plugin.
+ * @tc.type: FUNC
+ * @tc.require:
+ */
+HWTEST_F(PluginTest, PluginTest004, testing::ext::TestSize.Level0)
+{
+    /**
+     * @tc.steps: step1. create Plugin and bind work loop.
+     * @tc.steps: step2. delay event and check pending status.
+     */
+    printf("PluginTest004 start\n");
+    Plugin plugin;
+    plugin.OnLoad();
+    auto event = plugin.GetEvent(Event::SYS_EVENT);
+    ASSERT_NE(event, nullptr);
 
     // delay to handle event
     auto pipelineEvent = std::make_shared<PipelineEvent>(*(event.get()));
@@ -90,6 +110,25 @@ HWTEST_F(PluginTest, PluginTest001, testing::ext::TestSize.Level0)
     plugin.DelayProcessEvent(pipelineEvent, 1); // 1s delay
     ASSERT_TRUE(pipelineEvent->hasPending_);
     sleep(3);
+    plugin.OnUnload();
+    printf("PluginTest004 end\n");
+}
+
+/**
+ * @tc.name: PluginTest005
+ * @tc.desc: Test active time update of Plugin.
+ * @tc.type: FUNC
+ * @tc.require:
+ */
+HWTEST_F(PluginTest, PluginTest005, testing::ext::TestSize.Level0)
+{
+    /**
+     * @tc.steps: step1. create Plugin and load it.
+     * @tc.steps: step2. update active time by delay and check.
+     */
+    printf("PluginTest005 start\n");
+    Plugin plugin;
+    plugin.OnLoad();
 
     // udpate the active time
     auto lastActiveTime1 = plugin.GetLastActiveTime();
@@ -97,6 +136,25 @@ HWTEST_F(PluginTest, PluginTest001, testing::ext::TestSize.Level0)
     plugin.UpdateTimeByDelay(1000); // delay 1s
     auto lastActiveTime2 = plugin.GetLastActiveTime();
     ASSERT_GT(lastActiveTime2, lastActiveTime1);
+    plugin.OnUnload();
+    printf("PluginTest005 end\n");
+}
+
+/**
+ * @tc.name: PluginTest006
+ * @tc.desc: Test set/get, bundle and use count interface of Plugin.
+ * @tc.type: FUNC
+ * @tc.require:
+ */
+HWTEST_F(PluginTest, PluginTest006, testing::ext::TestSize.Level0)
+{
+    /**
+     * @tc.steps: step1. create Plugin and load it.
+     * @tc.steps: step2. invoke set/get and bundle interface.
+     */
+    printf("PluginTest006 start\n");
+    Plugin plugin;
+    plugin.OnLoad();
 
     // set/get function
     std::string version = "1.0";
@@ -114,9 +172,8 @@ HWTEST_F(PluginTest, PluginTest001, testing::ext::TestSize.Level0)
     ASSERT_EQ(plugin.GetUseCount(), 1);
     plugin.SubUseCount();
     ASSERT_EQ(plugin.GetUseCount(), 0);
-
     plugin.OnUnload();
-    printf("PluginTest001 end\n");
+    printf("PluginTest006 end\n");
 }
 
 /**

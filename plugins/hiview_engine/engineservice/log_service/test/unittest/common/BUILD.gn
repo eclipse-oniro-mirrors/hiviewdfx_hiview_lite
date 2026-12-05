@@ -1,0 +1,111 @@
+# Copyright (c) 2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+import("//base/hiviewdfx/hiview_lite/hiview.gni")
+import("//build/lite/config/test.gni")
+
+# 补充未覆盖cpp用例（tar_file_parser.cpp：合法/非法index解析、
+# 缺失tar文件分支，经由GetSwitchItemsByIndex等三个公开接口触发内部解析链）
+config("tar_file_parser_config_test") {
+  visibility = [ ":*" ]
+
+  include_dirs = [
+    ".",
+    "$hiview_plugin/hiview_engine/engineservice/common/include",
+    "$hiview_plugin/hiview_engine/engineservice/log_service/include",
+    "$hiview_plugin/hiview_engine/utils/include",
+  ]
+}
+
+unittest("TarFileParserTest") {
+  configs = [ ":tar_file_parser_config_test" ]
+
+  sources = [ "tar_file_parser_test.cpp" ]
+
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "$hiview_plugin/hiview_engine:hiview_engine_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//build/lite/config/component/cJSON:cjson_static",
+  ]
+}
+
+# 补充未覆盖cpp用例（engine_utils/command_executor/directory_file_search：
+# 参数切分/命令执行/目录搜索，并覆盖log_item/log_file_manager/threshold链分支）
+unittest("EngineUtilsExtTest") {
+  configs = [ ":tar_file_parser_config_test" ]
+
+  sources = [ "engine_utils_ext_test.cpp" ]
+
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "$hiview_plugin/hiview_engine:hiview_engine_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//build/lite/config/component/cJSON:cjson_static",
+  ]
+}
+
+# 补充未覆盖cpp用例（log_item.cpp：三类LogItem子类的CheckExtra/CollectLogFile
+# 采集链，含faultTime/fileNumber/fileTime/hilog按fileId采集分支）
+unittest("LogItemTest") {
+  configs = [ ":tar_file_parser_config_test" ]
+
+  sources = [ "log_item_test.cpp" ]
+
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "$hiview_plugin/hiview_engine:hiview_engine_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//build/lite/config/component/cJSON:cjson_static",
+  ]
+}
+
+# 补充未覆盖cpp用例（threshold_guard.cpp/threshold_config_helper.cpp：
+# 流量阈值检查/打包后处理/zip文件名生成，经云端config注入阈值配置）
+unittest("ThresholdGuardTest") {
+  configs = [ ":tar_file_parser_config_test" ]
+
+  sources = [ "threshold_guard_test.cpp" ]
+
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "$hiview_plugin/hiview_engine:hiview_engine_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//build/lite/config/component/cJSON:cjson_static",
+  ]
+}
+
+# 补充未覆盖cpp用例（log_file_manager.cpp：配置路径选择/配额与开关查询/
+# 采集列表构建/删除与重名过滤链）
+unittest("LogFileManagerTest") {
+  configs = [ ":tar_file_parser_config_test" ]
+
+  sources = [ "log_file_manager_test.cpp" ]
+
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "$hiview_plugin/hiview_engine:hiview_engine_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//build/lite/config/component/cJSON:cjson_static",
+  ]
+}
+
+group("unittest") {
+  testonly = true
+  deps = [
+    ":EngineUtilsExtTest",
+    ":LogFileManagerTest",
+    ":LogItemTest",
+    ":TarFileParserTest",
+    ":ThresholdGuardTest",
+  ]
+}

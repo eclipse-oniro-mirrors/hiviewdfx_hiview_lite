@@ -106,6 +106,8 @@ HWTEST_F(EventJsonParserTest, EventJsonParserTest001, testing::ext::TestSize.Lev
  */
 HWTEST_F(EventJsonParserTest, EventJsonParserTest002, testing::ext::TestSize.Level0)
 {
+    // covered chain functions: ParseBaseConfig, ParseEventParamInfo, DoUnzipFile
+
     RenameDefFile("hisysevent_normal.def", "hisysevent.def");
     RemoveConfigVerFile();
     EventJsonParser::GetInstance()->ReadDefFile(); // init to read def file

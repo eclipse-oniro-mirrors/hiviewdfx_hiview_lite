@@ -24,8 +24,10 @@ import("//build/lite/config/test.gni")
 group("unittest") {
   testonly = true
   deps = [
+    ":DecodedEventExtTest",
     ":EventRawBaseTest",
     ":EventRawEncodedAndDecodedTest",
+    ":RawDataBuilderExtTest",
   ]
 }
 
@@ -68,6 +70,45 @@ unittest("EventRawEncodedAndDecodedTest") {
 
   sources = [
     "unittest/common/event_raw_encoded_and_decoded_test.cpp",
+  ]
+
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
+    "$hiview_base/event_raw:hiview_event_raw_base_small",
+    "$hiview_base/event_raw:hiview_event_raw_decode_small",
+    "$hiview_base/event_raw:hiview_event_raw_encode_small",
+    "$hiview_core:hiview_core_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+  ]
+}
+
+# 补充未覆盖分支用例（decoded_event.cpp多类型参数解析、raw_data_builder参数初始化分支）
+unittest("DecodedEventExtTest") {
+  configs = [ ":event_raw_encoded_and_decoded_config_test" ]
+
+  sources = [
+    "unittest/common/decoded_event_ext_test.cpp",
+  ]
+
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
+    "$hiview_base/event_raw:hiview_event_raw_base_small",
+    "$hiview_base/event_raw:hiview_event_raw_decode_small",
+    "$hiview_base/event_raw:hiview_event_raw_encode_small",
+    "$hiview_core:hiview_core_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+  ]
+}
+
+# 补充未覆盖分支用例（raw_data_builder.cpp全量Append/删除/重建链、
+# raw_data_builder_json_parser.cpp状态机含转义字符分支）
+unittest("RawDataBuilderExtTest") {
+  configs = [ ":event_raw_encoded_and_decoded_config_test" ]
+
+  sources = [
+    "unittest/common/raw_data_builder_ext_test.cpp",
   ]
 
   deps = [

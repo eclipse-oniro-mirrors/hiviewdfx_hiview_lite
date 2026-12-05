@@ -91,6 +91,7 @@ void HolisticPlatformTest::TearDown()
 HWTEST_F(HolisticPlatformTest, HolisticPlatformLoadingPlugins001, TestSize.Level3)
 {
     /**
+     * covered chain functions: CreatePlugin, CreateWorkingDirectories, LoadBusinessPlugin
      * @tc.steps: step1. init plugin platform
      */
     printf("HolisticPlatformLoadingPlugins001.\n");
@@ -103,6 +104,15 @@ HWTEST_F(HolisticPlatformTest, HolisticPlatformLoadingPlugins001, TestSize.Level
     auto pluginSize = pluginMap.size();
     ASSERT_EQ(pluginSize, 11ul);
 
+    LoadingPlugins001CheckLoaded();
+    // 等时间动态插件卸载
+    sleep(16);
+    LoadingPlugins001CheckUnloaded();
+}
+
+// 拆分自HolisticPlatformLoadingPlugins001（函数行数规范：加载态插件校验）
+void HolisticPlatformTest::LoadingPlugins001CheckLoaded()
+{
     for (auto& i : *count1_) {
         printf("1eventSourceExample name:%s, \n", i.c_str());
     }
@@ -123,9 +133,11 @@ HWTEST_F(HolisticPlatformTest, HolisticPlatformLoadingPlugins001, TestSize.Level
     if (itc3 == count2_->end()) {
         FAIL();
     }
-    // 等时间动态插件卸载
-    sleep(16);
+}
 
+// 拆分自HolisticPlatformLoadingPlugins001（函数行数规范：卸载态插件校验）
+void HolisticPlatformTest::LoadingPlugins001CheckUnloaded()
+{
     for (auto& i : *count1_) {
         printf("2eventSourceExample name:%s, \n", i.c_str());
     }
@@ -134,15 +146,15 @@ HWTEST_F(HolisticPlatformTest, HolisticPlatformLoadingPlugins001, TestSize.Level
         printf("2bundleEventSourceExample name:%s, \n", i.c_str());
     }
     ASSERT_EQ(count2_->size(), 1ul);
-    ita1 = count1_->find("EventProcessorExample3");
+    auto ita1 = count1_->find("EventProcessorExample3");
     if (ita1 != count1_->end()) {
         FAIL();
     }
-    itb2 = count1_->find("EventProcessorExample4");
+    auto itb2 = count1_->find("EventProcessorExample4");
     if (itb2 != count1_->end()) {
         FAIL();
     }
-    itc3 = count2_->find("BundlePluginExample2");
+    auto itc3 = count2_->find("BundlePluginExample2");
     if (itc3 != count2_->end()) {
         FAIL();
     }

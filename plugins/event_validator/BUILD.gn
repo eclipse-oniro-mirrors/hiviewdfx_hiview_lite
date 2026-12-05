@@ -68,7 +68,7 @@ static_library("event_validator_small") {
 # 随rdb行为测试裁剪，见test/unittest/common/BUILD.gn裁剪说明）
 group("unittest") {
   testonly = true
-  deps = [ "test/unittest/common:EventValidatorTest" ]
+  deps = [ "test/unittest/common:unittest" ]
 }
 
 group("moduletest") {

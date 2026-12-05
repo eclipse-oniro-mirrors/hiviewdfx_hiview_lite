@@ -208,5 +208,97 @@ HWTEST_F(DispatchRuleParserTest, DispatchRuleParser007, testing::ext::TestSize.L
     ASSERT_EQ(rules->domainRuleMap.size(), 1); // 1 domain: HIVIEWDFX
     ASSERT_FALSE(rules->FindEvent("HIVIEWDFX", "APP_USAGE"));
 }
+
+/**
+ * @tc.name: DomainRuleFindEventTest001
+ * @tc.desc: Test all branches of DomainRule::FindEvent with include and exclude filters.
+ * @tc.type: FUNC
+ */
+HWTEST_F(DispatchRuleParserTest, DomainRuleFindEventTest001, testing::ext::TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. build include and exclude rules manually.
+     * @tc.steps: step2. look up events both inside and outside the list.
+     * @tc.expected: include returns true only for listed events, exclude the opposite.
+     */
+    DomainRule includeRule;
+    includeRule.filterType = DomainRule::FilterType::INCLUDE;
+    includeRule.eventlist = {"EVENT_A", "EVENT_B"};
+    ASSERT_TRUE(includeRule.FindEvent("EVENT_A"));
+    ASSERT_TRUE(includeRule.FindEvent("EVENT_B"));
+    ASSERT_FALSE(includeRule.FindEvent("EVENT_C"));
+    ASSERT_FALSE(includeRule.FindEvent(""));
+
+    DomainRule excludeRule;
+    excludeRule.filterType = DomainRule::FilterType::EXCLUDE;
+    excludeRule.eventlist = {"EVENT_A"};
+    ASSERT_FALSE(excludeRule.FindEvent("EVENT_A"));
+    ASSERT_TRUE(excludeRule.FindEvent("EVENT_C"));
+}
+
+/**
+ * @tc.name: DispatchRuleFindEventTest001
+ * @tc.desc: Test all branches of DispatchRule::FindEvent.
+ * @tc.type: FUNC
+ */
+HWTEST_F(DispatchRuleParserTest, DispatchRuleFindEventTest001, testing::ext::TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. build a rule with global events and domain rules.
+     * @tc.steps: step2. look up global event, unknown domain, include and exclude domains.
+     * @tc.expected: each branch of FindEvent is covered.
+     */
+    DispatchRule rule;
+    rule.eventList = {"GLOBAL_EVENT"};
+    DomainRule includeRule;
+    includeRule.filterType = DomainRule::FilterType::INCLUDE;
+    includeRule.eventlist = {"DOMAIN_EVENT"};
+    rule.domainRuleMap["INCLUDE_DOMAIN"] = includeRule;
+    DomainRule excludeRule;
+    excludeRule.filterType = DomainRule::FilterType::EXCLUDE;
+    excludeRule.eventlist = {"BLOCKED_EVENT"};
+    rule.domainRuleMap["EXCLUDE_DOMAIN"] = excludeRule;
+
+    // global event list hit
+    ASSERT_TRUE(rule.FindEvent("ANY_DOMAIN", "GLOBAL_EVENT"));
+    // unknown domain and unknown event
+    ASSERT_FALSE(rule.FindEvent("UNKNOWN_DOMAIN", "UNKNOWN_EVENT"));
+    // domain rule include hit / miss
+    ASSERT_TRUE(rule.FindEvent("INCLUDE_DOMAIN", "DOMAIN_EVENT"));
+    ASSERT_FALSE(rule.FindEvent("INCLUDE_DOMAIN", "OTHER_EVENT"));
+    // domain rule exclude hit / miss
+    ASSERT_FALSE(rule.FindEvent("EXCLUDE_DOMAIN", "BLOCKED_EVENT"));
+    ASSERT_TRUE(rule.FindEvent("EXCLUDE_DOMAIN", "OTHER_EVENT"));
+}
+
+/**
+ * @tc.name: DispatchRuleParser008
+ * @tc.desc: Test ParseDomainRule, ParseEventTypes, ParseTagEvents and ParseEvents with full rule config
+ * @tc.type: FUNC
+ */
+HWTEST_F(DispatchRuleParserTest, DispatchRuleParser008, testing::ext::TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. prepare a rule json containing types, tags, events and domains.
+     * @tc.steps: step2. parse the json and check each parsed rule dimension.
+     * @tc.expected: all four dimensions are parsed into the DispatchRule.
+     */
+    std::string jsonStr = R"~({"types": ["FAULT", "STATISTIC"], "tags": ["TAG_A"],
+        "events": ["GLOBAL_EVENT_1", "GLOBAL_EVENT_2"],
+        "domains": [{"domain": "INCLUDE_DOMAIN", "include": ["DOMAIN_EVENT"]},
+        {"domain": "EXCLUDE_DOMAIN", "exclude": ["BLOCKED_EVENT"]}]})~";
+    std::string filePath = TEST_FILE_DIR + "test_json_full_rule";
+    ASSERT_TRUE(FileUtil::SaveStringToFile(filePath, jsonStr));
+
+    DispatchRuleParser ruleParser(filePath);
+    auto rules = ruleParser.GetRule();
+    ASSERT_NE(rules, nullptr);
+    // global event list parsed by ParseEvents
+    ASSERT_EQ(rules->eventList.size(), 2); // 2 global events
+    ASSERT_TRUE(rules->FindEvent("ANY", "GLOBAL_EVENT_1"));
+    // domain rules parsed by ParseDomainRule
+    ASSERT_TRUE(rules->FindEvent("INCLUDE_DOMAIN", "DOMAIN_EVENT"));
+    ASSERT_FALSE(rules->FindEvent("EXCLUDE_DOMAIN", "BLOCKED_EVENT"));
+}
 } // namespace HiviewDFX
 } // namespace OHOS

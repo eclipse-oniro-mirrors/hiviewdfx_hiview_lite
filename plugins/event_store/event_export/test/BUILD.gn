@@ -24,6 +24,31 @@ import("//build/lite/config/test.gni")
 #     （small裁剪，event_export改用JSON文件存储适配与lite ipc）
 #   - cJSON:cjson / jsoncpp -> 映射lite目标
 #   - hiviewbase -> hiviewbase_small；event_export_engine -> event_export_engine_small
+# 补充未覆盖cpp用例（task/expire/event_scan_handler.cpp：
+# 过期导出zip扫描与删除链，含非匹配文件过滤分支）
+config("event_scan_handler_test_config") {
+  visibility = [ ":*" ]
+
+  include_dirs = [
+    "unittest/common",
+    "../task/include",
+  ]
+
+  cflags = []
+}
+
+unittest("EventScanHandlerTest") {
+  configs = [ ":event_scan_handler_test_config" ]
+
+  sources = [ "unittest/common/event_scan_handler_test.cpp" ]
+
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "../../event_export:event_export_engine_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+  ]
+}
+
 group("unittest") {
   testonly = true
   deps = [
@@ -31,6 +56,8 @@ group("unittest") {
     ":EventExportDbMgrTest",
     ":EventExportMgrTest",
     ":EventExportWriteTest",
+    ":EventScanHandlerTest",
+    ":ExportDbStorageTest",
     ":TriggerExportTest",
   ]
 }
@@ -126,6 +153,32 @@ unittest("TriggerExportTest") {
     "../../event_export:event_export_engine_small",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
     "//build/lite/config/component/cJSON:cjson_static",
+    "//third_party/jsoncpp:jsoncpp_static",
+  ]
+}
+
+# 补充未覆盖cpp用例（database/adapter/small/export_db_storage.cpp：
+# JSON文件存储的插入/更新/查询语义与失败分支）
+config("export_db_storage_test_config") {
+  visibility = [ ":*" ]
+
+  include_dirs = [
+    "unittest/common",
+    "../database/include",
+  ]
+
+  cflags = []
+}
+
+unittest("ExportDbStorageTest") {
+  configs = [ ":export_db_storage_test_config" ]
+
+  sources = [ "unittest/common/export_db_storage_test.cpp" ]
+
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "../../event_export:event_export_engine_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
     "//third_party/jsoncpp:jsoncpp_static",
   ]
 }

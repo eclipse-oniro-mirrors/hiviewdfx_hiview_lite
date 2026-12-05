@@ -24,7 +24,10 @@ import("//build/lite/config/test.gni")
 #     -> 映射small静态库目标
 group("unittest") {
   testonly = true
-  deps = [ ":RunningStatusLoggerTest" ]
+  deps = [
+    ":PeriodFileOperatorTest",
+    ":RunningStatusLoggerTest",
+  ]
 }
 
 config("running_status_logger_config_test") {
@@ -52,4 +55,18 @@ unittest("RunningStatusLoggerTest") {
 
   resource_config_file =
       "$hiview_base/running_status_logger/test/resource/ohos_test.xml"
+}
+
+# 补充未覆盖接口用例（libhiviewbase.map导出、PeriodInfoFileOperator类级零覆盖）：
+# 周期统计文件读写（null context/null handler/不存在的文件分支）
+unittest("PeriodFileOperatorTest") {
+  configs = [ ":running_status_logger_config_test" ]
+
+  sources = [ "unittest/common/period_file_operator_test.cpp" ]
+
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "$hiview_base/running_status_logger:running_status_logger_source_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+  ]
 }

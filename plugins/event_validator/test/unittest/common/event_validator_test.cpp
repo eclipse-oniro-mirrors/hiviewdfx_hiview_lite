@@ -80,6 +80,8 @@ public:
  */
 HWTEST_F(EventValidatorTest, EventValidatorTest001, TestSize.Level1)
 {
+    // covered chain functions: IsValidSysEvent, CheckEvent, DecorateSysEvent, HashEvent
+
     std::shared_ptr<EventValidator> plugin = std::make_shared<EventValidator>();
     plugin->OnLoad();
     ASSERT_TRUE(plugin->GetHiviewContext() == nullptr);

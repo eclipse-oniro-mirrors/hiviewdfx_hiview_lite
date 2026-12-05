@@ -27,6 +27,8 @@ public:
     static std::set<std::string>* count1_;
     static std::set<std::string>* count2_;
 
+    void LoadingPlugins001CheckLoaded();
+    void LoadingPlugins001CheckUnloaded();
     void LoadingPlugins002Check();
     void Run001Check01();
     void Run001Check02();

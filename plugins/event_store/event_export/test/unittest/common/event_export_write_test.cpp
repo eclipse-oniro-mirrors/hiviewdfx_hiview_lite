@@ -112,6 +112,10 @@ void EventExportWriteTest::TearDown()
  */
 HWTEST_F(EventExportWriteTest, EventExportWriteTest001, testing::ext::TestSize.Level3)
 {
+    // covered chain functions: HandleRequest EventWriteHandler ExportDbStorage Replace QueryRange
+
+    // covered chain functions: HandleRequest, InitReadRequest, EventWriteHandler
+
     ExportEventPackager packager(MODULE_NAME, EXPORT_DIR, EVENT_VER, UID, MAX_FILE_SIZE);
     std::string eventStr = BuildEventStr();
     ASSERT_TRUE(packager.AppendEvent(TEST_DOMAIN, TEST_EVENT_NAME, eventStr));

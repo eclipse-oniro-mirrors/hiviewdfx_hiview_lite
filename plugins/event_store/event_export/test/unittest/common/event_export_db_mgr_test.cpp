@@ -73,6 +73,8 @@ void EventExportDbMgrTest::TearDown()
  */
 HWTEST_F(EventExportDbMgrTest, EventExportDbMgrTest001, testing::ext::TestSize.Level3)
 {
+    // covered chain functions: ExportDbStorage Initialize Count BatchInsert Delete CreateTransaction
+
     std::string testDbDir("/data/test/test_data/db_dir1/");
     EventExportDbMgrTestContext context(testDbDir);
     HiviewGlobal::CreateInstance(context);

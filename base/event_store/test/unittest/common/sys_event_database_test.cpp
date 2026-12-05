@@ -53,6 +53,10 @@ void SysEventDatabaseTest::TearDown()
  */
 HWTEST_F(SysEventDatabaseTest, EventDatabaseTest001, testing::ext::TestSize.Level0)
 {
+    // covered chain functions: Query QueryByFiles SysEventDocReader ReadEvents
+
+    // covered chain functions: IsContainQueryArg, GetQueryDirsByDomain, GetQueryFiles
+
     SysEventCreator sysEventCreator("WINDOWMANAGER", "NO_FOCUS_WINDOW", SysEventCreator::STATISTIC);
     std::vector<int> values = {1, 2, 3};
     sysEventCreator.SetKeyValue("test1", values);

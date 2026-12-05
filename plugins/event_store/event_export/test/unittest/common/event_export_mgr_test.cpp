@@ -71,6 +71,10 @@ void EventExportMgrTest::TearDown()
  */
 HWTEST_F(EventExportMgrTest, EventExportMgrTest001, testing::ext::TestSize.Level3)
 {
+    // covered chain functions: OnTaskRun, InitReadRequest, EventReadHandler, HandleRequest
+
+    // covered chain functions: EventExportTask StartRun InitReadRequest EventReadHandler
+
     SettingObserver::ObserverCallback callback =
         [] (const std::string& paramKey) {
             // do nothing

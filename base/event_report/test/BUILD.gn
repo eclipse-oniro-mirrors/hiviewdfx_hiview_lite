@@ -23,7 +23,11 @@ import("//build/lite/config/test.gni")
 #   - hiviewbase_static_lib_for_tdd/hiview_core -> 映射small静态库目标
 group("unittest") {
   testonly = true
-  deps = [ ":EventReportUnitTest" ]
+  deps = [
+    ":EventReportUnitTest",
+    ":LoggerEventTest",
+    ":ParamValueTest",
+  ]
 }
 
 config("event_report_config_test") {
@@ -50,6 +54,32 @@ unittest("EventReportUnitTest") {
     "$hiview_core:hiview_core_small",
     "$hiview_base/event_report:hiview_event_report_small",
     "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits/hisysevent:libhisysevent",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+  ]
+}
+
+# 补充未覆盖接口用例（libhiviewbase.map导出、ParamValue类级零覆盖）：
+# 事件上报参数值封装的全部构造重载与类型分支
+unittest("ParamValueTest") {
+  configs = [ ":event_report_config_test" ]
+
+  sources = [ "unittest/common/param_value_test.cpp" ]
+
+  deps = [
+    "$hiview_base/event_report:hiview_event_report_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+  ]
+}
+
+# 补充未覆盖cpp用例（logger_event.cpp/plugin_stats_event.cpp：
+# InnerUpdate类型分支/ToJsonString七类参数序列化/topK统计更新链）
+unittest("LoggerEventTest") {
+  configs = [ ":event_report_config_test" ]
+
+  sources = [ "unittest/common/logger_event_test.cpp" ]
+
+  deps = [
+    "$hiview_base/event_report:hiview_event_report_small",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
   ]
 }
