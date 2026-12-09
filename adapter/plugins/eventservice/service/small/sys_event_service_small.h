@@ -84,7 +84,7 @@ private:
 
     bool MatchRules(const std::vector<SysEventRule>& rules, const std::string& domain,
         const std::string& eventName, const std::string& tag, int32_t eventType) const;
-    void NotifyListener(const SysEventListener& listener, std::shared_ptr<SysEvent>& event);
+    bool NotifyListener(const SysEventListener& listener, std::shared_ptr<SysEvent>& event);
     bool NotifyQueryResult(const SvcIdentity& callback, int32_t reason,
         std::vector<SysEvent>& events);
 

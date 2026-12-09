@@ -51,7 +51,18 @@ void EventValidator::Init()
 
 void EventValidator::InitWorkLoop(HiviewContext* context)
 {
-    workLoop_ = context->GetMainWorkLoop();
+    /* small设备：mainWorkLoop 在 HiviewPlatform::StartLoop() 中才启动，而 main.cpp 的
+       InitEnvironment() 会以 EventServer epoll 死循环方式占住主线程不再返回，
+       StartLoop() 永远执行不到，mainWorkLoop 实际从未运行——事件投递给它后永久排队，
+       管道链在 validator 处冻结（表现为事件入库/分发后插件不处理）。
+       改绑进程启动时即已运行的共享工作循环（plat_shared，自带线程）。
+       兼容：非 HiviewPlatform 环境（如单测桩 context）不提供 shared loop，
+       回退为自建并启动的私有 EventLoop，保证延时/重复检测逻辑可用。 */
+    workLoop_ = context->GetSharedWorkLoop();
+    if (workLoop_ == nullptr) {
+        workLoop_ = std::make_shared<EventLoop>("validatorWorkLoop");
+        workLoop_->StartLoop();
+    }
 }
 
 void EventValidator::InitEventVerifyUtil(HiviewContext* context)

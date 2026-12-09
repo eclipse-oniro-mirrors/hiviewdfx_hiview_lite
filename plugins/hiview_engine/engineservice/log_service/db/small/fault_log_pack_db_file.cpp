@@ -83,6 +83,9 @@ std::string FaultLogPackDbFile::Init(const std::string& dirPath)
     if (Load(dbPath, root)) {
         return dbPath;
     }
+    // Load 失败时 root 可能被解析污染为非 object 类型(如合法 JSON 数组),
+    // jsoncpp 对非 object/非 null 值调用 operator[] 会抛 LogicError, 先重置
+    root = Json::Value(Json::objectValue);
     root[JSON_RECORDS] = Json::Value(Json::arrayValue);
     if (!Save(dbPath, root)) {
         return "";
@@ -127,7 +130,8 @@ void FaultLogPackDbFile::Replace(const std::string& dbFilePath,
     std::lock_guard<std::mutex> lock(g_faultLogPackDbFileMutex);
     Json::Value root;
     if (!Load(dbFilePath, root)) {
-        root[JSON_RECORDS] = Json::Value(Json::arrayValue);
+        // 同 Init: Load 失败时 root 可能被解析污染为非 object 类型, 先重置
+        root = Json::Value(Json::objectValue);
     }
     Json::Value& records = root[JSON_RECORDS];
     if (!records.isArray()) {

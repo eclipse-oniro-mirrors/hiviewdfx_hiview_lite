@@ -509,7 +509,7 @@ ResultSet SysEventQuery::Execute(int limit, DbQueryTag tag, QueryProcessInfo cal
     if (resultNum > limit && tag.isInnerQuery) {
         resultNum = limit;
     }
-    while (!entries.empty() && resultNum >= 0) {
+    while (!entries.empty() && resultNum > 0) {
         auto& entry = entries.top();
         resultSet.eventRecords_.emplace_back("", nullptr, entry.data, entry.id, entry.sysVersion, entry.patchVersion);
         entries.pop();

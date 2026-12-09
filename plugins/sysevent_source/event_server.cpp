@@ -319,8 +319,9 @@ void EventServer::AddDev(std::shared_ptr<DeviceNode> dev)
 int EventServer::OpenDevs()
 {
     constexpr uint8_t eventCountPerCycle = 20; // read 20 events at more, then let cpu time for fast event
+    /* small设备单socket方案：高优先级通道hisysevent_fast已合并入hisysevent，
+       所有事件（含故障类高优事件）统一走此socket */
     AddDev(std::make_shared<SocketDevice>("hisysevent", eventCountPerCycle));
-    AddDev(std::make_shared<SocketDevice>("hisysevent_fast", 0));
     AddDev(std::make_shared<BBoxDevice>());
     if (devs_.empty()) {
         HIVIEW_LOGE("can not open any device");

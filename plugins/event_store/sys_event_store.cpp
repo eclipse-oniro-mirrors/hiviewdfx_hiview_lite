@@ -68,7 +68,18 @@ SysEventStore::SysEventStore() : hasLoaded_(false)
 void SysEventStore::OnLoad()
 {
     HIVIEW_LOGI("sys event service load");
-    sysEventDbMgr_->StartCheckStoreTask(this->workLoop_);
+    // small 的 plugin_config 中本插件为 static 模式（HiviewPlatform 只为 "thread" 模式
+    // 绑定私有 EventLoop），workLoop_ 为空，直接传入会导致 StartCheckStoreTask 判空退出，
+    // 事件库容量老化定时任务（1 小时）从未注册。
+    // 回退到平台共享工作循环 plat_shared：InitEnvironment 早期即 StartLoop（独立线程），
+    // 进程内确定在运行。注意不可回退到 GetMainWorkLoop()：small 上 EventServer 的
+    // epoll 死循环占用主线程，hiview.StartLoop() 不可达，mainWorkLoop 从未启动，
+    // 挂在它上面的定时任务不会执行（与 EventValidator 根因修复同源问题）。
+    auto looper = this->workLoop_;
+    if (looper == nullptr) {
+        looper = GetHiviewContext()->GetSharedWorkLoop();
+    }
+    sysEventDbMgr_->StartCheckStoreTask(looper);
 
     lastBackupTime_ = Parameter::GetString(PROP_LAST_BACKUP, "");
     // pack id must be initialized as soon as event store plugin has been loaded

@@ -112,11 +112,11 @@ bool HiviewPlatform::InitEnvironment(const std::string& platformConfigDir)
 {
     LogHiviewBootInfo(true);
     // wait util the samgr is ready
-    // small设备foundation(宿主samgr_server)启动(SAMGR_Bootstrap引导全部系统服务)可能
-    // 晚于hiview进程启动超过5s，放宽等待窗口，避免开机首次启动超时退出(init once:1不重启)
-    if (auto res = Parameter::WaitParamSync("bootevent.samgr.ready", "true", 60); res != 0) { // timeout is 60s
-        HIVIEW_LOGE("Fail to wait the samgr, err=%{public}d", res);
-        return false;
+    // 小系统没有 bootevent.samgr.ready 的设置方（标准系统由 sa_main 设置），
+    // 等待超时不应致命：main 里 SAMGR_Bootstrap 的 boss 线程自带 15s 注册
+    // 重试窗口，可容忍 samgr server（foundation 进程）晚就绪。
+    if (auto res = Parameter::WaitParamSync("bootevent.samgr.ready", "true", 5); res != 0) { // timeout is 5s
+        HIVIEW_LOGW("Fail to wait the samgr, err=%{public}d", res);
     }
     CreateWorkingDirectories(platformConfigDir);
 

@@ -102,6 +102,9 @@ void CommandExecotor::ExecuteChildProcess(const std::string& cmd, const std::vec
     // pass the caller environment so that the command can be found through PATH
     if (execvpe(argv[0], &argv[0], environ) < 0) {
         HIVIEW_LOGE("run command %{public}s execvp error.", cmd.c_str());
+        // 将失败原因写入子进程已被重定向的 stderr(即调用方指定的输出文件),
+        // 便于板上定位 exec 失败(如 PATH/文件不存在/权限)
+        dprintf(STDERR_FILENO, "EXEC_FAIL cmd=%s errno=%d\n", cmd.c_str(), errno);
     }
     _exit(-1); // execvp failed.
 }
