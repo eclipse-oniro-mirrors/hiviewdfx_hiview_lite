@@ -33,6 +33,12 @@ void ParameterExTest::TearDownTestCase()
 
 void ParameterExTest::SetUp()
 {
+    // 板上系统参数持久化: 上轮测试 SetProperty 的值残留, 会使
+    // "unset key 返回默认值"的断言失效; 每用例前复位为与默认一致的值
+    Parameter::SetProperty(TEST_KEY_PREFIX + "str_key", "default_value");
+    Parameter::SetProperty(TEST_KEY_PREFIX + "int_key", "100");
+    Parameter::SetProperty(TEST_KEY_PREFIX + "uint_key", "300");
+    Parameter::SetProperty(TEST_KEY_PREFIX + "bool_key", "false");
 }
 
 void ParameterExTest::TearDown()

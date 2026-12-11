@@ -18,11 +18,14 @@
 #include <memory>
 
 #include "event_export_util.h"
+#include "event_read_handler.h"
+#include "event_write_handler.h"
 #include "event_write_strategy_factory.h"
 #include "export_event_packager.h"
 #include "export_file_writer.h"
 #include "export_json_file_builder.h"
 #include "file_util.h"
+#include "hiview_global.h"
 #include "parameter.h"
 #include "parameter_ex.h"
 
@@ -201,6 +204,113 @@ HWTEST_F(EventExportWriteTest, EventExportWriteTest005, testing::ext::TestSize.L
     } else {
         ASSERT_EQ(deviceId, GenerateDevId());
     }
+}
+
+namespace {
+// 查询链依赖 HiviewGlobal 提供 db 目录(未初始化会空指针, 同 SysEventSequenceMgrTest)
+class ExportTestContext : public HiviewContext {
+public:
+    std::string GetHiViewDirectory(DirectoryType type __UNUSED)
+    {
+        return "/data/test/EventExportChain";
+    }
+};
+}
+
+/**
+ * @tc.name: EventWriteHandlerChainTest001
+ * @tc.desc: Test EventWriteHandler full request chain with valid/invalid events
+ * @tc.type: FUNC
+ * @tc.require: issueIC607P
+ */
+HWTEST_F(EventExportWriteTest, EventWriteHandlerChainTest001, testing::ext::TestSize.Level3)
+{
+    // covered chain functions: EventWriteHandler::HandleRequest, GetEventPackager, Finish, Rollback
+    FileUtil::ForceCreateDirectory(EXPORT_DIR);
+    // 1. null event: Rollback 分支返回失败
+    {
+        std::list<std::shared_ptr<CachedEvent>> events = { nullptr };
+        std::string moduleName = MODULE_NAME;
+        std::string exportDir = EXPORT_DIR;
+        auto writeReq = std::make_shared<EventWriteRequest>(moduleName, events, exportDir, false, MAX_FILE_SIZE);
+        EventWriteHandler writeHandler;
+        ASSERT_FALSE(writeHandler.HandleRequest(writeReq));
+    }
+    // 2. 正常事件 + 未完成查询(isQueryCompleted=false): 早返回 true
+    {
+        std::list<std::shared_ptr<CachedEvent>> events = { BuildCacheEvent() };
+        std::string moduleName = MODULE_NAME;
+        std::string exportDir = EXPORT_DIR;
+        auto writeReq = std::make_shared<EventWriteRequest>(moduleName, events, exportDir, false, MAX_FILE_SIZE);
+        EventWriteHandler writeHandler;
+        ASSERT_TRUE(writeHandler.HandleRequest(writeReq));
+    }
+    // 3. 正常事件 + 查询完成: Package 分支(同 version/uid 复用 packager 的 find 路径)
+    {
+        std::list<std::shared_ptr<CachedEvent>> events = { BuildCacheEvent(), BuildCacheEvent() };
+        std::string moduleName = MODULE_NAME;
+        std::string exportDir = EXPORT_DIR;
+        auto writeReq = std::make_shared<EventWriteRequest>(moduleName, events, exportDir, true, MAX_FILE_SIZE);
+        EventWriteHandler writeHandler;
+        ASSERT_TRUE(writeHandler.HandleRequest(writeReq));
+    }
+}
+
+/**
+ * @tc.name: EventReadHandlerChainTest001
+ * @tc.desc: Test EventReadHandler query chain with empty event list and empty db
+ * @tc.type: FUNC
+ * @tc.require: issueIC607P
+ */
+HWTEST_F(EventExportWriteTest, EventReadHandlerChainTest001, testing::ext::TestSize.Level3)
+{
+    // covered chain functions: EventReadHandler::HandleRequest, QuerySysEventInRange,
+    // QuerySysEvent, HandleQueryResult, SetEventExportedListener
+    ExportTestContext ctx;
+    HiviewGlobal::CreateInstance(ctx);
+    FileUtil::ForceCreateDirectory(EXPORT_DIR);
+
+    EventReadHandler readHandler;
+    auto writeHandler = std::make_shared<EventWriteHandler>();
+    readHandler.SetNextHandler(writeHandler);
+    bool listenerCalled = false;
+    readHandler.SetEventExportedListener([&listenerCalled] (int64_t begin, int64_t end) {
+        listenerCalled = true;
+    });
+
+    // 1. 空 eventList: 查询循环不进, 直接回调完成 -> write 收到空事件列表
+    {
+        auto readReq = std::make_shared<EventReadRequest>();
+        readReq->beginSeq = 0;
+        readReq->endSeq = 10; // 10: test end seq
+        readReq->moduleName = MODULE_NAME;
+        readReq->maxSize = MAX_FILE_SIZE;
+        readReq->exportDir = EXPORT_DIR;
+        ASSERT_TRUE(readHandler.HandleRequest(readReq));
+    }
+    // 2. 大区间拆段(begin+1000<end 触发拆段) + 空 eventList
+    {
+        auto readReq = std::make_shared<EventReadRequest>();
+        readReq->beginSeq = 0;
+        readReq->endSeq = 2500; // 2500: 触发 QUERY_LIMIT 拆段
+        readReq->moduleName = MODULE_NAME;
+        readReq->maxSize = MAX_FILE_SIZE;
+        readReq->exportDir = EXPORT_DIR;
+        ASSERT_TRUE(readHandler.HandleRequest(readReq));
+        ASSERT_TRUE(listenerCalled);
+    }
+    // 3. 非空 eventList + 空库: BuildQuery 查询空 db 走全链
+    {
+        auto readReq = std::make_shared<EventReadRequest>();
+        readReq->beginSeq = 0;
+        readReq->endSeq = 100; // 100: test range
+        readReq->moduleName = MODULE_NAME;
+        readReq->maxSize = MAX_FILE_SIZE;
+        readReq->exportDir = EXPORT_DIR;
+        readReq->eventList[TEST_DOMAIN] = { TEST_EVENT_NAME };
+        ASSERT_TRUE(readHandler.HandleRequest(readReq));
+    }
+    HiviewGlobal::ReleaseInstance();
 }
 } // namespace HiviewDFX
 } // namespace OHOS

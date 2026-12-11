@@ -244,3 +244,60 @@ HWTEST_F(IpcSerializationTest, SysEventServiceAdapterTest001, testing::ext::Test
     SysEventServiceAdapter::SetWorkLoop(nullptr);
     SUCCEED();
 }
+
+/**
+ * @tc.name: SvcIdentityRoundTripTest001
+ * @tc.desc: Test SvcIdentity write/read round trip via WriteRemoteObject/ReadRemoteObject
+ * @tc.type: FUNC
+ */
+HWTEST_F(IpcSerializationTest, SvcIdentityRoundTripTest001, testing::ext::TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. write a SvcIdentity with positive handle into an IpcIo buffer.
+     * @tc.steps: step2. rewind the shared cursor and read it back.
+     * @tc.expected: handle round trips without loss and without crash.
+     */
+    // TODO(diag): 最小复现 SysEventServiceSmallTest 的 ReadRemoteObject 崩溃, 定位后删
+    IpcIo io;
+    uint8_t buffer[256] = {0}; // 256: test buffer size
+    IpcIoInit(&io, buffer, sizeof(buffer), 8); // 8: max binder objects
+    SvcIdentity src;
+    src.handle = 100; // 100: test handle
+    src.token = 0;
+    src.cookie = 0;
+    ASSERT_TRUE(WriteRemoteObject(&io, &src));
+    // lite IpcIo 读写共用 bufferCur: 拨回起始供读取
+    io.bufferCur = io.bufferBase;
+    SvcIdentity dst;
+    dst.handle = 0;
+    dst.token = 0;
+    dst.cookie = 0;
+    printf("[diag-rt] pre ReadRemoteObject\n"); fflush(stdout);
+    bool ok = ReadRemoteObject(&io, &dst);
+    printf("[diag-rt] post ReadRemoteObject ok=%d handle=%u\n",
+        static_cast<int>(ok), dst.handle); fflush(stdout);
+    ASSERT_TRUE(ok);
+    ASSERT_EQ(dst.handle, 100); // 100: test handle
+}
+
+/**
+ * @tc.name: SvcIdentityRoundTripTest002
+ * @tc.desc: Test ReadRemoteObject on an empty io (no write before read)
+ * @tc.type: FUNC
+ */
+HWTEST_F(IpcSerializationTest, SvcIdentityRoundTripTest002, testing::ext::TestSize.Level3)
+{
+    // TODO(diag): 对照实验: 空 io 直接读, 区分读端自身崩 vs PushRef 写后状态崩
+    IpcIo io;
+    uint8_t buffer[256] = {0}; // 256: test buffer size
+    IpcIoInit(&io, buffer, sizeof(buffer), 8); // 8: max binder objects
+    SvcIdentity dst;
+    dst.handle = 0;
+    dst.token = 0;
+    dst.cookie = 0;
+    printf("[diag-rt2] pre ReadRemoteObject (empty io)\n"); fflush(stdout);
+    bool ok = ReadRemoteObject(&io, &dst);
+    printf("[diag-rt2] post ok=%d handle=%d\n", static_cast<int>(ok),
+        static_cast<int>(dst.handle)); fflush(stdout);
+    SUCCEED();
+}

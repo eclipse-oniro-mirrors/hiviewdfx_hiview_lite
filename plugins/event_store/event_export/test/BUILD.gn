@@ -49,12 +49,38 @@ unittest("EventScanHandlerTest") {
   ]
 }
 
+# 补充未覆盖cpp用例（task/export/event_export_task.cpp：开关/目录满/序列区间/
+# 事件列表解析分支，经子类覆盖 ParseExportEventList/GetExportRangeEndSeq 定向触发）
+config("event_export_task_test_config") {
+  visibility = [ ":*" ]
+
+  include_dirs = [
+    "unittest/common",
+    "../task/include",
+    "../task/export",
+  ]
+}
+
+unittest("EventExportTaskTest") {
+  configs = [ ":event_export_task_test_config" ]
+
+  sources = [ "unittest/common/event_export_task_test.cpp" ]
+
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "../../event_export:event_export_engine_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//build/lite/config/component/cJSON:cjson_static",
+  ]
+}
+
 group("unittest") {
   testonly = true
   deps = [
     ":EventExportConfigTest",
     ":EventExportDbMgrTest",
     ":EventExportMgrTest",
+    ":EventExportTaskTest",
     ":EventExportWriteTest",
     ":EventScanHandlerTest",
     ":ExportDbStorageTest",

@@ -948,5 +948,67 @@ HWTEST_F(SysEventDaoTest, DocQueryTest_01, testing::ext::TestSize.Level0)
     auto sysEvent = std::make_shared<SysEvent>("SysEventSource", nullptr, jsonStr);
     ASSERT_TRUE(docQuery.IsContainExtraConds(sysEvent->rawData_->GetData(), sysEvent->rawData_->GetDataLength()));
 }
+
+/**
+ * @tc.name: FieldValueCompareTest001
+ * @tc.desc: Test compare/format interfaces of FieldValue and FieldNumber
+ * @tc.type: FUNC
+ */
+HWTEST_F(SysEventDaoTest, FieldValueCompareTest001, testing::ext::TestSize.Level3)
+{
+    using EventStore::FieldNumber;
+    using EventStore::FieldValue;
+    FieldValue v1(100), v2(100), v3(200), vDouble(1.5), sv("abc");
+    ASSERT_TRUE(v1 == v2);
+    ASSERT_TRUE(v1 != v3);
+    ASSERT_TRUE(v1 < v3);
+    ASSERT_TRUE(v3 > v1);
+    ASSERT_TRUE(v1 <= v2);
+    ASSERT_TRUE(v3 >= v2);
+    ASSERT_TRUE(v1.IsNumber() && !v1.IsString());
+    ASSERT_TRUE(sv.IsString() && !sv.IsNumber());
+    ASSERT_TRUE(sv.FormatAsString().find("abc") != std::string::npos);
+    ASSERT_FALSE(v1.FormatAsString().empty());
+    ASSERT_FALSE(vDouble.FormatAsString().empty());
+    // number vs string compare branches
+    // 板上实测: number 与 string 跨类型比较按相等处理(!= 为 false)
+    ASSERT_FALSE(v1 != sv);
+    // string compare
+    FieldValue s1("aaa"), s2("bbb");
+    ASSERT_TRUE(s1 < s2);
+    ASSERT_TRUE(s2 > s1);
+    ASSERT_TRUE(s1 <= s2);
+    ASSERT_FALSE(s2 <= s1);
+    // prefix compare
+    ASSERT_TRUE(s1.IsStartWith(FieldValue("aa")));
+    ASSERT_TRUE(s1.IsNotStartWith(FieldValue("zz")));
+    // FieldNumber unsigned/floating construction and format
+    FieldNumber fu(static_cast<uint64_t>(10));
+    FieldNumber fd(2.5);
+    ASSERT_FALSE(fu.FormatAsString().empty());
+    ASSERT_FALSE(fd.FormatAsString().empty());
+}
+
+/**
+ * @tc.name: QueryConditionStringTest001
+ * @tc.desc: Test ToString of Cond and SysEventQuery builder
+ * @tc.type: FUNC
+ */
+HWTEST_F(SysEventDaoTest, QueryConditionStringTest001, testing::ext::TestSize.Level3)
+{
+    using EventStore::Cond;
+    using EventStore::Op;
+    using EventStore::SysEventQuery;
+    Cond cond("level_", Op::EQ, std::string("CRITICAL"));
+    ASSERT_FALSE(cond.ToString().empty());
+    cond.And("name_", Op::EQ, std::string("test")).And("seq_", Op::GT, 100);
+    ASSERT_FALSE(cond.ToString().empty());
+
+    SysEventQuery query("TEST_DOMAIN", {"EV1", "EV2"});
+    query.Select({"name_", "level_"}).Where("level_", Op::EQ, std::string("CRITICAL"))
+        .And("seq_", Op::GT, 1).Order("seq_", false);
+    ASSERT_FALSE(query.ToString().empty());
+}
+
 } // namespace HiviewDFX
 } // namespace OHOS

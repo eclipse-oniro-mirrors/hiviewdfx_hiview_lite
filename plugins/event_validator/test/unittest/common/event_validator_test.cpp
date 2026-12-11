@@ -17,8 +17,10 @@
 
 #include <gtest/gtest.h>
 
+#include "daily_config.h"
 #include "event_json_parser.h"
 #include "event_validator.h"
+#include "file_util.h"
 #include "hiview_global.h"
 #include "sys_event.h"
 
@@ -295,4 +297,212 @@ HWTEST_F(EventValidatorTest, EventValidatorTest014, TestSize.Level1)
     plugin->OnConfigUpdate("", "");
     std::shared_ptr<Event> event = CreateSysEvent();
     ASSERT_TRUE(plugin->OnEvent(event));
+}
+
+namespace {
+constexpr char DAILY_CFG_DIR[] = "/data/test/daily_cfg/";
+// 合法配置：Beta/Commercial 双版本节点（板上 GetVersionTypeStr 二选一命中）
+// Common 四类阈值 + Custom 两域三事件
+constexpr char VALID_DAILY_CFG[] = R"~({
+    "Beta": {
+        "Common": {"FAULT": 3, "STATISTIC": 5, "SECURITY": 7, "BEHAVIOR": 9},
+        "Custom": {
+            "D1": {"E1": 11},
+            "D2": {"E2": 13, "E3": 17}
+        }
+    },
+    "Commercial": {
+        "Common": {"FAULT": 3, "STATISTIC": 5, "SECURITY": 7, "BEHAVIOR": 9},
+        "Custom": {
+            "D1": {"E1": 11},
+            "D2": {"E2": 13, "E3": 17}
+        }
+    }
+})~";
+
+std::string WriteDailyCfg(const std::string& name, const std::string& content)
+{
+    FileUtil::ForceCreateDirectory(DAILY_CFG_DIR);
+    std::string path = std::string(DAILY_CFG_DIR) + name;
+    if (!FileUtil::SaveStringToFile(path, content)) {
+        return "";
+    }
+    return path;
+}
+}
+
+/**
+ * @tc.name: DailyConfigTest001
+ * @tc.desc: DailyConfig with non-existent config file
+ * @tc.type: FUNC
+ * @tc.require: issueIC607P
+ */
+HWTEST_F(EventValidatorTest, DailyConfigTest001, TestSize.Level3)
+{
+    // covered chain functions: DailyConfig::Parse (root == nullptr)
+    DailyConfig config("/data/test/daily_cfg/non_existent.json");
+    ASSERT_FALSE(config.IsValid());
+}
+
+/**
+ * @tc.name: DailyConfigTest002
+ * @tc.desc: DailyConfig with valid config file and GetThreshold lookup chain
+ * @tc.type: FUNC
+ * @tc.require: issueIC607P
+ */
+HWTEST_F(EventValidatorTest, DailyConfigTest002, TestSize.Level3)
+{
+    // covered chain functions: Parse, ParseCommonThreshold, ParseCustomThreshold,
+    // ParseThresholdOfDomain, ParseThresholdOfName, GetThreshold
+    auto path = WriteDailyCfg("valid.json", VALID_DAILY_CFG);
+    ASSERT_FALSE(path.empty());
+    DailyConfig config(path);
+    ASSERT_TRUE(config.IsValid());
+    // custom threshold hit
+    ASSERT_EQ(config.GetThreshold("D1", "E1", 1), 11); // 1: FAULT type
+    ASSERT_EQ(config.GetThreshold("D2", "E3", 4), 17); // 4: BEHAVIOR type
+    // common threshold fallback
+    ASSERT_EQ(config.GetThreshold("NO_DOMAIN", "NO_EVENT", 1), 3); // 1: FAULT type
+    ASSERT_EQ(config.GetThreshold("NO_DOMAIN", "NO_EVENT", 2), 5); // 2: STATISTIC type
+    // no hit, return 0
+    ASSERT_EQ(config.GetThreshold("NO_DOMAIN", "NO_EVENT", 99), 0); // 99: invalid type
+}
+
+/**
+ * @tc.name: DailyConfigTest003
+ * @tc.desc: DailyConfig with missing version node
+ * @tc.type: FUNC
+ * @tc.require: issueIC607P
+ */
+HWTEST_F(EventValidatorTest, DailyConfigTest003, TestSize.Level3)
+{
+    // covered chain functions: DailyConfig::Parse (version node == nullptr)
+    auto path = WriteDailyCfg("no_version.json", R"~({"NotExistVersion": {"Common": {}}})~");
+    ASSERT_FALSE(path.empty());
+    DailyConfig config(path);
+    ASSERT_FALSE(config.IsValid());
+}
+
+/**
+ * @tc.name: DailyConfigTest004
+ * @tc.desc: DailyConfig with missing Common node
+ * @tc.type: FUNC
+ * @tc.require: issueIC607P
+ */
+HWTEST_F(EventValidatorTest, DailyConfigTest004, TestSize.Level3)
+{
+    // covered chain functions: ParseCommonThreshold (comConfig == nullptr)
+    auto path = WriteDailyCfg("no_common.json", R"~({
+        "Beta": {"Custom": {"D1": {"E1": 11}}},
+        "Commercial": {"Custom": {"D1": {"E1": 11}}}
+    })~");
+    ASSERT_FALSE(path.empty());
+    DailyConfig config(path);
+    ASSERT_FALSE(config.IsValid());
+}
+
+/**
+ * @tc.name: DailyConfigTest005
+ * @tc.desc: DailyConfig with missing key in Common node
+ * @tc.type: FUNC
+ * @tc.require: issueIC607P
+ */
+HWTEST_F(EventValidatorTest, DailyConfigTest005, TestSize.Level3)
+{
+    // covered chain functions: ParseCommonThreshold (configValue < 0, key missing)
+    auto path = WriteDailyCfg("common_missing_key.json", R"~({
+        "Beta": {"Common": {"FAULT": 3}, "Custom": {"D1": {"E1": 11}}},
+        "Commercial": {"Common": {"FAULT": 3}, "Custom": {"D1": {"E1": 11}}}
+    })~");
+    ASSERT_FALSE(path.empty());
+    DailyConfig config(path);
+    ASSERT_FALSE(config.IsValid());
+}
+
+/**
+ * @tc.name: DailyConfigTest006
+ * @tc.desc: DailyConfig with negative value in Common node
+ * @tc.type: FUNC
+ * @tc.require: issueIC607P
+ */
+HWTEST_F(EventValidatorTest, DailyConfigTest006, TestSize.Level3)
+{
+    // covered chain functions: ParseCommonThreshold (configValue < 0, explicit negative)
+    auto path = WriteDailyCfg("common_negative.json", R"~({
+        "Beta": {"Common": {"FAULT": 3, "STATISTIC": 5, "SECURITY": -1, "BEHAVIOR": 9},
+                 "Custom": {"D1": {"E1": 11}}},
+        "Commercial": {"Common": {"FAULT": 3, "STATISTIC": 5, "SECURITY": -1, "BEHAVIOR": 9},
+                 "Custom": {"D1": {"E1": 11}}}
+    })~");
+    ASSERT_FALSE(path.empty());
+    DailyConfig config(path);
+    ASSERT_FALSE(config.IsValid());
+}
+
+/**
+ * @tc.name: DailyConfigTest007
+ * @tc.desc: DailyConfig with missing Custom node
+ * @tc.type: FUNC
+ * @tc.require: issueIC607P
+ */
+HWTEST_F(EventValidatorTest, DailyConfigTest007, TestSize.Level3)
+{
+    // covered chain functions: ParseCustomThreshold (customConfig == nullptr)
+    auto path = WriteDailyCfg("no_custom.json", R"~({
+        "Beta": {"Common": {"FAULT": 3, "STATISTIC": 5, "SECURITY": 7, "BEHAVIOR": 9}},
+        "Commercial": {"Common": {"FAULT": 3, "STATISTIC": 5, "SECURITY": 7, "BEHAVIOR": 9}}
+    })~");
+    ASSERT_FALSE(path.empty());
+    DailyConfig config(path);
+    ASSERT_FALSE(config.IsValid());
+}
+
+/**
+ * @tc.name: DailyConfigTest008
+ * @tc.desc: DailyConfig with non-object Custom entry and empty Custom node
+ * @tc.type: FUNC
+ * @tc.require: issueIC607P
+ */
+HWTEST_F(EventValidatorTest, DailyConfigTest008, TestSize.Level3)
+{
+    // covered chain functions: ParseThresholdOfDomain (cJSON_IsObject false),
+    // ParseCustomThreshold (empty custom, loop not entered)
+    auto path = WriteDailyCfg("custom_not_object.json", R"~({
+        "Beta": {"Common": {"FAULT": 3, "STATISTIC": 5, "SECURITY": 7, "BEHAVIOR": 9},
+                 "Custom": {"D1": 5}},
+        "Commercial": {"Common": {"FAULT": 3, "STATISTIC": 5, "SECURITY": 7, "BEHAVIOR": 9},
+                 "Custom": {"D1": 5}}
+    })~");
+    ASSERT_FALSE(path.empty());
+    DailyConfig invalidConfig(path);
+    ASSERT_FALSE(invalidConfig.IsValid());
+
+    auto emptyPath = WriteDailyCfg("custom_empty.json", R"~({
+        "Beta": {"Common": {"FAULT": 3, "STATISTIC": 5, "SECURITY": 7, "BEHAVIOR": 9}, "Custom": {}},
+        "Commercial": {"Common": {"FAULT": 3, "STATISTIC": 5, "SECURITY": 7, "BEHAVIOR": 9}, "Custom": {}}
+    })~");
+    ASSERT_FALSE(emptyPath.empty());
+    DailyConfig emptyCustom(emptyPath);
+    ASSERT_TRUE(emptyCustom.IsValid());
+    ASSERT_EQ(emptyCustom.GetThreshold("D1", "E1", 1), 3); // 1: FAULT type, common fallback
+}
+
+/**
+ * @tc.name: DailyConfigTest009
+ * @tc.desc: DailyConfig with negative value in Custom node
+ * @tc.type: FUNC
+ * @tc.require: issueIC607P
+ */
+HWTEST_F(EventValidatorTest, DailyConfigTest009, TestSize.Level3)
+{
+    // covered chain functions: ParseThresholdOfName (value < 0)
+    auto path = WriteDailyCfg("custom_negative.json", R"~({
+        "Beta": {"Common": {"FAULT": 3, "STATISTIC": 5, "SECURITY": 7, "BEHAVIOR": 9},
+                 "Custom": {"D1": {"E1": -3}}},
+        "Commercial": {"Common": {"FAULT": 3, "STATISTIC": 5, "SECURITY": 7, "BEHAVIOR": 9},
+                 "Custom": {"D1": {"E1": -3}}}
+    })~");
+    ASSERT_FALSE(path.empty());
+    DailyConfig config(path);
+    ASSERT_FALSE(config.IsValid());
 }

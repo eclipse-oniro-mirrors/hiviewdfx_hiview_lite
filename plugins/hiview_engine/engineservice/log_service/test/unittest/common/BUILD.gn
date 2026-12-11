@@ -99,10 +99,39 @@ unittest("LogFileManagerTest") {
   ]
 }
 
+# 补充未覆盖cpp用例（db/small/fault_log_pack_db_file.cpp：JSON文件存储的
+# Init建库/坏文件重建/Replace upsert链，含Load解析失败与非数组records重置分支）
+config("fault_log_pack_db_file_test_config") {
+  visibility = [ ":*" ]
+
+  include_dirs = [
+    ".",
+    "$hiview_plugin/hiview_engine/engineservice/common/include",
+    "$hiview_plugin/hiview_engine/engineservice/log_service/db/small",
+    "$hiview_plugin/hiview_engine/engineservice/log_service/include",
+    "$hiview_plugin/hiview_engine/utils/include",
+  ]
+}
+
+unittest("FaultLogPackDbFileTest") {
+  configs = [ ":fault_log_pack_db_file_test_config" ]
+
+  sources = [ "fault_log_pack_db_file_test.cpp" ]
+
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "$hiview_plugin/hiview_engine:hiview_engine_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//build/lite/config/component/cJSON:cjson_static",
+    "//third_party/jsoncpp:jsoncpp_static",
+  ]
+}
+
 group("unittest") {
   testonly = true
   deps = [
     ":EngineUtilsExtTest",
+    ":FaultLogPackDbFileTest",
     ":LogFileManagerTest",
     ":LogItemTest",
     ":TarFileParserTest",

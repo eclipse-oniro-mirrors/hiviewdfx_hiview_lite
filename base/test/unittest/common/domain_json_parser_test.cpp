@@ -35,15 +35,81 @@ void RemoveConfigVerFile()
 {
     FileUtil::RemoveFile("/data/system/hiview/unzip_configs/sys_event_def/hiview_config_version");
 }
+
+// 恢复被测试覆盖的板上系统 def 状态：本测试将小 def rename 成
+// /data/system/hiview/hisysevent.def（cloud 位置）并删除 unzip 版本文件，
+// 会使后续消费者（EventValidator 等测试）解析到残缺 def。每用例结束必须还原。
+void RestoreDefFile()
+{
+    FileUtil::CopyFile("/system/etc/hiview/hisysevent.def", "/data/system/hiview/hisysevent.def");
+    FileUtil::RemoveFile("/data/system/hiview/unzip_configs/sys_event_def/hisysevent.def");
+    RemoveConfigVerFile();
+    FileUtil::RemoveFile("/data/system/hiview/hisysevent_normal.def");
+    FileUtil::RemoveFile("/data/system/hiview/hisysevent_invalid.def");
+    FileUtil::RemoveFile("/data/system/hiview/hisysevent_update.def");
+    FileUtil::RemoveFile("/data/system/hiview/hisysevent_with_collect.def");
+    FileUtil::RemoveFile("/data/system/hiview/hiview_config_version");
 }
 
-void DomainJsonParserTest::SetUpTestCase() {}
+// 测试 def 资源（test/resource/config/hisysevent_*.def）不会被部署到板上，
+// 且 RestoreDefFile 会删除残留，测试必须自包含生成所需的小 def 文件。
+void PrepareDefFiles()
+{
+    FileUtil::ForceCreateDirectory("/data/system/hiview/");
+        FileUtil::SaveStringToFile("/data/system/hiview/hiview_config_version", "99999999.9999");
+    FileUtil::SaveStringToFile("/data/system/hiview/hisysevent_normal.def", R"({
+    "FIRST_TEST_DOMAIN": {
+        "FIRST_TEST_NAME": {
+            "__BASE": {
+                "type": "BEHAVIOR",
+                "level": "CRITICAL",
+                "tag": "FIRST_TEST_CASE",
+                "desc": "test",
+                "privacy": 1,
+                "preserve": false
+            },
+            "FIRST_TEST_PARAM": {
+                "type": "INT32",
+                "desc": "param1",
+                "privacy": 1
+            }
+        }
+    },
+    "SECOND_TEST_DOMAIN": {
+        "SECOND_TEST_NAME": {
+            "__BASE": {
+                "type": "FAULT",
+                "level": "CRITICAL",
+                "tag": "SECOND_TEST_CASE",
+                "desc": "test"
+            },
+            "SECOND_TEST_PARAM": {
+                "type": "INT32",
+                "desc": "second_param"
+            }
+        }
+    }
+})");
+}
+}
+
+void DomainJsonParserTest::SetUpTestCase()
+{
+    PrepareDefFiles();
+}
 
 void DomainJsonParserTest::TearDownTestCase() {}
 
-void DomainJsonParserTest::SetUp() {}
+void DomainJsonParserTest::SetUp()
+{
+    // 每用例重建: TearDown 的 RestoreDefFile 会删除测试小 def
+    PrepareDefFiles();
+}
 
-void DomainJsonParserTest::TearDown() {}
+void DomainJsonParserTest::TearDown()
+{
+    RestoreDefFile();
+}
 
 /**
  * @tc.name: DomainJsonParserTest001

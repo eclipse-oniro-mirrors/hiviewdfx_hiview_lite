@@ -913,5 +913,86 @@ HWTEST_F(EventRawEncodedTest, RawDataBuilderTest002, testing::ext::TestSize.Leve
     ASSERT_TRUE(builder->IsBaseInfo("domain_")); // test value
     ASSERT_TRUE(!builder->IsBaseInfo("TEST_KEY")); // test value
 }
+
+/**
+ * @tc.name: DecodedParamBoolAndCharTest001
+ * @tc.desc: Test decode branches of UnsignedVarint/SignedVarint DecodedParam with bool/char values
+ * @tc.type: FUNC
+ */
+HWTEST_F(EventRawEncodedTest, DecodedParamBoolAndCharTest001, testing::ext::TestSize.Level3)
+{
+    RawData data;
+    size_t decodedOffset = 0;
+    int64_t signedVal = -50; // test value
+    RawDataEncoder::SignedVarintEncoded(data, EncodeType::VARINT, signedVal);
+    auto signedParam = std::make_shared<SignedVarintDecodedParam>(data.GetData(), MAX_LEN, decodedOffset,
+        TEST_KEY);
+    ASSERT_TRUE(signedParam != nullptr);
+    std::shared_ptr<DecodedParam> param1 = signedParam;
+    ASSERT_EQ(param1->GetKey(), TEST_KEY);
+    ASSERT_TRUE(param1->DecodeValue());
+    int64_t destInt = 0;
+    ASSERT_TRUE(param1->AsInt64(destInt));
+    ASSERT_EQ(destInt, signedVal);
+    double destDouble = 0.0;
+    // SignedVarintDecodedParam 实测不支持 AsDouble/AsString(仅 String/Float 型支持)
+    ASSERT_FALSE(param1->AsDouble(destDouble));
+    std::string destStr;
+    ASSERT_FALSE(param1->AsString(destStr));
+
+    RawData data2;
+    size_t decodedOffset2 = 0;
+    uint64_t unsignedVal = 66; // test value
+    RawDataEncoder::UnsignedVarintEncoded(data2, EncodeType::VARINT, unsignedVal);
+    auto unsignedParam = std::make_shared<UnsignedVarintDecodedParam>(data2.GetData(), MAX_LEN, decodedOffset2,
+        TEST_KEY);
+    ASSERT_TRUE(unsignedParam != nullptr);
+    std::shared_ptr<DecodedParam> param2 = unsignedParam;
+    ASSERT_TRUE(param2->DecodeValue());
+    uint64_t destUint = 0;
+    ASSERT_TRUE(param2->AsUint64(destUint));
+    ASSERT_EQ(destUint, unsignedVal);
+    ASSERT_TRUE(!param2->AsInt64(destInt));
+}
+
+/**
+ * @tc.name: DecodedParamStringTest001
+ * @tc.desc: Test decode branches of StringDecodedParam and StringDecodedArrayParam
+ * @tc.type: FUNC
+ */
+HWTEST_F(EventRawEncodedTest, DecodedParamStringTest001, testing::ext::TestSize.Level3)
+{
+    RawData data;
+    size_t decodedOffset = 0;
+    std::string val = "decoded_str"; // test value
+    RawDataEncoder::StringValueEncoded(data, val);
+    auto strParam = std::make_shared<StringDecodedParam>(data.GetData(), MAX_LEN, decodedOffset, TEST_KEY);
+    ASSERT_TRUE(strParam != nullptr);
+    std::shared_ptr<DecodedParam> param = strParam;
+    ASSERT_TRUE(param->DecodeValue());
+    std::string destStr;
+    ASSERT_TRUE(param->AsString(destStr));
+    ASSERT_EQ(destStr, val);
+    int64_t destInt = 0;
+    ASSERT_TRUE(!param->AsInt64(destInt));
+    std::vector<std::string> destVec;
+    ASSERT_TRUE(!param->AsStringVec(destVec));
+
+    // string array
+    RawData data2;
+    size_t decodedOffset2 = 0;
+    std::vector<std::string> vals = {"aa", "bb"}; // test value
+    RawDataEncoder::UnsignedVarintEncoded(data2, EncodeType::LENGTH_DELIMITED, vals.size());
+    for (auto item : vals) {
+        RawDataEncoder::StringValueEncoded(data2, item);
+    }
+    auto arrParam = std::make_shared<StringDecodedArrayParam>(data2.GetData(), MAX_LEN, decodedOffset2, TEST_KEY);
+    ASSERT_TRUE(arrParam != nullptr);
+    std::shared_ptr<DecodedParam> arrDecoded = arrParam;
+    ASSERT_TRUE(arrDecoded->DecodeValue());
+    std::vector<std::string> arrDest;
+    ASSERT_TRUE(arrDecoded->AsStringVec(arrDest));
+    ASSERT_EQ(arrDest.size(), vals.size());
+}
 } // namespace HiviewDFX
 } // namespace OHOS

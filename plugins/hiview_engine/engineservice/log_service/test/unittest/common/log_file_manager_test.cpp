@@ -186,3 +186,35 @@ HWTEST_F(LogFileManagerTest, LogFileManagerDeleteFilterTest001, testing::ext::Te
     manager.FilterLogFileList(packMap);
     ASSERT_EQ(packMap["id"].size(), 3UL); // 3: filter keeps all entries
 }
+
+
+/**
+ * @tc.name: LogFileManagerApiTest002
+ * @tc.desc: Test manager public interfaces with empty/invalid inputs
+ * @tc.type: FUNC
+ */
+HWTEST_F(LogFileManagerTest, LogFileManagerApiTest002, testing::ext::TestSize.Level3)
+{
+    LogFileManager manager(false);
+    ASSERT_EQ(manager.GetConfigDir(), "/system/etc/hiview/");
+    ASSERT_FALSE(manager.GetMaintainFilePath().empty());
+    // empty id list quota and switch
+    auto quota = manager.GetMaxQuota(LOG_BUSINESS_TYPE_BETACLUB, {});
+    ASSERT_TRUE(quota.empty());
+    std::unordered_map<std::string, std::list<SwitchAttributes>> switchItemsMap;
+    ASSERT_TRUE(manager.GetSwitchList({}, switchItemsMap)); // 空输入恒成功
+    // items from unknown domain
+    std::list<LogItemPtr> logItems;
+    manager.GetLogItems(LOG_BUSINESS_TYPE_UNKNOWN, "NOT_EXIST_DOMAIN", "NOT_EXIST_EVENT", logItems);
+    ASSERT_TRUE(logItems.empty());
+    // delete / filter empty lists (declare first to avoid overload ambiguity)
+    std::list<LogPackUnit> emptyPackList;
+    manager.DeleteFiles(emptyPackList);
+    manager.FilterLogFileList(emptyPackList);
+    std::unordered_map<std::string, std::list<LogPackUnit>> emptyPackMap;
+    manager.FilterLogFileList(emptyPackMap);
+    // maintain record and clean
+    manager.RecordMaintainInfo("api-test-desc", {"content1", "content2"});
+    SUCCEED();
+}
+

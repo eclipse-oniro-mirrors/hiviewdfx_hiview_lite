@@ -69,5 +69,6 @@ HWTEST_F(SysEventDatabaseTest, EventDatabaseTest001, testing::ext::TestSize.Leve
     ASSERT_EQ(EventStore::SysEventDatabase::GetInstance().Insert(sysEvent), 0);
     EventStore::SysEventDatabase::GetInstance().Clear();
 }
+
 } // namespace HiviewDFX
 } // namespace OHOS

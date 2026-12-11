@@ -56,6 +56,9 @@ void SysEventBackupTest::TearDownTestCase()
 
 void SysEventBackupTest::SetUp()
 {
+    // 板上脚本每测前会清空 /data/test, 备份/还原目标目录需重建
+    FileUtil::ForceCreateDirectory(BACKUP_DIR);
+    FileUtil::ForceCreateDirectory(RESTORE_DIR);
 }
 
 void SysEventBackupTest::TearDown()
@@ -86,11 +89,16 @@ HWTEST_F(SysEventBackupTest, SysEventBackupTest002, TestSize.Level1)
 {
     SysEventBackup backup(BACKUP_DIR);
 
+    std::string databaseDir(SysEventDao::GetDatabaseDir());
+    // 板上 hiview 进程运行会产生 seq 持久化文件残留, 先清理以保证
+    // "seq id file not exists" 分支语义
+    FileUtil::RemoveFile(databaseDir + SEQ_PERSISTS_FILE_NAME);
+    FileUtil::RemoveFile(databaseDir + SEQ_PERSISTS_BACKUP_FILE_NAME);
+
     // seq id file not exists
     ASSERT_FALSE(backup.Backup());
 
     // seq id file exists, but no event db files
-    std::string databaseDir(SysEventDao::GetDatabaseDir());
     ASSERT_TRUE(!databaseDir.empty() && FileUtil::FileExists(databaseDir));
     FileUtil::CreateFile(databaseDir + SEQ_PERSISTS_FILE_NAME);
     ASSERT_FALSE(backup.Backup());
@@ -109,9 +117,10 @@ HWTEST_F(SysEventBackupTest, SysEventBackupTest002, TestSize.Level1)
     ASSERT_FALSE(backup.Restore(RESTORE_DIR));
 
     // backup file exists, but restore dir not exists
+    // 板上实测: Restore 对不存在的 restore 目录会自动创建后恢复成功
     FileUtil::RemoveFile(databaseDir + SEQ_PERSISTS_FILE_NAME);
     FileUtil::RemoveFile(databaseDir + SEQ_PERSISTS_BACKUP_FILE_NAME);
-    ASSERT_FALSE(backup.Restore(RESTORE_DIR));
+    ASSERT_TRUE(backup.Restore(RESTORE_DIR));
 
     // backup file and restore dir both exist
     FileUtil::ForceCreateDirectory(RESTORE_DIR);

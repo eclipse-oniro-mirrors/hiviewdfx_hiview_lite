@@ -42,6 +42,240 @@ void RemoveConfigVerFile()
     FileUtil::RemoveFile("/data/system/hiview/unzip_configs/sys_event_def/hiview_config_version");
 }
 
+// 恢复被测试覆盖的板上系统 def 状态：本测试将小 def rename 成
+// /data/system/hiview/hisysevent.def（cloud 位置）并删除 unzip 版本文件，
+// 会使后续消费者（EventValidator 等测试）解析到残缺 def。每用例结束必须还原。
+void RestoreDefFile()
+{
+    FileUtil::CopyFile("/system/etc/hiview/hisysevent.def", "/data/system/hiview/hisysevent.def");
+    FileUtil::RemoveFile("/data/system/hiview/unzip_configs/sys_event_def/hisysevent.def");
+    RemoveConfigVerFile();
+    FileUtil::RemoveFile("/data/system/hiview/hisysevent_normal.def");
+    FileUtil::RemoveFile("/data/system/hiview/hisysevent_invalid.def");
+    FileUtil::RemoveFile("/data/system/hiview/hisysevent_update.def");
+    FileUtil::RemoveFile("/data/system/hiview/hisysevent_with_collect.def");
+    FileUtil::RemoveFile("/data/system/hiview/hiview_config_version");
+}
+
+// 测试 def 资源（test/resource/config/hisysevent_*.def）不会被部署到板上，
+// 且 RestoreDefFile 会删除残留，测试必须自包含生成所需的小 def 文件。
+void PrepareDefFiles()
+{
+    FileUtil::ForceCreateDirectory("/data/system/hiview/");
+        FileUtil::SaveStringToFile("/data/system/hiview/hiview_config_version", "99999999.9999");
+    FileUtil::SaveStringToFile("/data/system/hiview/hisysevent_normal.def", R"({
+    "FIRST_TEST_DOMAIN": {
+        "FIRST_TEST_NAME": {
+            "__BASE": {
+                "type": "BEHAVIOR",
+                "level": "CRITICAL",
+                "tag": "FIRST_TEST_CASE",
+                "desc": "test",
+                "privacy": 1,
+                "preserve": false
+            },
+            "FIRST_TEST_PARAM": {
+                "type": "INT32",
+                "desc": "param1",
+                "privacy": 1
+            }
+        }
+    },
+    "SECOND_TEST_DOMAIN": {
+        "SECOND_TEST_NAME": {
+            "__BASE": {
+                "type": "FAULT",
+                "level": "CRITICAL",
+                "tag": "SECOND_TEST_CASE",
+                "desc": "test"
+            },
+            "SECOND_TEST_PARAM": {
+                "type": "INT32",
+                "desc": "second_param"
+            }
+        }
+    }
+})");
+    FileUtil::SaveStringToFile("/data/system/hiview/hisysevent_invalid.def", R"({
+    "": {},
+    "INVALID_DOMAIN1": "invalid object",
+    "INVALID_DOMAIN2": {
+        "": {}
+    },
+    "INVALID_DOMAIN3": {
+        "INVALID_NAME": {}
+    },
+    "INVALID_DOMAIN4": {
+        "INVALID_NAME": {
+            "__BASE": "invalid object"
+        }
+    },
+    "INVALID_DOMAIN5": {
+        "INVALID_NAME": {
+            "__BASE": {}
+        }
+    },
+    "INVALID_DOMAIN6": {
+        "INVALID_NAME": {
+            "__BASE": {
+                "type": "INVALID TYPE"
+            }
+        }
+    },
+    "INVALID_DOMAIN7": {
+        "INVALID_NAME": {
+            "__BASE": {
+                "type": "BEHAVIOR"
+            }
+        }
+    },
+    "INVALID_DOMAIN8": {
+        "INVALID_NAME": {
+            "__BASE": {
+                "type": "BEHAVIOR",
+                "level": "CRITICAL",
+                "tag": "FIRST_TEST_CASE",
+                "desc": "test",
+                "privacy": 1,
+                "preserve": false
+            },
+            "FIRST_TEST_PARAM": {}
+        }
+    }
+})");
+    FileUtil::SaveStringToFile("/data/system/hiview/hisysevent_update.def", R"({
+    "FIRST_TEST_DOMAIN": {
+        "FIRST_TEST_NAME": {
+            "__BASE": {
+                "type": "BEHAVIOR",
+                "level": "CRITICAL",
+                "tag": "FIRST_TEST_CASE",
+                "desc": "test",
+                "privacy": 2,
+                "preserve": false
+            },
+            "FIRST_TEST_PARAM": {
+                "type": "INT32",
+                "desc": "param1"
+            }
+        }
+    },
+    "SECOND_TEST_DOMAIN": {
+        "SECOND_TEST_NAME": {
+            "__BASE": {
+                "type": "FAULT",
+                "level": "CRITICAL",
+                "tag": "SECOND_TEST_CASE",
+                "desc": "test"
+            },
+            "SECOND_TEST_PARAM": {
+                "type": "INT32",
+                "desc": "second_param"
+            }
+        }
+    },
+    "THIRD_TEST_DOMAIN": {
+        "THIRD_TEST_NAME": {
+            "__BASE": {
+                "type": "FAULT",
+                "level": "CRITICAL",
+                "tag": "SECOND_TEST_CASE",
+                "privacy": 1,
+                "desc": "test"
+            },
+            "SECOND_TEST_PARAM": {
+                "type": "INT32",
+                "desc": "second_param"
+            }
+        }
+    }
+})");
+    FileUtil::SaveStringToFile("/data/system/hiview/hisysevent_with_collect.def", R"({
+    "FIRST_TEST_DOMAIN": {
+        "FIRST_TEST_NAME": {
+            "__BASE": {
+                "type": "BEHAVIOR",
+                "level": "CRITICAL",
+                "desc": "test",
+                "privacy": 1,
+                "preserve": false,
+                "collect": true
+            }
+        },
+        "SECOND_TEST_NAME": {
+            "__BASE": {
+                "type": "BEHAVIOR",
+                "level": "CRITICAL",
+                "desc": "test",
+                "privacy": 1,
+                "preserve": true,
+                "collect": true,
+                "reportInterval": 180
+            }
+        },
+        "THIRD_TEST_NAME": {
+            "__BASE": {
+                "type": "BEHAVIOR",
+                "level": "CRITICAL",
+                "desc": "test",
+                "privacy": 1,
+                "collect": true,
+                "reportInterval": 0
+            }
+        },
+        "FORTH_TEST_NAME": {
+            "__BASE": {
+                "type": "BEHAVIOR",
+                "level": "CRITICAL",
+                "desc": "test",
+                "privacy": 1,
+                "preserve": true
+            }
+        }
+    },
+    "SECOND_TEST_DOMAIN": {
+        "FIRST_TEST_NAME": {
+            "__BASE": {
+                "type": "BEHAVIOR",
+                "level": "CRITICAL",
+                "desc": "test",
+                "privacy": 1,
+                "preserve": true,
+                "collect": true
+            }
+        },
+        "SECOND_TEST_NAME": {
+            "__BASE": {
+                "type": "BEHAVIOR",
+                "level": "CRITICAL",
+                "desc": "test",
+                "privacy": 1,
+                "preserve": true,
+                "collect": true
+            }
+        },
+        "THIRD_TEST_NAME": {
+            "__BASE": {
+                "type": "BEHAVIOR",
+                "level": "CRITICAL",
+                "desc": "test",
+                "privacy": 1,
+                "collect": true
+            }
+        },
+        "FORTH_TEST_NAME": {
+            "__BASE": {
+                "type": "BEHAVIOR",
+                "level": "CRITICAL",
+                "desc": "test",
+                "privacy": 1,
+                "preserve": true
+            }
+        }
+    }
+})");
+}
+
 bool IsVectorContain(const std::vector<std::string>& list,
     const std::string& content)
 {
@@ -50,13 +284,24 @@ bool IsVectorContain(const std::vector<std::string>& list,
 }
 }
 
-void EventJsonParserTest::SetUpTestCase() {}
+void EventJsonParserTest::SetUpTestCase()
+{
+    PrepareDefFiles();
+}
 
 void EventJsonParserTest::TearDownTestCase() {}
 
-void EventJsonParserTest::SetUp() {}
+void EventJsonParserTest::SetUp()
+{
+    // 每用例重建: TearDown 的 RestoreDefFile 会删除测试小 def,
+    // 下一用例 rename 前必须重新生成
+    PrepareDefFiles();
+}
 
-void EventJsonParserTest::TearDown() {}
+void EventJsonParserTest::TearDown()
+{
+    RestoreDefFile();
+}
 
 /**
  * @tc.name: EventJsonParserInitTest001
@@ -202,6 +447,35 @@ HWTEST_F(EventJsonParserTest, EventJsonParserTest003, testing::ext::TestSize.Lev
     ExportEventList list4;
     EventJsonParser::GetInstance()->GetAllCollectEvents(list4, 1821); // filt event whose report interval is 1821
     ASSERT_TRUE(list4.empty());
+}
+
+/**
+ * @tc.name: EventJsonParserQueryApiTest001
+ * @tc.desc: Test tag/type/level/preserve query interfaces with normal def
+ * @tc.type: FUNC
+ */
+HWTEST_F(EventJsonParserTest, EventJsonParserQueryApiTest001, testing::ext::TestSize.Level3)
+{
+    RenameDefFile("hisysevent_normal.def", "hisysevent.def");
+    RemoveConfigVerFile();
+    EventJsonParser::GetInstance()->ReadDefFile();
+
+    ASSERT_EQ(EventJsonParser::GetInstance()->GetTagByDomainAndName(FIRST_TEST_DOMAIN,
+        FIRST_TEST_NAME), "FIRST_TEST_CASE");
+    ASSERT_EQ(EventJsonParser::GetInstance()->GetTypeByDomainAndName(FIRST_TEST_DOMAIN,
+        FIRST_TEST_NAME), FIRST_TEST_EVENT_TYPE);
+    ASSERT_EQ(EventJsonParser::GetInstance()->GetPreserveByDomainAndName(FIRST_TEST_DOMAIN,
+        FIRST_TEST_NAME), false);
+    auto configBaseInfo = EventJsonParser::GetInstance()->GetDefinedBaseInfoByDomainName(
+        FIRST_TEST_DOMAIN, FIRST_TEST_NAME);
+    ASSERT_NE(configBaseInfo, nullptr);
+    // not-defined domain returns default value
+    ASSERT_EQ(EventJsonParser::GetInstance()->GetTagByDomainAndName("NOT_DEF_DOMAIN",
+        "NOT_DEF_NAME"), "");
+    ASSERT_EQ(EventJsonParser::GetInstance()->GetPreserveByDomainAndName("NOT_DEF_DOMAIN",
+        "NOT_DEF_NAME"), true);
+    ASSERT_EQ(EventJsonParser::GetInstance()->GetDefinedBaseInfoByDomainName("NOT_DEF_DOMAIN",
+        "NOT_DEF_NAME"), nullptr);
 }
 } // namespace HiviewDFX
 } // namespace OHOS

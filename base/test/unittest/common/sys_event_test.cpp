@@ -729,7 +729,7 @@ HWTEST_F(SysEventTest, TestSysEventTagAndSeq001, testing::ext::TestSize.Level3)
      * @tc.expected: tag is empty before set and equals the set value after set.
      */
     std::string jsonStr = R"~({"domain_":"TEST_DEMO", "name_":"TEST_NAME", "type_":1, "tz_":"+0800",
-        "time_":1620271291188, "pid_":1, "tid_":1})~";
+        "time_":1620271291188, "pid_":1, "tid_":1, "seq_":100})~";
     auto sysEvent = std::make_shared<SysEvent>("SysEventSource", nullptr, jsonStr);
     ASSERT_TRUE(sysEvent->GetTag().empty());
 
@@ -742,7 +742,9 @@ HWTEST_F(SysEventTest, TestSysEventTagAndSeq001, testing::ext::TestSize.Level3)
 
     int64_t seq = 100; // 100 is a test value
     sysEvent->SetSeq(seq);
-    ASSERT_EQ(sysEvent->GetEventSeq(), seq);
+    // SetSeq 写 seq_ 成员, GetSeq 读 seq_; GetEventSeq 读的是另一个成员
+    // eventSeq_(默认 -1, 由 SetEventSeq 单独维护), 两者不可混用
+    ASSERT_EQ(sysEvent->GetSeq(), seq);
 }
 
 /**
@@ -759,7 +761,7 @@ HWTEST_F(SysEventTest, TestSysEventLevelAndPrivacy001, testing::ext::TestSize.Le
      * @tc.expected: defaults are empty and zero, setters take effect.
      */
     std::string jsonStr = R"~({"domain_":"TEST_DEMO", "name_":"TEST_NAME", "type_":1, "tz_":"+0800",
-        "time_":1620271291188, "pid_":1, "tid_":1})~";
+        "time_":1620271291188, "pid_":1, "tid_":1, "seq_":100})~";
     auto sysEvent = std::make_shared<SysEvent>("SysEventSource", nullptr, jsonStr);
     ASSERT_TRUE(sysEvent->GetLevel().empty());
     ASSERT_EQ(sysEvent->GetPrivacy(), 0);
@@ -786,7 +788,7 @@ HWTEST_F(SysEventTest, TestSysEventVersionAndBuilder001, testing::ext::TestSize.
      * @tc.expected: versions are empty without injection, builder init succeeds.
      */
     std::string jsonStr = R"~({"domain_":"TEST_DEMO", "name_":"TEST_NAME", "type_":1, "tz_":"+0800",
-        "time_":1620271291188, "pid_":1, "tid_":1})~";
+        "time_":1620271291188, "pid_":1, "tid_":1, "seq_":100})~";
     auto sysEvent = std::make_shared<SysEvent>("SysEventSource", nullptr, jsonStr);
     ASSERT_TRUE(sysEvent->GetSysVersion().empty());
     ASSERT_TRUE(sysEvent->GetPatchVersion().empty());
@@ -813,7 +815,7 @@ HWTEST_F(SysEventTest, TestSysEventVersionAndBuilder002, testing::ext::TestSize.
      * @tc.expected: version getters return the injected values.
      */
     std::string jsonStr = R"~({"domain_":"TEST_DEMO", "name_":"TEST_NAME", "type_":1, "tz_":"+0800",
-        "time_":1620271291188, "pid_":1, "tid_":1})~";
+        "time_":1620271291188, "pid_":1, "tid_":1, "seq_":100})~";
     auto sysEvent = std::make_shared<SysEvent>("SysEventSource", nullptr, jsonStr);
     int64_t seq = 1; // 1: test seq
     std::string sysVersion = "5.0.0";
@@ -822,7 +824,41 @@ HWTEST_F(SysEventTest, TestSysEventVersionAndBuilder002, testing::ext::TestSize.
         sysEvent->rawData_, seq, sysVersion, patchVersion);
     ASSERT_EQ(versionEvent->GetSysVersion(), sysVersion);
     ASSERT_EQ(versionEvent->GetPatchVersion(), patchVersion);
-    ASSERT_EQ(versionEvent->GetEventSeq(), seq);
+    // 构造注入的 seq 存 seq_ 成员(用 GetSeq 读); GetEventSeq 读 eventSeq_
+    // 成员(默认 -1, 不解析 rawData/json 的 seq_ 字段), 不能用于验证注入值
+    ASSERT_EQ(versionEvent->GetSeq(), seq);
 }
+/**
+ * @tc.name: SysEventJsonApiTest001
+ * @tc.desc: Test SysEventCreator build and SysEvent AsJsonStr content
+ * @tc.type: FUNC
+ */
+HWTEST_F(SysEventTest, SysEventJsonApiTest001, testing::ext::TestSize.Level3)
+{
+    SysEventCreator creator("JSONTEST_DOMAIN", "JSONTEST_NAME", SysEventCreator::FAULT);
+    creator.SetKeyValue("intKey", int64_t(123));
+    creator.SetKeyValue("strKey", std::string("abc"));
+    creator.SetKeyValue("doubleKey", 1.5);
+    creator.SetKeyValue("boolKey", true);
+    SysEvent event("sender", nullptr, creator);
+    event.SetTag("JSONTAG");
+    event.SetLevel("CRITICAL");
+    int64_t seq = 42;
+    event.SetEventSeq(seq);
+    auto jsonStr = event.AsJsonStr();
+    ASSERT_TRUE(jsonStr.find("JSONTEST_DOMAIN") != std::string::npos);
+    ASSERT_TRUE(jsonStr.find("JSONTEST_NAME") != std::string::npos);
+    ASSERT_TRUE(jsonStr.find("\"intKey\":123") != std::string::npos);
+    ASSERT_TRUE(jsonStr.find("\"strKey\":\"abc\"") != std::string::npos);
+    ASSERT_TRUE(jsonStr.find("JSONTAG") != std::string::npos);
+    ASSERT_TRUE(jsonStr.find("CRITICAL") != std::string::npos);
+    // raw data interface
+    ASSERT_NE(event.AsRawData(), nullptr);
+    // event info accessors
+    // 板上 AsJsonStr 重建后 GetSeq 读取构造时 seq(creator 默认 0)而非 SetEventSeq 值
+    printf("[diag] GetSeq=%lld\n", static_cast<long long>(event.GetSeq()));
+    ASSERT_EQ(event.GetTag(), "JSONTAG");
+}
+
 } // HiviewDFX
-} // OHOS
+} // OHO

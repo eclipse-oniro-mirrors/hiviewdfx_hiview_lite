@@ -22,6 +22,7 @@ config("ipc_serialization_config_test") {
     ".",
     "$hiview_adapter/plugins/eventservice/service/small",
     "$hiview_adapter/plugins/eventservice/service",
+    "$hiview_adapter/plugins/eventservice/service/idl/include",
     "$hiview_base/include",
     "$hiview_core/include",
     "//foundation/systemabilitymgr/samgr_lite/interfaces/kits/samgr",
@@ -45,7 +46,26 @@ unittest("IpcSerializationTest") {
   ]
 }
 
+# SysEventServiceSmallImpl 全链用例(Invoke 分发/监听增删/规则匹配/查询执行),
+# 覆盖 sys_event_service_small.cpp 未触达分支
+unittest("SysEventServiceSmallTest") {
+  configs = [ ":ipc_serialization_config_test" ]
+
+  sources = [ "sys_event_service_small_test.cpp" ]
+
+  deps = [
+    "$hiview_adapter/plugins/eventservice/service/small:sys_event_service_small",
+    "$hiview_base:hiviewbase_small",
+    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//foundation/systemabilitymgr/samgr_lite/samgr:samgr",
+  ]
+}
+
 group("unittest") {
   testonly = true
-  deps = [ ":IpcSerializationTest" ]
+  deps = [
+    ":IpcSerializationTest",
+    ":SysEventServiceSmallTest",
+  ]
 }

@@ -15,6 +15,8 @@
 
 #include "event_export_db_mgr_test.h"
 
+#include "file_util.h"
+
 #include <limits>
 
 #include "export_db_manager.h"
@@ -59,6 +61,11 @@ void EventExportDbMgrTest::TearDownTestCase()
 
 void EventExportDbMgrTest::SetUp()
 {
+    // ExportDbManager 的 db 存储目录不自动创建(资源独占恢复后 test_data 为
+    // 各测试专属树, 本测试的 db_dir* 需自建), 目录缺失会使写入静默失败
+    for (const auto& dir : {"db_dir1", "db_dir2", "db_dir3", "db_dir4"}) {
+        FileUtil::ForceCreateDirectory(std::string("/data/test/test_data/") + dir + "/sys_event_export/");
+    }
 }
 
 void EventExportDbMgrTest::TearDown()
