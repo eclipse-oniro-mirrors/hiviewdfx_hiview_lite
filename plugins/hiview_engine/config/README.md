@@ -15,7 +15,7 @@ hiview_lite 采用 lite 构建（无 `ohos_prebuilt_etc`），以下配置均由
 | listener_rule | `/system/etc/hiview/listener_rule/FaultLogPackPlugin` | `core/hiview_platform.cpp:458 InitPlugin` | SYS_EVENT FAULT 事件分发规则（DispatchRuleParser 解析） |
 | fault.tar + fault.json | `/system/etc/hiview/fault.tar` `/system/etc/hiview/fault.json` | `LogFileManager::GetLogItems` | 故障采集模板配置（TarFileParser 解析） |
 | 云配置版本 | `/data/system/hiview/hiview_config_version` | `LogFileManager::InitConfigPath` | 可选，云端配置更新后版本更大则用 `/data/system/hiview/` |
-| 打包目录 | `/data/log/logpack/temp/` | `EngineUtils::GetLogPackTempDir` | 由 hiview.cfg 创建（见 §4） |
+| 打包目录 | `/data/log/logpack/temp/` | `EngineUtils::GetLogPackTempDir` | 由产品 init cfg 创建（见 §5） |
 | 打包记录库 | `/data/log/hiview/log_service/fault_log_pack_*.json` | `FaultLogPackDatabaseHelper` | JSON 文件存储（RDB→JSON 适配） |
 
 ## 2. plugin_config 装配
@@ -88,9 +88,9 @@ python3 config/gen_fault_log_pack_config.py config/fault
 - 安装：`fault.tar` + `fault.json` 到 `/system/etc/hiview/`（`LogFileManager::InitConfigPath` 的
   `SYSTEM_ETC_DIR_NAME`）。
 
-## 5. 目录/目录权限（hiview.cfg）
+## 5. 目录/目录权限（init cfg）
 
-`service/config/hiview.cfg` 的 `services:hiview` jobs 需补充故障打包目录（产品侧安装）：
+故障打包目录由产品 init cfg（`vendor/hisilicon/hispark_taurus_linux/init_configs/init_linux_3516dv300_openharmony_{debug,release}.cfg` 的 init job）创建：
 
 ```
 mkdir /data/log/logpack 0775 system log

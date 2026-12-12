@@ -29,8 +29,8 @@ static_library("log_store_small") {
   public_configs = [ ":log_store_config" ]
 
   sources = [
-    "log_file.cpp",
-    "log_store_ex.cpp",
+    "src/log_file.cpp",
+    "src/log_store_ex.cpp",
   ]
 
   deps = [

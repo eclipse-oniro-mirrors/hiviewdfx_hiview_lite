@@ -24,15 +24,11 @@ config("hiview_core_config") {
     "$hiview_root/include",
   ]
   cflags_cc = [ "-D__HIVIEW_OHOS__" ]
-
-  if (hiview_small_param_update_enable) {
-    defines = [ "PARAM_UPDATE_ENABLE" ]
-  }
 }
 
 # small设备：hiview核心（替代standard ohos_source_set hiview_core）
 # 裁剪说明：
-#   - param_update默认裁剪（hiview_small_param_update_enable=false，设计文档4.5.4），
+#   - param_update永久裁剪（core/param_update目录已删除，设计文档4.5.4），
 #     去掉ability_base/common_event_service/init/samgr/openssl依赖
 #   - ability_base:base/want、common_event_service:cesfwk_innerkits -> 去掉
 #   - c_utils/ffrt -> 去掉
@@ -44,10 +40,10 @@ static_library("hiview_core_small") {
   public_configs = [ ":hiview_core_config" ]
 
   sources = [
-    "bundle_config/plugin_bundle_config.cpp",
-    "hiview_platform.cpp",
-    "plugin_bundle.cpp",
-    "plugin_config.cpp",
+    "bundle_config/src/plugin_bundle_config.cpp",
+    "src/hiview_platform.cpp",
+    "src/plugin_bundle.cpp",
+    "src/plugin_config.cpp",
   ]
 
   deps = [
@@ -55,8 +51,8 @@ static_library("hiview_core_small") {
     "platform_config:hiviewplatform_config_small",
   ]
 
-  # 说明：param_update（云端配置更新）在small设备永久裁剪（设计文档4.5.4），
-  # 不提供small编译目标，core/param_update仅保留standard侧代码。
+  # 说明：param_update（云端配置更新）已随core/param_update目录删除（small永久裁剪，
+  # 设计文档4.5.4）。
 
   public_deps = [
     "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits/hisysevent:libhisysevent",

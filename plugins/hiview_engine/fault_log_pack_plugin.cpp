@@ -152,7 +152,11 @@ void FaultLogPackPlugin::OnLoad()
     ThresholdGuard::GetInstance().Init();
     FileUtil::ForceRemoveDirectory(EngineUtils::GetLogPackTempDir(), false);
     RenameTempCaptureLog();
-    ffrtQueue_.reset(new ffrt::queue("dft_engine_log_svc"));
+    {
+        std::lock_guard<std::mutex> lock(queueMtx_);
+        queueStopped_ = false;
+        worker_ = std::thread([this] { WorkerLoop(); });
+    }
     auto context = GetHiviewContext();
     if (context != nullptr) {
         context->RegisterUnorderedEventListener(std::static_pointer_cast<FaultLogPackPlugin>(shared_from_this()));
@@ -164,8 +168,35 @@ void FaultLogPackPlugin::OnUnload()
 {
     HIVIEW_LOGI("unload fault log pack plugin");
     hasLoaded_ = false;
-    if (ffrtQueue_ != nullptr) {
-        ffrtQueue_->Stop();
+    std::thread workerToJoin;
+    {
+        std::lock_guard<std::mutex> lock(queueMtx_);
+        if (!queueStopped_) {
+            // 排水语义：worker将剩余任务执行完毕后退出（与原串行队列Stop行为一致）
+            queueStopped_ = true;
+            queueCv_.notify_all();
+            workerToJoin = std::move(worker_);
+        }
+    }
+    if (workerToJoin.joinable()) {
+        workerToJoin.join();
+    }
+}
+
+void FaultLogPackPlugin::WorkerLoop()
+{
+    std::function<void()> task;
+    while (true) {
+        {
+            std::unique_lock<std::mutex> lock(queueMtx_);
+            queueCv_.wait(lock, [this] { return queueStopped_ || !queueTasks_.empty(); });
+            if (queueTasks_.empty()) {
+                return;
+            }
+            task = std::move(queueTasks_.front());
+            queueTasks_.pop_front();
+        }
+        task();
     }
 }
 
@@ -223,13 +254,17 @@ void FaultLogPackPlugin::PackAndRecordFaultLogs(SysEvent& sysEvent)
     faultLogPackData->eventId = (paramMap.find("id_") != paramMap.end()) ? paramMap["id_"] : "";
     faultLogPackData->uid = sysEvent.GetUid();
     faultLogPackData->startTime = TimeUtil::GetMilliseconds();
-    ffrtQueue_->submit([faultLogPackData, logItems, paramMap, manager] {
-        FaultLogPackDatabaseHelper::GetInstance().Replace(*faultLogPackData); // record start time
-        std::list<LogPackUnit> logPackList;
-        manager->GetFaultLogListFromItems(logItems, paramMap, logPackList);
-        PackFaultLogs(*faultLogPackData, logPackList, *manager);
-        FaultLogPackDatabaseHelper::GetInstance().Replace(*faultLogPackData);
-    }, ffrt::task_attr().name("dft_engine_pack_fault"));
+    {
+        std::lock_guard<std::mutex> lock(queueMtx_);
+        queueTasks_.push_back([faultLogPackData, logItems, paramMap, manager] {
+            FaultLogPackDatabaseHelper::GetInstance().Replace(*faultLogPackData); // record start time
+            std::list<LogPackUnit> logPackList;
+            manager->GetFaultLogListFromItems(logItems, paramMap, logPackList);
+            PackFaultLogs(*faultLogPackData, logPackList, *manager);
+            FaultLogPackDatabaseHelper::GetInstance().Replace(*faultLogPackData);
+        });
+    }
+    queueCv_.notify_one();
 }
 } // namespace HiviewDFX
 } // namespace OHOS

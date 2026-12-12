@@ -44,9 +44,9 @@ static_library("running_status_logger_source_small") {
   configs += [ ":running_status_logger_private_config" ]
 
   sources = [
-    "log_file_writer.cpp",
-    "period_file_operator.cpp",
-    "running_status_logger.cpp",
+    "src/log_file_writer.cpp",
+    "src/period_file_operator.cpp",
+    "src/running_status_logger.cpp",
   ]
 
   deps = [

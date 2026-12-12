@@ -15,10 +15,12 @@
 
 #include "event_read_handler.h"
 
+#include <chrono>
+#include <thread>
+
 #include "common_utils.h"
 #include "event_write_handler.h"
 #include "export_db_storage.h"
-#include "ffrt.h"
 #include "file_util.h"
 #include "focused_event_util.h"
 #include "hiview_logger.h"
@@ -121,7 +123,7 @@ bool EventReadHandler::QuerySysEventInRange(const std::pair<int64_t, int64_t>& q
             queryRet = false;
             break;
         }
-        ffrt::this_task::sleep_for(std::chrono::seconds(1)); // sleep for 1 second before retry
+        std::this_thread::sleep_for(std::chrono::seconds(1)); // sleep for 1 second before retry
     }
     if (eventExportedListener_ != nullptr) {
         eventExportedListener_(queryRange.first, queryRange.second);

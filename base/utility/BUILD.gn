@@ -18,8 +18,9 @@ config("hiview_utils_config") {
 
   include_dirs = [
     ".",
+    # small适配头（singleton/setting_observer_manager等，原small/目录）
+    "$hiview_root/adapter/service/include",
     "include",
-    "$hiview_root/small",
   ]
 }
 
@@ -48,31 +49,30 @@ static_library("hiview_utility_small") {
   # 均从small sources移除（standard侧在base/hiviewdfx/hiview独立仓不受影响）
   sources = [
     # 裁剪说明：standard的setting_observer_manager.cpp依赖datashare/rdb（settingsdata数据库），
-    # small改用init参数系统适配实现（$hiview_root/small/setting_observer_manager.cpp）
-    "../../small/setting_observer_manager.cpp",
+    # small改用init参数系统适配实现（$hiview_root/adapter/service/src/setting_observer_manager.cpp）
+    "../../adapter/service/src/setting_observer_manager.cpp",
     # 裁剪说明：small参数服务适配层，基于init参数API实现parameters.h的C++接口
     # （standard由libbegetutil的param_wrapper.cpp提供，lite构建不编译该文件）
-    "../../small/param_wrapper_small.cpp",
-    "cjson_util.cpp",
-    "common_utils.cpp",
-    "dynamic_module.cpp",
-    "ffrt_util.cpp",
-    "file_util.cpp",
-    "focused_event_util.cpp",
-    "hisysevent_util.cpp",
-    "hiview_config_util.cpp",
-    "hiview_db_util.cpp",
-    "hiview_zip_util.cpp",
-    "memory_util.cpp",
-    "parameter_ex.cpp",
+    "../../adapter/service/src/param_wrapper_small.cpp",
+    "src/cjson_util.cpp",
+    "src/common_utils.cpp",
+    "src/dynamic_module.cpp",
+    "src/file_util.cpp",
+    "src/focused_event_util.cpp",
+    "src/hisysevent_util.cpp",
+    "src/hiview_config_util.cpp",
+    "src/hiview_db_util.cpp",
+    "src/hiview_zip_util.cpp",
+    "src/memory_util.cpp",
+    "src/parameter_ex.cpp",
 
     # 裁剪说明：restorable_db_store.cpp依赖native_rdb（rdb_helper/rdb_store），调用方仅event_export的
-    # export_db_storage.cpp。small改用JSON文件存储适配（见plugins/event_store/event_export/database/adapter/small/），
-    # 本目标不再编译restorable_db_store.cpp，避免small链接native_rdb
-    "sql_util.cpp",
-    "string_util.cpp",
-    "thread_util.cpp",
-    "time_util.cpp",
+    # export_db_storage.cpp。small改用JSON文件存储适配（见plugins/event_store/event_export/database/src/），
+    # 本目标不再编译restorable_db_store.cpp，避免small链接native_rdb。
+    # sql_util.cpp（rdb建表SQL串构造）已随文件删除（small纯文件方案零调用）
+    "src/string_util.cpp",
+    "src/thread_util.cpp",
+    "src/time_util.cpp",
   ]
 
   defines = []

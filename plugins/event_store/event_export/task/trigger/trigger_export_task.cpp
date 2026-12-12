@@ -40,7 +40,7 @@ void TriggerExportTask::AppendEvent(std::shared_ptr<SysEvent> sysEvent)
     event->timeStamp = static_cast<int64_t>(sysEvent->happenTime_);
     event->seq = sysEvent->GetEventSeq();
     {
-        std::unique_lock<ffrt::mutex> lock(listMutex_);
+        std::unique_lock<std::mutex> lock(listMutex_);
         allEvent_.emplace_back(event);
     }
 }
@@ -56,7 +56,7 @@ std::string TriggerExportTask::GetModuleName()
 
 int64_t TriggerExportTask::GetTimeStamp()
 {
-    std::unique_lock<ffrt::mutex> lock(listMutex_);
+    std::unique_lock<std::mutex> lock(listMutex_);
     if (allEvent_.empty()) {
         return 0;
     }
@@ -90,7 +90,7 @@ void TriggerExportTask::OnTaskRun()
 
 bool TriggerExportTask::ParseExportEventList(ExportEventList& list)
 {
-    std::unique_lock<ffrt::mutex> lock(listMutex_);
+    std::unique_lock<std::mutex> lock(listMutex_);
     if (allEvent_.empty()) {
         return EventExportTask::ParseExportEventList(list);
     }
@@ -111,7 +111,7 @@ bool TriggerExportTask::ParseExportEventList(ExportEventList& list)
 
 int64_t TriggerExportTask::GetExportRangeEndSeq()
 {
-    std::unique_lock<ffrt::mutex> lock(listMutex_);
+    std::unique_lock<std::mutex> lock(listMutex_);
     if (allEvent_.empty()) {
         HIVIEW_LOGI("export event list is empty");
         return EventStore::SysEventSequenceManager::GetInstance().GetSequence();

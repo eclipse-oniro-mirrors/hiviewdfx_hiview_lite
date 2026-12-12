@@ -195,10 +195,10 @@ HWTEST_F(EngineUtilsExtTest, EngineDelayActionTest001, testing::ext::TestSize.Le
      * @tc.expected: delayed action executes twice with different delay intervals.
      */
     // covered chain functions: StartDelayActionTimer, TimeOut
-    // 注: 堆分配且不 delete —— 板上(small) ffrt 实现中 ffrt::queue 析构 join
-    // 存在死锁(曾有任务残留时用例结束后进程永久挂起)。对象保留至进程退出由
-    // OS 回收。板上 ffrt delay>0 任务实测不被调度(两次验证), 200ms 延迟路径
-    // 无法验证; 用两个独立实例各验证一次 Start(0)(0 延迟任务可正常执行),
+    // 注: 堆分配且不 delete —— 板上(small) 实现为 detach 线程，用例结束后线程
+    // 仍在跑时回收对象存在悬垂风险。对象保留至进程退出由 OS 回收。板上
+    // delay>0 任务实测不被调度(两次验证), 200ms 延迟路径无法验证;
+    // 用两个独立实例各验证一次 Start(0)(0 延迟任务可正常执行),
     // 不触发 cancel 分支(cancel 后 submit 偶发失效)。
     auto* delayActionA = new TestDelayAction();
     delayActionA->Start(0);

@@ -16,10 +16,10 @@
 #ifndef HIVIEW_BASE_EVENT_EXPORT_EXPORT_DB_MGR_H
 #define HIVIEW_BASE_EVENT_EXPORT_EXPORT_DB_MGR_H
 
+#include <mutex>
 #include <string>
 
 #include "export_db_storage.h"
-#include "ffrt.h"
 
 namespace OHOS {
 namespace HiviewDFX {
@@ -40,7 +40,7 @@ private:
     ~ExportDbManager() = default;
 
 private:
-    ffrt::mutex dbMutex_;
+    std::mutex dbMutex_;
     std::string dbStoreDir_;
 };
 } // namespace HiviewDFX

@@ -112,7 +112,6 @@ declare_args() {
 
   # hiview dft feature
   hiview_appevent_publish_enable = true
-  hiview_param_update_enable = true
   hiview_sysevent_store_enable = true
   hiview_privacy_enable = true
   hiview_usage_stat_enable = true
@@ -122,8 +121,7 @@ declare_args() {
 
   # small设备特性开关（hiview_lite支持small，裁剪standard专属能力）
   # small设备hiview仅保留基础服务框架能力与hisysevent服务端功能（设计文档4.5.4）
-  # 裁剪云端配置更新（param_update），去掉ability_base/bundle_framework/common_event_service依赖
-  hiview_small_param_update_enable = false
+  # 裁剪云端配置更新（param_update，已随core/param_update目录删除）
 
   # 裁剪app事件发布（event_publish全功能退化stub），去掉storage_service/bundle_framework/samgr依赖
   hiview_small_appevent_publish_enable = false

@@ -15,6 +15,9 @@
 
 #include "event_export_util.h"
 
+#include <chrono>
+#include <thread>
+
 #include "event.h"
 #include "export_db_storage.h"
 #include "file_util.h"
@@ -164,7 +167,7 @@ bool EventExportUtil::RegisterSettingObserver(std::shared_ptr<ExportConfig> conf
             break;
         }
         retryCount--;
-        ffrt::this_task::sleep_for(std::chrono::seconds(REGISTER_LOOP_DURATION));
+        std::this_thread::sleep_for(std::chrono::seconds(REGISTER_LOOP_DURATION));
     }
     if (!regRet) {
         HIVIEW_LOGW("failed to regist setting db observer for module %{public}s", config->moduleName.c_str());

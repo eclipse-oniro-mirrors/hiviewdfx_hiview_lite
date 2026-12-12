@@ -18,14 +18,14 @@ config("privacy_controller_config") {
   include_dirs = [
     "config/include",
     "include",
-    "$hiview_root/small/bundle_framework",
+    "$hiview_root/adapter/service/include",
   ]
 }
 
 # small设备：隐私控制插件（事件字段隐私校验）
 # 裁剪说明：
 #   - bundle_framework:appexecfwk_base/core -> 去掉（small无应用框架，
-#     small/bundle_framework/bundle_mgr_client.h 适配层IsPreInstallApp恒true，
+#     adapter/service/include/bundle_mgr_client.h 适配层IsPreInstallApp恒true，
 #     设计文档4.5.4 bundle_framework裁剪）
 #   - c_utils -> 去掉
 #   - hilog/ipc -> 映射lite目标

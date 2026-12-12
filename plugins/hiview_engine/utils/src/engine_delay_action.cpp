@@ -17,6 +17,9 @@
 
 #include "engine_delay_action.h"
 
+#include <chrono>
+#include <thread>
+
 #include "hiview_logger.h"
 
 namespace OHOS::HiviewDFX {
@@ -32,17 +35,19 @@ void EngineDelayAction::TimeOut()
 
 void EngineDelayAction::StartDelayActionTimer(uint64_t delayActionInterval)
 {
-    std::lock_guard<ffrt::mutex> lockGuard(mutex_);
-    if (ffrtQueue_ == nullptr) {
-        ffrtQueue_.reset(new ffrt::queue("eng-util-delayqueue"));
+    std::lock_guard<std::mutex> lockGuard(mutex_);
+    if (delayTaskCancelFlag_ != nullptr) {
+        // 取消旧的延迟任务（未到期则到期后不再执行）
+        delayTaskCancelFlag_->store(true);
     }
-    if (delayTaskValid_) {
-        ffrtQueue_->cancel(delayTaskHandle_);
-        delayTaskValid_ = false;
-    }
-    delayTaskHandle_ = ffrtQueue_->submit_h([this]() {
-        this->TimeOut();
-    }, ffrt::task_attr().name("eng-util-delay").delay(delayActionInterval * SECOND_TO_US));
-    delayTaskValid_ = true;
+    auto cancelFlag = std::make_shared<std::atomic<bool>>(false);
+    delayTaskCancelFlag_ = cancelFlag;
+    uint64_t delayUs = delayActionInterval * SECOND_TO_US;
+    std::thread([this, cancelFlag, delayUs]() {
+        std::this_thread::sleep_for(std::chrono::microseconds(delayUs));
+        if (!cancelFlag->load()) {
+            this->TimeOut();
+        }
+    }).detach();
 }
 } // OHOS::HiviewDFX

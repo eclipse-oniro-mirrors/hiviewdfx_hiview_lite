@@ -41,9 +41,8 @@ config("base_utility_config_test") {
 
   include_dirs = [
     "unittest/common",
-    # small版setting_observer_manager.h须先于base/utility/include解析
-    # （include/下同名头为standard残留，依赖data_ability_observer_stub.h）
-    "$hiview_root/small",
+    # small适配头（adapter/service/include，原small/目录）
+    "$hiview_root/adapter/service/include",
     "$hiview_base/utility/include",
   ]
 

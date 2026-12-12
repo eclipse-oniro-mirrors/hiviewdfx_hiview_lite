@@ -21,11 +21,11 @@
 #include <limits>
 #include <list>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <unordered_map>
 #include <vector>
 
-#include "ffrt.h"
 #include "json/json.h"
 #include "singleton.h"
 #include "sys_event.h"
@@ -107,7 +107,7 @@ private:
     void WatchTestTypeParameter();
 
 private:
-    mutable ffrt::mutex defMtx_;
+    mutable std::mutex defMtx_;
     std::shared_ptr<DOMAIN_INFO_MAP> sysEventDefMap_ = nullptr;
     std::unique_ptr<DomainJsonParser> domainJsonParser_ = nullptr;
     uint16_t sysEventDefMapCap_ = 0;

@@ -19,11 +19,10 @@ config("event_store_config") {
   include_dirs = [
     "include",
     "$hiview_base/event_raw/include",
-    "$hiview_base/hiviewdfx/hiview_lite/small",
     "$hiview_base/include",
     "$hiview_base/running_status_logger/include",
     "$hiview_root/include",
-    "$hiview_root/small",
+    "$hiview_root/adapter/service/include",
   ]
 }
 

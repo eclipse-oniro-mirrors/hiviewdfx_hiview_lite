@@ -21,8 +21,6 @@
 #include "file_util.h"
 #include "hiview_db_util.h"
 #include "rdb_helper.h"
-#include "rdb_store.h"
-#include "sql_util.h"
 
 using namespace testing::ext;
 using namespace OHOS::HiviewDFX;
@@ -69,15 +67,8 @@ class QueryDbOpenCallback : public OHOS::NativeRdb::RdbOpenCallback {
 public:
     int32_t OnCreate(OHOS::NativeRdb::RdbStore &rdbStore) override
     {
-        // create the latest table schema in case that the db file does not exist
-        const std::vector<std::pair<std::string, std::string>> fields = {
-            {EVENTS_COLUMN_DOMAIN, SqlUtil::COLUMN_TYPE_STR},
-            {EVENTS_COLUMN_NAME, SqlUtil::COLUMN_TYPE_STR},
-            {EVENTS_COLUMN_COUNT, SqlUtil::COLUMN_TYPE_INT},
-            {EVENTS_COLUMN_EXCEED_TIME, SqlUtil::COLUMN_TYPE_INT},
-            {EVENTS_COLUMN_STORE_COUNT, SqlUtil::COLUMN_TYPE_INT},
-        };
-        return rdbStore.ExecuteSql(SqlUtil::GenerateCreateSql(EVENTS_TABLE, fields));
+        // 裁剪说明：sql_util已删除（small纯文件方案零调用），本孤立测试不再构造建表SQL
+        return OHOS::NativeRdb::E_OK;
     }
 
     int32_t OnUpgrade(OHOS::NativeRdb::RdbStore &rdbStore, int32_t oldVersion, int32_t newVersion) override
@@ -142,13 +133,7 @@ bool CreateOldDbFile(const std::string& domain, const std::string& name, int32_t
     public:
         int32_t OnCreate(OHOS::NativeRdb::RdbStore &rdbStore) override
         {
-            const std::vector<std::pair<std::string, std::string>> fields = {
-                {EVENTS_COLUMN_DOMAIN, SqlUtil::COLUMN_TYPE_STR},
-                {EVENTS_COLUMN_NAME, SqlUtil::COLUMN_TYPE_STR},
-                {EVENTS_COLUMN_COUNT, SqlUtil::COLUMN_TYPE_INT},
-                {EVENTS_COLUMN_EXCEED_TIME, SqlUtil::COLUMN_TYPE_INT},
-            };
-            return rdbStore.ExecuteSql(SqlUtil::GenerateCreateSql(EVENTS_TABLE, fields));
+            return OHOS::NativeRdb::E_OK;
         }
 
         int32_t OnUpgrade(OHOS::NativeRdb::RdbStore &rdbStore, int32_t oldVersion, int32_t newVersion) override

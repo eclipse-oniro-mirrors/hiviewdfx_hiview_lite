@@ -14,11 +14,15 @@
  */
 #ifndef HIVIEW_BASE_EVENT_DISPATCH_QUEUE_IMPL_H
 #define HIVIEW_BASE_EVENT_DISPATCH_QUEUE_IMPL_H
+#include <condition_variable>
+#include <deque>
+#include <functional>
 #include <memory>
+#include <mutex>
 #include <string>
+#include <thread>
 
 #include "event.h"
-#include "ffrt.h"
 #include "plugin.h"
 
 namespace OHOS {
@@ -33,19 +37,22 @@ public:
     void Enqueue(std::shared_ptr<Event> event);
     bool IsRunning() const
     {
-        std::unique_lock<ffrt::mutex> lock(mutexLock_);
+        std::unique_lock<std::mutex> lock(mutexLock_);
         return isRunning_;
     }
 
 private:
     void ProcessUnorderedEvent(const Event &event);
+    void WorkerLoop();
 
     bool isRunning_ = false;
     std::string threadName_;
     Event::ManageType type_;
     HiviewContext* context_;
-    mutable ffrt::mutex mutexLock_;
-    std::unique_ptr<ffrt::queue> ffrtQueue_;
+    mutable std::mutex mutexLock_;
+    std::condition_variable cv_;
+    std::deque<std::function<void()>> tasks_;
+    std::thread worker_;
 };
 } // namespace HiviewDFX
 } // namespace OHOS

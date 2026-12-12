@@ -33,11 +33,9 @@ static_library("hiview_reliability_common_utils_small") {
 
   public_configs = [ ":hiview_reliability_common_utils_config" ]
 
-  sources = [
-    "calc_fingerprint.cpp",
-    "log_parse.cpp",
-    "tbox.cpp",
-  ]
+  # 裁剪说明：log_parse/tbox（faultlogger/smart_parser依赖，small已裁剪相关插件）
+  # 已随文件删除，仅保留calc_fingerprint（事件去重指纹使用）
+  sources = [ "src/calc_fingerprint.cpp" ]
 
   deps = [
     "$hiview_base:logger_small",

@@ -16,9 +16,8 @@
 #ifndef HIVIEW_EXPORT_DIR_CREATOR_H
 #define HIVIEW_EXPORT_DIR_CREATOR_H
 
+#include <mutex>
 #include <string>
-
-#include "ffrt.h"
 
 namespace OHOS {
 namespace HiviewDFX {
@@ -33,7 +32,7 @@ private:
     ~ExportDirCreator() = default;
 
 private:
-    ffrt::mutex dirMtx_;
+    std::mutex dirMtx_;
 };
 }
 }

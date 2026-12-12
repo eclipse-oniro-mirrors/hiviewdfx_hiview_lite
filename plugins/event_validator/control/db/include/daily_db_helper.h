@@ -16,7 +16,6 @@
 #define HIVIEW_PLUGINS_SYS_EVENT_SOURCE_CONTROL_DB_INCLUDE_DAILY_DB_HELPER_H
 
 #include "rdb_helper.h"
-#include "rdb_store.h"
 
 namespace OHOS {
 namespace HiviewDFX {

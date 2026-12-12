@@ -41,7 +41,7 @@ config("hiview_engine_config") {
 #   - NativeRdb -> db/small JSON文件存储（复用HiviewDbUtil + daily_db_helper范式）
 #   - ZipUtil -> HiviewZipUnit薄封装（去openssl）
 #   - os_account_manager -> 固定userId=0；ability_manager/fdsan -> 裁剪
-#   - c_utils/ffrt -> small适配层（small/ffrt.h）；hisysevent/hilog/cJSON/jsoncpp -> lite目标
+#   - c_utils/ffrt -> std原语内联适配；hisysevent/hilog/cJSON/jsoncpp -> lite目标
 # 配置资产（config/目录）：plugin_config片段/listener_rule/fault.tar分级配置源+gen脚本，
 #   由产品侧打包安装（lite构建无ohos_prebuilt_etc），装配方式见 config/README.md
 static_library("hiview_engine_small") {

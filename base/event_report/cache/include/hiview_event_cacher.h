@@ -22,7 +22,6 @@
 #include <string>
 #include <vector>
 
-#include "ffrt.h"
 #include "logger_event.h"
 #include "singleton.h"
 
@@ -37,7 +36,7 @@ public:
 
 private:
     std::map<std::string, std::shared_ptr<LoggerEvent>> pluginStatsEvents_;
-    ffrt::mutex mutex_;
+    std::mutex mutex_;
 };
 } // namespace HiviewDFX
 } // namespace OHOS

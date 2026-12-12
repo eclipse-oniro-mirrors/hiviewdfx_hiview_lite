@@ -34,7 +34,7 @@ config("event_export_engine_config") {
 #   - init:libbeget_proxy -> 去掉；libbegetutil -> 映射lite目标
 #     （event_export_util.cpp依赖GetDevUdid（parameter.h），libbegetutil的public_configs提供init头路径，
 #       liteos_a下编译syspara源，见设计文档4.6.1）
-#   - c_utils/ffrt -> 去掉（small适配层small/ffrt.h）
+#   - c_utils/ffrt -> 去掉（源码已改用std::mutex/std::thread内联适配）
 #   - hilog/hisysevent/ipc/jsoncpp/cJSON -> 映射lite目标
 static_library("event_export_engine_small") {
   cflags_cc = [ "-Os" ]
@@ -49,10 +49,10 @@ static_library("event_export_engine_small") {
     "config/export_event_list_parser.cpp",
 
     # 裁剪说明：standard的export_db_storage.cpp依赖restorable_db_store（native_rdb），
-    # small改用JSON文件存储适配实现（database/adapter/small/export_db_storage.cpp），见设计文档4.6.1
-    "database/adapter/small/export_db_storage.cpp",
-    "database/export_db_manager.cpp",
-    "event_export_engine.cpp",
+    # small改用JSON文件存储适配实现（database/src/export_db_storage.cpp），见设计文档4.6.1
+    "database/src/export_db_storage.cpp",
+    "database/src/export_db_manager.cpp",
+    "src/event_export_engine.cpp",
     "task/expire/event_delete_handler.cpp",
     "task/expire/event_expire_task.cpp",
     "task/expire/event_scan_handler.cpp",
@@ -68,7 +68,7 @@ static_library("event_export_engine_small") {
     "task/export_base_task.cpp",
     "task/export_dir_creator.cpp",
     "task/trigger/trigger_export_task.cpp",
-    "trigger_export_engine.cpp",
+    "src/trigger_export_engine.cpp",
   ]
 
   deps = [

@@ -17,7 +17,7 @@ config("sys_dispatcher_config") {
   visibility = [ "*" ]
   include_dirs = [
     "include",
-    "$hiview_adapter/plugins/eventservice/service",
+    "$hiview_adapter/plugins/eventservice/service/include",
   ]
   cflags_cc = [ "-D__HIVIEW_OHOS__" ]
 }
@@ -25,7 +25,7 @@ config("sys_dispatcher_config") {
 # small设备：系统事件分发插件（事件链分发）
 # 裁剪说明：
 #   - eventservice sys_event_service_adapter -> 去掉（small下事件链直接静态链接，服务端SA独立适配，TODO）
-#   - c_utils/ffrt -> 去掉（small适配层small/ffrt.h）
+#   - c_utils/ffrt -> 去掉（源码已改用std::mutex/std::thread内联适配）
 #   - init/safwk -> 去掉
 #   - hilog/ipc/jsoncpp -> 映射lite目标
 static_library("sys_dispatcher_small") {

@@ -1,0 +1,113 @@
+# Copyright (c) 2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# small设备事件定义（比对hiview仓实现差异裁剪：仅保留small编译链打点事件
+# 与faultloggerd（small装配）上报事件，依据见hiview_lite源码grep分析）
+
+domain: HIVIEWDFX
+
+PLUGIN_LOAD:
+  __BASE: {desc: load hiview plugin, level: CRITICAL, tag: hiviewPlugin, type: BEHAVIOR}
+  NAME: {desc: plugin name, type: STRING}
+  RESULT: {desc: result of plugin loading, type: UINT32}
+  DURATION: {desc: loading duration, type: UINT32}
+
+PLUGIN_UNLOAD:
+  __BASE: {desc: unload hiview plugin, level: CRITICAL, tag: hiviewPlugin, type: BEHAVIOR}
+  NAME: {desc: plugin name, type: STRING}
+  RESULT: {desc: result of plugin unloading, type: UINT32}
+  DURATION: {desc: unloading duration, type: UINT32}
+
+PLUGIN_FAULT:
+  __BASE: {desc: plugin fault, level: CRITICAL, tag: hiviewPlugin, type: FAULT}
+  NAME: {desc: plugin name, type: STRING}
+  REASON: {desc: reason of plugin fault, type: STRING}
+
+PLUGIN_STATS:
+  __BASE: {desc: statistics of events handled by plugins, level: CRITICAL, tag: hiviewPlugin, type: STATISTIC}
+  NAME: {desc: plugin name, type: STRING}
+  AVG_TIME: {desc: average time spent, type: UINT32}
+  TOP_K_TIME: {arrsize: 3, desc: K times that took the most time, type: UINT32}
+  TOP_K_EVENT: {arrsize: 3, desc: K events that took the most time, type: STRING}
+  TOTAL: {desc: total events, type: UINT32}
+
+PROFILE_STAT:
+  __BASE: {desc: hisysevent profile status, level: CRITICAL, type: STATISTIC}
+  MAX_TOTAL_COUNT: {desc: maximum total count, type: UINT32}
+  MAX_TOTAL_SIZE: {desc: maximum total size, type: UINT32}
+  DOMAINS: {arrsize: 100, desc: measured domains, type: STRING}
+  DOMAIN_DETAIL: {arrsize: 100, desc: domain detail, type: UINT32}
+  TOTAL_COUNT: {desc: total count, type: UINT32}
+  TOTAL_SIZE: {desc: total size, type: UINT32}
+  BREAK_COUNT: {desc: break count, type: UINT8}
+  BREAK_DURATION: {desc: break duration, type: UINT64}
+  MIN_SPEED: {desc: minimum speed, type: UINT32}
+  MAX_SPEED: {desc: maximum speed, type: UINT32}
+  REAL_COUNT: {arrsize: 10, desc: real time cost distribution, type: UINT32}
+  PROCESS_COUNT: {arrsize: 10, desc: process time cost distribution, type: UINT32}
+  WAIT_COUNT: {arrsize: 10, desc: wait count cost distribution, type: UINT32}
+  FINISHED_COUNT: {desc: finished count, type: UINT32}
+  OVER_REAL_COUNT: {desc: over real time benchmark count, type: UINT32}
+  OVER_REAL_PCT: {desc: over real time benchmark percentage, type: UINT32}
+  OVER_PROC_COUNT: {desc: over process time cost benchmark count, type: UINT32}
+  OVER_PROC_PCT: {desc: over process time cost percentage, type: UINT32}
+
+BREAK:
+  __BASE: {desc: hisysevent is break, level: CRITICAL, type: BEHAVIOR}
+  TOTAL_COUNT: {desc: total count, type: UINT32}
+  TOTAL_SIZE: {desc: total size, type: UINT32}
+  REAL_SPEED: {desc: real time of handle hisysevent each second, type: UINT32}
+  PROC_SPEED: {desc: process time of handle hisysevent each second, type: UINT32}
+  AVG_REAL_TIME: {desc: average real time cost, type: DOUBLE}
+  AVG_PROC_TIME: {desc: average process time cost, type: DOUBLE}
+  AVG_WAIT_TIME: {desc: average wait time cost, type: DOUBLE}
+  TOP_EVENT: {arrsize: 3, desc: topN events, type: STRING}
+  TOP_EVENT_COUNT: {arrsize: 3, desc: count of topN events, type: UINT32}
+  TOP_DOMAIN: {arrsize: 3, desc: topN domains, type: STRING}
+  TOP_DOMAIN_COUNT: {arrsize: 3, desc: count of topN domains, type: UINT32}
+
+RECOVER:
+  __BASE: {desc: hisysevent is recover, level: CRITICAL, type: BEHAVIOR}
+  DURATION: {desc: recover after break duration, type: INT64}
+
+EVENTS_DAILY:
+  __BASE: {desc: HiView daily logging data collection, level: MINOR, type: FAULT}
+  DATE: {desc: date when logging data is collected, type: STRING}
+
+EVENT_COUNT_OVER_THRESHOLD:
+  __BASE: {desc: system events cached in hiview exceeds the threshold, level: CRITICAL, preserve: true, type: STATISTIC}
+  TOP5_DOMAIN_NAME: {arrsize: 5, desc: top5 domain name, type: STRING}
+  TOP5_DOMAIN_EVENT_NUM: {arrsize: 5, desc: top5 domain name event, type: INT32}
+  TOTAL_CACHED_EVENTS: {desc: total cached events, type: INT32}
+
+READ_UNEXPECTED_SEQ:
+  __BASE: {desc: event for reading unexpected sequence from file, level: CRITICAL, preserve: true, type: FAULT}
+  SEQ: {desc: sequence read from event sequence file, type: INT64}
+  SEQ_BACKUP: {desc: sequence read from event sequence backup file, type: INT64}
+  MAX_SEQ_FROM_DB_FILE: {desc: maximum sequence read from local db file, type: INT64}
+  IS_SEQ_FILE_EXIST: {desc: tag for whether event sequence file is exist, type: BOOL}
+  IS_SEQ_BACKUP_FILE_EXIST: {desc: tag for whether event sequence backup file is exist, type: BOOL}
+
+DIRTY_EVENT_CLEAR_RESULT:
+  __BASE: {desc: result of clearing dirty event files on boot, level: MINOR, preserve: true, type: STATISTIC}
+  CLEAR_RESULT: {desc: clear result description, type: STRING}
+  FLAG_CREATE_RESULT: {desc: result of creating clear flag file, type: INT32}
+
+EXPORT_RANGE_DETAIL:
+  __BASE: {desc: detail of exported event sequence range, level: MINOR, preserve: true, type: STATISTIC}
+  BEGIN_SEQ: {desc: begin sequence of exported events, type: INT64}
+  END_SEQ: {desc: end sequence of exported events, type: INT64}
+  MAX_SEQ: {desc: max sequence of local event db, type: INT64}
+
+FAULTLOG_PACK_INFO:
+  __BASE: {desc: faultlog pack maintain info reported by hiview engine, level: MINOR, preserve: true, type: FAULT}

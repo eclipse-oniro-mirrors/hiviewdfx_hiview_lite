@@ -30,7 +30,7 @@ config("unittest_config") {
   include_dirs = [
     "../",
     "../include",
-    "unittest/common",
+    "unittest",
     "$hiview_root/utility/common_utils/include",
   ]
 
@@ -40,8 +40,7 @@ config("unittest_config") {
 unittest("UtilityCommonUtilsTest") {
   configs = [ ":unittest_config" ]
 
-  sources =
-      [ "unittest/common/utility_common_utils_test.cpp" ]
+  sources = [ "unittest/utility_common_utils_test.cpp" ]
 
   # lite unittest模板不消费cflags_cc，统一改用cflags
   cflags = [

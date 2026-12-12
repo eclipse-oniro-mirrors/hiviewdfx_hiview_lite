@@ -18,9 +18,9 @@
 #ifndef HIVIEW_ENGINE_DELAY_ACTION_H
 #define HIVIEW_ENGINE_DELAY_ACTION_H
 
+#include <atomic>
+#include <memory>
 #include <mutex>
-
-#include "ffrt.h"
 
 namespace OHOS::HiviewDFX {
 class EngineDelayAction {
@@ -32,10 +32,9 @@ private:
     void TimeOut();
 
 private:
-    ffrt::task_handle delayTaskHandle_;
-    bool delayTaskValid_ = false;
-    std::unique_ptr<ffrt::queue> ffrtQueue_;
-    ffrt::mutex mutex_;
+    // 延迟任务取消标志：重置定时器时置true，旧任务到期后不再执行
+    std::shared_ptr<std::atomic<bool>> delayTaskCancelFlag_;
+    std::mutex mutex_;
 };
 } // OHOS::HiviewDFX
 #endif // HIVIEW_ENGINE_DELAY_ACTION_H

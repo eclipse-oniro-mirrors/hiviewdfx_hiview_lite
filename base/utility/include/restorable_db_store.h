@@ -18,13 +18,12 @@
 
 #include <functional>
 #include <list>
+#include <mutex>
 #include <string>
 #include <unordered_map>
 
-#include "ffrt.h"
 #include "file_util.h"
 #include "rdb_helper.h"
-#include "rdb_store.h"
 
 namespace OHOS {
 namespace HiviewDFX {
@@ -84,7 +83,7 @@ private:
     OnDbUpgradedCallback onDbUpgradedCallback_ = nullptr;
     OnRestoreEndCallback onRestoreEndCallback_ = nullptr;
 
-    ffrt::mutex dbStoreMtx_;
+    std::mutex dbStoreMtx_;
 };
 } // namespace HiviewDFX
 } // namespace OHOS

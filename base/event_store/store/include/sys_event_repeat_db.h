@@ -19,7 +19,7 @@
 #include <mutex>
 #include <string>
 
-#include "rdb_store.h"
+#include "rdb_helper.h"
 #include "singleton.h"
 
 namespace OHOS {

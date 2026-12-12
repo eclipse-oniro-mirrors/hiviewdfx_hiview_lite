@@ -27,7 +27,7 @@ config("event_validator_config") {
 # 裁剪说明：
 #   - relational_store:native_rdb -> 去掉（daily_db_helper.cpp改用small文件存储适配层，
 #     control/db/small/daily_db_helper.cpp，见设计文档4.6.1）
-#   - c_utils/ffrt -> 去掉（small适配层small/ffrt.h）
+#   - c_utils/ffrt -> 去掉（源码已改用std::mutex/std::thread内联适配）
 #   - init:libbegetutil -> 去掉（参数服务small适配层替代）
 #   - zlib -> 去掉
 #   - hilog/hisysevent/jsoncpp/bounds_checking/cJSON -> 映射lite目标
@@ -43,11 +43,11 @@ static_library("event_validator_small") {
     # 裁剪说明：standard的daily_db_helper.cpp依赖NativeRdb（events_count表），
     # small改用JSON文件存储适配实现（control/db/small/daily_db_helper.cpp），见设计文档4.6.1
     "control/db/small/daily_db_helper.cpp",
-    "event_delayed_util.cpp",
-    "event_param_watcher.cpp",
-    "event_period_info_util.cpp",
-    "event_validator.cpp",
-    "event_verify_util.cpp",
+    "src/event_delayed_util.cpp",
+    "src/event_param_watcher.cpp",
+    "src/event_period_info_util.cpp",
+    "src/event_validator.cpp",
+    "src/event_verify_util.cpp",
   ]
 
   deps = [

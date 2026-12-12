@@ -17,11 +17,10 @@
 
 #include <cmath>
 #include <limits>
+#include <thread>
 #include <vector>
 #include <string>
 
-#include "ffrt.h"
-#include "ffrt_util.h"
 // 裁剪说明：rdb_predicates/restorable_db_store/sql_util依赖native_rdb，
 // small设备无rdb（restorable_db_store不编入small目标），rdb相关用例
 // （BaseUtilityUnitTest023）与helper一并移除，保留StringUtil/FileUtil用例
@@ -331,22 +330,7 @@ HWTEST_F(BaseUtilityUnitTest, BaseUtilityUnitTest021, testing::ext::TestSize.Lev
     ASSERT_EQ(size, 0);
 }
 
-/**
- * @tc.name: BaseUtilityUnitTest022
- * @tc.desc: Test Sleep defined in namespace FileUtil
- * @tc.type: FUNC
- * @tc.require: issueICIL48
- */
-HWTEST_F(BaseUtilityUnitTest, BaseUtilityUnitTest022, testing::ext::TestSize.Level3)
-{
-    ffrt::submit([] () {
-        uint64_t ts1 = TimeUtil::GetSteadyClockTimeMs();
-        uint32_t waitTime = 11; // 11 seconds is a test duration to sleep
-        FfrtUtil::Sleep(11); // sleep 11 seconds
-        uint64_t ts2 = TimeUtil::GetSteadyClockTimeMs();
-        ASSERT_GE(ts2, ts1 + static_cast<uint64_t>(waitTime * TimeUtil::SEC_TO_MILLISEC));
-    }, {}, {}, ffrt::task_attr().name("base_util_ut_022").qos(ffrt::qos_default));
-}
+// 裁剪说明：BaseUtilityUnitTest022（测FfrtUtil::Sleep）随ffrt_util.cpp/h一并移除
 
 } // namespace HiviewDFX
 } // namespace OHOS

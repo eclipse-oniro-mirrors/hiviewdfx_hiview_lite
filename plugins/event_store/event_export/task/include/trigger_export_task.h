@@ -17,7 +17,6 @@
 #define HIVIEW_BASE_TRIGGER_EXPORT_TASK_H
 
 #include "event_export_task.h"
-#include "ffrt.h"
 #include "sys_event.h"
 #include "trigger_export_event.h"
 
@@ -44,7 +43,7 @@ protected:
 
 private:
     int id_ = 0;
-    ffrt::mutex listMutex_;
+    std::mutex listMutex_;
     std::list<std::shared_ptr<TriggerExportEvent>> allEvent_;
 };
 } // namespace HiviewDFX

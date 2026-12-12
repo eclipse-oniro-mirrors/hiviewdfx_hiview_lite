@@ -17,14 +17,17 @@
 #define HIVIEW_BASE_TRIGGER_EXPORT_ENGINE_H
 
 #include "export_config_manager.h"
-#include "ffrt.h"
 #include "sys_event.h"
 #include "trigger_export_task.h"
 
-#include <unordered_map>
+#include <condition_variable>
+#include <deque>
+#include <functional>
+#include <list>
 #include <memory>
 #include <mutex>
-#include <list>
+#include <thread>
+#include <unordered_map>
 
 namespace OHOS {
 namespace HiviewDFX {
@@ -43,17 +46,22 @@ private:
     void GetReportIntervalMatchedConfigs(std::vector<std::shared_ptr<ExportConfig>>& configs,
         int16_t eventReportInterval);
     void InitByAllExportConfigs();
-    void InitFfrtQueueRefer();
+    void InitTaskQueue();
+    void TaskQueueWorker();
     void RebuildExistTaskList(TriggerTaskList& taskList, std::shared_ptr<SysEvent> event,
         std::shared_ptr<ExportConfig> config);
     void RemoveTask(std::shared_ptr<TriggerExportTask> task);
     void StartTask(std::shared_ptr<TriggerExportTask> task, bool isDelayed);
 
 private:
-    ffrt_queue_t runningTaskQueue_ = nullptr;
-    ffrt_task_attr_t taskAttr_ { 0 };
-    ffrt::mutex taskMapMutex_;
-    ffrt::mutex delayMutex_;
+    std::mutex taskMapMutex_;
+    std::mutex delayMutex_;
+    // 串行任务队列（替代原ffrt串行队列）：按提交顺序串行执行导出任务
+    std::mutex taskQueueMtx_;
+    std::condition_variable taskQueueCv_;
+    std::deque<std::function<void()>> taskQueue_;
+    bool taskQueueStopped_ = false;
+    std::thread taskQueueWorker_;
     std::unordered_map<std::string, TriggerTaskList> taskMap_;
     bool isTaskNeedDelay_ = true;
     int taskDelaySecond_ = 180;

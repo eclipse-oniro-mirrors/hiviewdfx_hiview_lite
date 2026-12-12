@@ -19,7 +19,7 @@ config("hiview_event_publish_config") {
 
   include_dirs = [
     "include",
-    "$hiview_root/small",
+    "$hiview_root/adapter/service/include",
   ]
 }
 
@@ -38,12 +38,12 @@ static_library("hiview_event_publish_small") {
 
   if (hiview_small_appevent_publish_enable) {
     sources += [
-      "app_event_elapsed_time.cpp",
-      "app_event_handler.cpp",
-      "app_event_publisher_factory.cpp",
-      "event_publish.cpp",
-      "log_file_name_converter.cpp",
-      "user_data_size_reporter.cpp",
+      "src/app_event_elapsed_time.cpp",
+      "src/app_event_handler.cpp",
+      "src/app_event_publisher_factory.cpp",
+      "src/event_publish.cpp",
+      "src/log_file_name_converter.cpp",
+      "src/user_data_size_reporter.cpp",
     ]
 
     deps += [ "$hiview_base/utility:hiview_utility_small" ]
@@ -52,6 +52,6 @@ static_library("hiview_event_publish_small") {
       "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits/hisysevent:libhisysevent",
     ]
     # small默认裁剪：仅stub
-    sources += [ "app_event_publish_unable.cpp" ]
+    sources += [ "src/app_event_publish_unable.cpp" ]
   }
 }

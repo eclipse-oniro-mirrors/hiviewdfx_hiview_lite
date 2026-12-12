@@ -15,9 +15,11 @@
 
 #include "sys_event_repeat_guard.h"
 
+#include <chrono>
+#include <thread>
+
 #include "calc_fingerprint.h"
 #include "file_util.h"
-#include "ffrt.h"
 #include "hiview_logger.h"
 #include "parameter_ex.h"
 #include "setting_observer_manager.h"
@@ -132,7 +134,7 @@ void SysEventRepeatGuard::UnregisterListeningUeSwitch()
 
 void SysEventRepeatGuard::RegisterListeningUeSwitch()
 {
-    ffrt::submit([] () {
+    std::thread([] () {
         SettingObserver::ObserverCallback callback =
         [] (const std::string& paramKey) {
             std::string val = SettingObserverManager::GetInstance()->GetStringValue(paramKey);
@@ -151,12 +153,12 @@ void SysEventRepeatGuard::RegisterListeningUeSwitch()
                 break;
             }
             retryCount--;
-            ffrt::this_task::sleep_for(std::chrono::seconds(REGISTER_LOOP_DURATION));
+            std::this_thread::sleep_for(std::chrono::seconds(REGISTER_LOOP_DURATION));
         }
         if (!success) {
             HIVIEW_LOGW("failed to regist setting db observer");
         }
-        }, {}, {}, ffrt::task_attr().name("repeat_guard").qos(ffrt::qos_default));
+        }).detach();
 }
 } // HiviewDFX
 } // OHOS

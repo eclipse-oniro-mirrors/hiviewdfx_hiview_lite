@@ -50,7 +50,7 @@ ExportDirCreator& ExportDirCreator::GetInstance()
 
 bool ExportDirCreator::CreateExportDir(const std::string& dir)
 {
-    std::unique_lock<ffrt::mutex> lock(dirMtx_);
+    std::unique_lock<std::mutex> lock(dirMtx_);
     if (FileUtil::FileExists(dir)) {
         return ChangeDirModeAndGid(dir, EVENT_EXPORT_DIR_MODE, LOG_GID);
     }

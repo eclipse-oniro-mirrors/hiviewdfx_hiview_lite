@@ -16,11 +16,11 @@
 #ifndef HIVIEW_PLUGINS_EVENT_SERVICE_INCLUDE_DOMAIN_JSON_PARSER_H
 #define HIVIEW_PLUGINS_EVENT_SERVICE_INCLUDE_DOMAIN_JSON_PARSER_H
 
+#include <memory>
+#include <mutex>
 #include <string>
 #include <unordered_map>
-#include <memory>
 
-#include "ffrt.h"
 #include "json/json.h"
 
 namespace OHOS {
@@ -41,7 +41,7 @@ class DomainJsonParser {
     private:
         std::shared_ptr<DOMAIN_LOCATION_MAP> domainLocationMap_ = nullptr;
         std::string defFilePath_;
-        mutable ffrt::mutex domainMtx_;
+        mutable std::mutex domainMtx_;
 };
 } // namespace HiviewDFX
 } // namespace OHOS

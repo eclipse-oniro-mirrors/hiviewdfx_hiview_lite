@@ -18,7 +18,7 @@ config("hiview_base_config") {
 
   include_dirs = [
     "$hiview_root/include",
-    "$hiview_root/small",
+    "$hiview_root/adapter/service/include",
     "$hiview_base/event_publish/include",
     "$hiview_base/event_raw/include",
     "$hiview_base/event_store/include",
@@ -65,23 +65,23 @@ static_library("hiview_base_small") {
   public_configs = [ ":hiview_base_config" ]
 
   sources = [
-    "dispatch_rule_parser.cpp",
-    "domain_json_parser.cpp",
-    "event.cpp",
-    "event_dispatch_queue.cpp",
-    "event_json_parser.cpp",
-    "event_loop.cpp",
-    "event_source.cpp",
-    "hiview_global.cpp",
+    "src/dispatch_rule_parser.cpp",
+    "src/domain_json_parser.cpp",
+    "src/event.cpp",
+    "src/event_dispatch_queue.cpp",
+    "src/event_json_parser.cpp",
+    "src/event_loop.cpp",
+    "src/event_source.cpp",
+    "src/hiview_global.cpp",
 
     # obj_sys_event.cpp（standard IPC的IRemoteObject依赖，全仓无引用）已删除
-    "pipeline.cpp",
-    "plugin.cpp",
-    "plugin_factory.cpp",
-    "plugin_proxy.cpp",
-    "privacy_manager.cpp",
-    "sys_event.cpp",
-    "version_config_parser.cpp",
+    "src/pipeline.cpp",
+    "src/plugin.cpp",
+    "src/plugin_factory.cpp",
+    "src/plugin_proxy.cpp",
+    "src/privacy_manager.cpp",
+    "src/sys_event.cpp",
+    "src/version_config_parser.cpp",
   ]
 
   deps = [

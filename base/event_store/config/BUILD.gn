@@ -17,7 +17,7 @@ config("event_store_config_config") {
 
   include_dirs = [
     "include",
-    "//base/hiviewdfx/hiview_lite/small",
+    "//base/hiviewdfx/hiview_lite/adapter/service/include",
   ]
 }
 

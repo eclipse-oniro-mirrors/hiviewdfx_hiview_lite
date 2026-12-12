@@ -22,7 +22,7 @@ config("event_store_utility_config") {
     "$hiview_base/utility/include",
     "$hiview_base/include",
     "$hiview_root/include",
-    "$hiview_root/small",
+    "$hiview_root/adapter/service/include",
     "base/include",
     "reader/include",
     "writer/include",

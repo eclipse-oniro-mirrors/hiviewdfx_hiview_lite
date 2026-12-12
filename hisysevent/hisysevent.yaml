@@ -1,0 +1,66 @@
+# Copyright (c) 2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# small设备事件定义（比对hiview仓实现差异裁剪：仅保留small编译链打点事件
+# 与faultloggerd（small装配）上报事件，依据见hiview_lite源码grep分析）
+
+domain: RELIABILITY
+
+ADDR_SANITIZER:
+  __BASE: {desc: AddressSanitizer, level: CRITICAL, tag: STABILITY, type: FAULT}
+  MODULE: {desc: module name, type: STRING}
+  VERSION: {desc: module version, type: STRING}
+  REASON: {desc: fault reason, type: STRING}
+  PID: {desc: pid, type: INT32}
+  UID: {desc: uid, type: INT32}
+  SUMMARY: {desc: fault summary, type: STRING}
+  FAULT_TYPE: {desc: fault type, type: STRING}
+  LOG_NAME: {desc: fault log name, type: STRING}
+  FINGERPRINT: {desc: unique id for grouping same fault, type: STRING}
+  HAPPEN_TIME: {desc: fault trigger time, type: INT64}
+  FIRST_FRAME: {desc: first stack info, type: STRING}
+
+ADDR_SANITIZER_WARNING:
+  __BASE: {desc: AddressSanitizer warning for fdsan or jemalloc, level: CRITICAL, tag: STABILITY, type: FAULT}
+  MODULE: {desc: module name, type: STRING}
+  PID: {desc: pid, type: INT32}
+  UID: {desc: uid, type: INT32}
+  HAPPEN_TIME: {desc: fault trigger time, type: INT64}
+  REASON: {desc: fault reason, type: STRING}
+  SUMMARY: {desc: fault summary, type: STRING}
+
+CPP_CRASH_EXCEPTION:
+  __BASE: {desc: encounter exception when crash dump, level: CRITICAL, tag: STABILITY, type: FAULT}
+  PROCESS_NAME: {desc: process name, type: STRING}
+  PID: {desc: cpp_crash_exception pid, type: INT32}
+  UID: {desc: cpp_crash_exception uid, type: INT32}
+  HAPPEN_TIME: {desc: crash time, type: INT64}
+  ERROR_CODE: {desc: crash dump exception error code, type: INT32}
+  ERROR_MSG: {desc: crash dump exception error message, type: STRING}
+
+CPP_CRASH_NO_LOG:
+  __BASE: {desc: encounter cpp crash but no log generated, level: CRITICAL, tag: STABILITY, type: FAULT}
+  PROCESS_NAME: {desc: process name, type: STRING}
+  PID: {desc: cpp_crash_no_log pid, type: INT32}
+  UID: {desc: cpp_crash_no_log uid, type: INT32}
+  HAPPEN_TIME: {desc: fault trigger time, type: INT64}
+
+FILE_DELETED:
+  __BASE: {desc: file deleted unexpectedly, level: CRITICAL, tag: STABILITY, type: FAULT}
+  MODULE: {desc: module name, type: STRING}
+  PID: {desc: pid, type: INT32}
+  UID: {desc: uid, type: INT32}
+  HAPPEN_TIME: {desc: fault trigger time, type: INT64}
+  REASON: {desc: fault reason, type: STRING}
+  SUMMARY: {desc: fault summary, type: STRING}
+  INODE_ID: {desc: inode id of deleted file, type: UINT32}

@@ -17,7 +17,7 @@ config("sysevent_source_config") {
   include_dirs = [
     "include",
     "$hiview_base/event_raw/include",
-    "$hiview_adapter/plugins/eventservice/service",
+    "$hiview_adapter/plugins/eventservice/service/include",
     "//base/startup/init/interfaces/innerkits/include",
   ]
   cflags_cc = [ "-D__HIVIEW_OHOS__" ]
@@ -26,7 +26,7 @@ config("sysevent_source_config") {
 # small设备：系统事件源插件（事件链入口，收hisysevent客户端上报）
 # 裁剪说明：
 #   - 配置文件 hiview.para.dac/monitor.cfg 由产品侧打包安装（lite无ohos_prebuilt_etc）
-#   - c_utils/ffrt -> 去掉（small适配层small/ffrt.h）
+#   - c_utils/ffrt -> 去掉（源码已改用std::mutex/std::thread内联适配）
 #   - init:libbegetutil -> 去掉（TODO：参数服务small适配层替代）
 #   - relational_store/safwk/zlib -> 去掉
 #   - hilog/hisysevent/ipc/jsoncpp/bounds_checking/cJSON -> 映射lite目标

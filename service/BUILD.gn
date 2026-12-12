@@ -13,14 +13,15 @@
 import("//base/hiviewdfx/hiview_lite/hiview.gni")
 import("//build/lite/config/component/lite_component.gni")
 
-# 说明：lite构建无ohos_prebuilt_etc，配置文件由产品侧打包安装
-#   - config/hiview.cfg   -> standard安装到 /system/etc/init/hiview.cfg
-#   - config/log_type.json-> standard安装到 /system/etc/hiview/log_type.json
+# 说明：lite构建无ohos_prebuilt_etc，运行时配置（log_type.json/plugin_config/
+# hiview_platform_config/event_store_config.json等）由产品侧打包安装
+# （vendor/hisilicon/hispark_taurus_linux/hiview/，见vendor仓BUILD.gn hiview_configs）；
+# hiview服务定义与目录创建由产品init cfg提供（hiview_lite仓内无hiview.cfg）
 
 config("hiview_service_config") {
   visibility = [ "*" ]
 
-  include_dirs = [ "." ]
+  include_dirs = [ "include" ]
 }
 
 # small设备：hiview服务（替代standard ohos_source_set hiview_service）
@@ -36,10 +37,10 @@ static_library("hiview_service_small") {
 
   public_configs = [ ":hiview_service_config" ]
 
-  sources = [ "hiview_service.cpp" ]
+  sources = [ "src/hiview_service.cpp" ]
 
   deps = [
-    "$hiview_adapter/service:hiview_service_adapter_small",
+    "$hiview_adapter:hiview_service_adapter_small",
     "$hiview_base:hiviewbase_small",
     "$hiview_core:hiview_core_small",
   ]

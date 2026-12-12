@@ -34,7 +34,7 @@ HWTEST_F(SettingObserverManagerTest, SettingObserverOnChangeTest001, TestSize.Le
 {
     std::string receivedKey;
     // small适配：SettingObserver不再继承DataAbilityObserverStub（无sptr体系），
-    // 与small/setting_observer_manager.h一致改用std::shared_ptr持有
+    // 与adapter/service/include/setting_observer_manager.h一致改用std::shared_ptr持有
     auto observer = std::make_shared<SettingObserver>("test_key",
         [&receivedKey](const std::string& key) { receivedKey = key; });
     observer->OnChange();
