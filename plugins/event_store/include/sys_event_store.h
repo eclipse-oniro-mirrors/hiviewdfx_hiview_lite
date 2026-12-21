@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -58,7 +58,6 @@ private:
     std::string lastBackupTime_;
     std::list<std::shared_ptr<StorePeriodInfo>> periodInfoList_;
     std::unique_ptr<PeriodInfoFileOperator> periodFileOpt_;
-    std::once_flag exportEngineStartFlag_;
 }; // SysEventService
 } // namespace HiviewDFX
 } // namespace OHOS

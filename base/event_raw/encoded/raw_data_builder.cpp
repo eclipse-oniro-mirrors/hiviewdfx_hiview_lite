@@ -79,7 +79,7 @@ bool RawDataBuilder::BuildHeader(std::shared_ptr<RawData> dest)
 bool RawDataBuilder::BuildCustomizedParams(std::shared_ptr<RawData> dest)
 {
     std::lock_guard<std::mutex> lock(paramsOptMtx_);
-    return !any_of(allParams_.begin(), allParams_.end(), [&dest] (std::shared_ptr<EncodedParam>& param) {
+    return !any_of(allParams_.begin(), allParams_.end(), [&dest] (auto& param) {
         auto rawData = param->GetRawData();
         return !dest->Append(rawData.GetData(), rawData.GetDataLength());
     });
@@ -338,32 +338,28 @@ void RawDataBuilder::InitValueParams(const std::vector<std::shared_ptr<DecodedPa
     std::unordered_map<EventRaw::DataCodedType,
         std::function<void(std::shared_ptr<DecodedParam>)>> paramFuncs = {
         {EventRaw::DataCodedType::UNSIGNED_VARINT, [this] (std::shared_ptr<DecodedParam> param) {
-                uint64_t val = 0;
-                if (param->AsUint64(val)) {
+                if (uint64_t val = 0; param->AsUint64(val)) {
                     this->AppendValue(std::make_shared<UnsignedVarintEncodedParam<uint64_t>>(param->GetKey(),
                         val));
                 }
             }
         },
         {EventRaw::DataCodedType::SIGNED_VARINT, [this] (std::shared_ptr<DecodedParam> param) {
-                int64_t val = 0;
-                if (param->AsInt64(val)) {
+                if (int64_t val = 0; param->AsInt64(val)) {
                     this->AppendValue(std::make_shared<SignedVarintEncodedParam<int64_t>>(param->GetKey(),
                         val));
                 }
             }
         },
         {EventRaw::DataCodedType::FLOATING, [this] (std::shared_ptr<DecodedParam> param) {
-                double val = 0.0;
-                if (param->AsDouble(val)) {
+                if (double val = 0.0; param->AsDouble(val)) {
                     this->AppendValue(std::make_shared<FloatingNumberEncodedParam<double>>(param->GetKey(),
                         val));
                 }
             }
         },
         {EventRaw::DataCodedType::DSTRING, [this] (std::shared_ptr<DecodedParam> param) {
-                std::string val;
-                if (param->AsString(val)) {
+                if (std::string val; param->AsString(val)) {
                     this->AppendValue(std::make_shared<StringEncodedParam>(param->GetKey(),
                         val));
                 }
@@ -389,32 +385,28 @@ void RawDataBuilder::InitArrayValueParams(const std::vector<std::shared_ptr<Deco
     std::unordered_map<EventRaw::DataCodedType,
         std::function<void(std::shared_ptr<DecodedParam>)>> paramFuncs = {
         {EventRaw::DataCodedType::UNSIGNED_VARINT_ARRAY, [this] (std::shared_ptr<DecodedParam> param) {
-                std::vector<uint64_t> vals;
-                if (param->AsUint64Vec(vals)) {
+                if (std::vector<uint64_t> vals; param->AsUint64Vec(vals)) {
                     this->AppendValue(std::make_shared<UnsignedVarintEncodedArrayParam<uint64_t>>(param->GetKey(),
                         vals));
                 }
             }
         },
         {EventRaw::DataCodedType::SIGNED_VARINT_ARRAY, [this] (std::shared_ptr<DecodedParam> param) {
-                std::vector<int64_t> vals;
-                if (param->AsInt64Vec(vals)) {
+                if (std::vector<int64_t> vals; param->AsInt64Vec(vals)) {
                     this->AppendValue(std::make_shared<SignedVarintEncodedArrayParam<int64_t>>(param->GetKey(),
                         vals));
                 }
             }
         },
         {EventRaw::DataCodedType::FLOATING_ARRAY, [this] (std::shared_ptr<DecodedParam> param) {
-                std::vector<double> vals;
-                if (param->AsDoubleVec(vals)) {
+                if (std::vector<double> vals; param->AsDoubleVec(vals)) {
                     this->AppendValue(std::make_shared<FloatingNumberEncodedArrayParam<double>>(param->GetKey(),
                         vals));
                 }
             }
         },
         {EventRaw::DataCodedType::DSTRING_ARRAY, [this] (std::shared_ptr<DecodedParam> param) {
-                std::vector<std::string> vals;
-                if (param->AsStringVec(vals)) {
+                if (std::vector<std::string> vals; param->AsStringVec(vals)) {
                     this->AppendValue(std::make_shared<StringEncodedArrayParam>(param->GetKey(),
                         vals));
                 }

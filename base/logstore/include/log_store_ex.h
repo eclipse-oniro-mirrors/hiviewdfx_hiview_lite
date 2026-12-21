@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -33,7 +33,6 @@ class LogStoreEx {
 public:
     using LogFileFilter = std::function<bool(const LogFile&)>;
     using LogFileComparator = std::function<bool(const LogFile&, const LogFile&)>;
-    using FileHandle = int32_t;
 
     // managing logs in specific path with following functions
     // 1. get logs in specific order
@@ -43,7 +42,6 @@ public:
 
     // create path with expected permission
     bool Init(bool createDir = true);
-    void SetLogFileComparator(LogFileComparator comparator);
 
     // Get all files in log store, sorted by last modify time by default
     std::vector<LogFile> GetLogFiles();
@@ -62,12 +60,7 @@ public:
     // remove filtered files if the number of files exceeds maximum count
     void ClearSameLogFilesIfNeeded(LogFileFilter filter, uint32_t maxCount);
 
-    // create a log file inside store path
-    FileHandle CreateLogFile(const std::string& name);
     bool RemoveLogFile(const std::string& name);
-
-    void SetMaxSize(uint32_t size);
-    void SetMinKeepingFileNumber(uint32_t number);
 
 protected:
     bool autoDeleteFiles_;

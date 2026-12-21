@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,7 +15,8 @@
 #ifndef HIVIEW_PLUGINS_SYS_EVENT_SOURCE_CONTROL_DB_INCLUDE_DAILY_DB_HELPER_H
 #define HIVIEW_PLUGINS_SYS_EVENT_SOURCE_CONTROL_DB_INCLUDE_DAILY_DB_HELPER_H
 
-#include "rdb_helper.h"
+#include <cstdint>
+#include <string>
 
 namespace OHOS {
 namespace HiviewDFX {
@@ -52,17 +53,9 @@ private:
     void PrepareNewDbFilesAfterReport();
 
 private:
-    class DailyDbOpenCallback : public NativeRdb::RdbOpenCallback {
-    public:
-        int32_t OnCreate(NativeRdb::RdbStore &rdbStore) override;
-        int32_t OnUpgrade(NativeRdb::RdbStore &rdbStore, int32_t oldVersion, int32_t newVersion) override;
-    };
-
-private:
     std::string workPath_;
     std::string dbPath_;
     std::string uploadPath_;
-    std::shared_ptr<NativeRdb::RdbStore> dbStore_;
 };
 } // namespace HiviewDFX
 } // namespace OHOS

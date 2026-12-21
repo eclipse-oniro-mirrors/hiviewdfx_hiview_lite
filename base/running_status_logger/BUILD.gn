@@ -34,8 +34,6 @@ config("running_status_logger_private_config") {
   ]
 }
 
-# small设备：运行状态日志
-# 裁剪说明：c_utils去掉，hilog映射lite hilog_static，jsoncpp映射lite jsoncpp_static
 static_library("running_status_logger_source_small") {
   cflags_cc = [ "-Os" ]
 
@@ -52,9 +50,6 @@ static_library("running_status_logger_source_small") {
   deps = [
     "$hiview_base/event_raw:hiview_event_raw_base_small",
     "$hiview_base/utility:hiview_utility_small",
-  ]
-
-  public_deps = [
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
     "//third_party/jsoncpp:jsoncpp_static",
   ]

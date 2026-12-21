@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Description: threshold manager
  * Author: dengchao
  * Create: 2022-06-07
@@ -15,10 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
-// 裁剪说明：standard的threshold_guard.cpp依赖NativeRdb（经TrafficDatabaseHelper/
-// FaultLogPackDatabaseHelper），small适配后两者改为JSON文件存储（db/small/），
-// 本文件逻辑不变，仅头文件依赖路径对齐hiview_lite。
 
 #include "threshold_guard.h"
 
@@ -51,7 +47,6 @@ namespace OHOS {
 namespace HiviewDFX {
 DEFINE_LOG_TAG("Threshold-Guard");
 namespace {
-constexpr int STRF_LENGTH = 16;
 constexpr int DAY_SECONDS = 3600 * 24;
 constexpr int WEEK_SECONDS = 7 * DAY_SECONDS;
 constexpr uint32_t MAX_REPORT_SIZE = 100;
@@ -61,9 +56,6 @@ constexpr int64_t OVERFLOW_USED_TRAFFIC = 200 * 1024;  //the threshold is exceed
 constexpr int64_t WEEK_DAYS = 7;
 constexpr double TOTAL_DAILY_TRAFFIC_OVERFLOW_RATIO = 0.1;
 constexpr double TOTAL_DAILY_TRAFFIC_USED_RATIO = 0.01;
-constexpr char FIELD_DOMAIN[] = "domain"; // name of domain
-constexpr char FIELD_TODAY_USED[] = "today_used"; // record today used traffic
-constexpr char FIELD_COUNT[] = "count"; // record the number of zips that are successfully packed
 constexpr char OWN_DOMAIN[] = "HIVIEW_LOG_SVC";
 const std::string FAULTLOG_PATH = "/data/log/logpack/faultlog/";
 const std::string FAULTLOG_TEMP_PATH = "/data/log/logpack/faultlog/temp/";

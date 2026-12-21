@@ -25,9 +25,6 @@
 
 namespace OHOS {
 namespace HiviewDFX {
-// small设备：fault_log_pack_yyyymmdd.db由NativeRdb改为JSON文件存储（语义与standard一致）。
-// 文件按天轮转（复用HiviewDbUtil::CreateFileNameByDate），事件以event_id为主键upsert。
-// 文件结构：
 // {
 //   "records": [{"domain":"RELIABILITY","name":"MEMORY_LEAK","event_id":"xxx",
 //                "start_time":1730342638540,"end_time":1730342638540,
@@ -35,8 +32,7 @@ namespace HiviewDFX {
 // }
 class FaultLogPackDbFile {
 public:
-    // 确保数据文件存在；返回文件路径（按天轮转：DB_FILE_DIR/fault_log_pack_yyyymmdd.db）
-    static std::string Init(const std::string& dirPath);
+        static std::string Init(const std::string& dirPath);
     static void Replace(const std::string& dbFilePath, const FaultLogPack::FaultLogPackData& logPackData);
 
 private:

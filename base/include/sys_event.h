@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -43,33 +43,16 @@ public:
     static std::string PID;
     static std::string TID;
     static std::string UID;
-    static std::string INFO;
     static std::string LEVEL;
     static std::string SEQ;
     static std::string TAG;
 };
 }
 
-struct EventParamInfo {
-    std::string allowListFile;
-    uint8_t throwType = 0;
-    EventParamInfo(const std::string& allowListFile, uint8_t throwType)
-        : allowListFile(allowListFile), throwType(throwType) {}
-};
-
 struct EventPeriodSeqInfo {
     // formatted time stamp: YYYYMMDDHH
     std::string timeStamp;
-
-    // tag for event export:
-    bool isNeedExport = false;
-
-    // the sequence of event in current time range
-    uint64_t periodSeq = 0;
 };
-
-// param info of one event, like <paramName, EventParamInfo>
-using PARAM_INFO_MAP_PTR = std::shared_ptr<std::map<std::string, std::shared_ptr<EventParamInfo>>>;
 
 constexpr uint8_t LOG_ALLOW_PACK = 0 << 5;
 constexpr uint8_t LOG_NOT_ALLOW_PACK = 1 << 5;
@@ -121,8 +104,6 @@ public:
     bool GetEventStringArrayValue(const std::string& key, std::vector<std::string>& dest);
     bool IsParamExist(const std::string& paramName);
     bool RemoveParam(const std::string& paramName);
-    void SetInvalidParams(PARAM_INFO_MAP_PTR invalidParams);
-    PARAM_INFO_MAP_PTR GetInvalidParams();
     std::string AsJsonStr();
     uint8_t* AsRawData();
     std::string GetSysVersion();
@@ -134,30 +115,20 @@ public:
 
 public:
     template<typename T>
-    typename std::enable_if<EventRaw::IsSameDecayed<T, std::string>::value, void>::type
-    SetEventValue(const std::string& key, T value, bool appendValue = false)
+    void SetEventValue(const std::string& key, T value, bool appendValue = false)
     {
         if (!InitBuilder()) {
             return;
         }
-        auto param = builder_->GetValue(key);
-        std::string paramValue;
-        if (appendValue && (param != nullptr) && param->AsString(paramValue)) {
-            paramValue = UnescapeJsonStringValue(paramValue);
-            paramValue.append(value);
-            value = paramValue;
-        }
-        value = EscapeJsonStringValue(value);
-        builder_->AppendValue(key, value);
-        isUpdated_ = true;
-    }
-
-    template<typename T>
-    typename std::enable_if<!EventRaw::IsSameDecayed<T, std::string>::value, void>::type
-    SetEventValue(const std::string& key, T value, bool appendValue = false)
-    {
-        if (!InitBuilder()) {
-            return;
+        if constexpr (std::is_same_v<std::decay_t<T>, std::string>) {
+            auto param = builder_->GetValue(key);
+            std::string paramValue;
+            if (appendValue && (param != nullptr) && param->AsString(paramValue)) {
+                paramValue = UnescapeJsonStringValue(paramValue);
+                paramValue.append(value);
+                value = paramValue;
+            }
+            value = EscapeJsonStringValue(value);
         }
         builder_->AppendValue(key, value);
         isUpdated_ = true;
@@ -167,7 +138,6 @@ public:
     int32_t eventType_;
     bool preserve_;
     uint8_t log_;
-    bool collect_ = false;
 
 public:
     static std::atomic<uint32_t> totalCount_;
@@ -195,7 +165,6 @@ private:
     std::shared_ptr<EventRaw::RawDataBuilder> builder_;
     std::string sysVersion_;
     std::string patchVersion_;
-    PARAM_INFO_MAP_PTR invalidParams_;
     int16_t reportInterval_ = UNINIT_REPORT_INTERVAL;
 };
 
@@ -216,38 +185,21 @@ public:
 
 public:
     template<typename T>
-    typename std::enable_if<EventRaw::IsSameDecayed<T, std::vector<std::string>>::value, void>::type
-    SetKeyValue(const std::string& key, T value)
+    void SetKeyValue(const std::string& key, T value)
     {
         if (builder_ == nullptr) {
             return;
         }
-        std::vector<std::string> transVal;
-        for (auto item : value) {
-            transVal.push_back(EscapeJsonStringValue(item));
-        }
-        builder_->AppendValue(key, transVal);
-    }
-
-    template<typename T>
-    typename std::enable_if<!EventRaw::IsSameDecayed<T, std::vector<std::string>>::value &&
-        EventRaw::IsSameDecayed<T, std::string>::value, void>::type
-    SetKeyValue(const std::string& key, T value)
-    {
-        if (builder_ == nullptr) {
+        if constexpr (std::is_same_v<std::decay_t<T>, std::vector<std::string>>) {
+            std::vector<std::string> transVal;
+            for (auto item : value) {
+                transVal.emplace_back(EscapeJsonStringValue(item));
+            }
+            builder_->AppendValue(key, transVal);
             return;
         }
-        value = EscapeJsonStringValue(value);
-        builder_->AppendValue(key, value);
-    }
-
-    template<typename T>
-    typename std::enable_if<!EventRaw::IsSameDecayed<T, std::vector<std::string>>::value &&
-        !EventRaw::IsSameDecayed<T, std::string>::value, void>::type
-    SetKeyValue(const std::string& key, T value)
-    {
-        if (builder_ == nullptr) {
-            return;
+        if constexpr (std::is_same_v<std::decay_t<T>, std::string>) {
+            value = EscapeJsonStringValue(value);
         }
         builder_->AppendValue(key, value);
     }

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -24,9 +24,7 @@ namespace OHOS {
 namespace HiviewDFX {
 class SysEventServiceAdapter {
 public:
-    static void StartService(SysEventServiceBase* service);
     static void OnSysEvent(std::shared_ptr<SysEvent>& event);
-    static void SetWorkLoop(std::shared_ptr<EventLoop> looper);
 };
 } // namespace HiviewDFX
 } // namespace OHOS

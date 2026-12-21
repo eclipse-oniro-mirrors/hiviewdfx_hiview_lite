@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -39,7 +39,6 @@ std::string EventCol::TZ = "tz_";
 std::string EventCol::PID = "pid_";
 std::string EventCol::TID = "tid_";
 std::string EventCol::UID = "uid_";
-std::string EventCol::INFO = "info_";
 std::string EventCol::LEVEL = "level_";
 std::string EventCol::SEQ = "seq_";
 std::string EventCol::TAG = "tag_";
@@ -50,19 +49,7 @@ constexpr int64_t DEFAULT_INT_VALUE = 0;
 constexpr uint64_t DEFAULT_UINT_VALUE = 0;
 constexpr double DEFAULT_DOUBLE_VALUE = 0.0;
 constexpr size_t BLOCK_SIZE_OFFSET = sizeof(int32_t);
-constexpr size_t PERIOD_SEQ_INFO_ITEM_CNT = 3;
 constexpr char REPORT_INTERVAL_KEY[] = "reportInterval_";
-
-void AppendJsonValueToStr(std::string& appendStr, const std::string& val)
-{
-    appendStr.append("\"").append(val).append("\"");
-}
-
-template<typename T>
-void AppendJsonValueToStr(std::string& appendStr, T val)
-{
-    appendStr.append(std::to_string(val));
-}
 
 template<typename T>
 void AppendJsonValue(std::string& eventJson, const std::string& key, T val)
@@ -76,7 +63,11 @@ void AppendJsonValue(std::string& eventJson, const std::string& key, T val)
     }
     std::string appendStr;
     appendStr.append(",\"").append(key).append("\":");
-    AppendJsonValueToStr(appendStr, val);
+    if constexpr (std::is_same_v<std::decay_t<T>, std::string>) {
+        appendStr.append("\"").append(val).append("\"");
+    } else {
+        appendStr.append(std::to_string(val));
+    }
     eventJson.insert(eventJson.size() - 1, appendStr); // 1 for '}'
 }
 
@@ -114,7 +105,7 @@ template void SysEvent::SetEventValue<uint64_t>(const std::string&, uint64_t, bo
 SysEvent::SysEvent(const std::string& sender, PipelineEventProducer* handler,
     std::shared_ptr<EventRaw::RawData> rawData, int64_t seq,
     const std::string& sysVersion, const std::string& patchVersion)
-    : PipelineEvent(sender, handler), eventType_(0), preserve_(true), log_(0),  seq_(seq)
+    : PipelineEvent(sender, handler), eventType_(0), preserve_(true), log_(0), seq_(seq)
 {
     messageType_ = Event::MessageType::SYS_EVENT;
     if (rawData == nullptr || rawData->GetData() == nullptr ||
@@ -190,7 +181,7 @@ bool SysEvent::InitBuilder()
 
 std::shared_ptr<EventRaw::RawData> SysEvent::TansJsonStrToRawData(const std::string& jsonStr)
 {
-    auto parser = std::unique_ptr<EventRaw::RawDataBuilderJsonParser>(new EventRaw::RawDataBuilderJsonParser(jsonStr));
+    auto parser = std::make_unique<EventRaw::RawDataBuilderJsonParser>(jsonStr);
     if (parser == nullptr) {
         return nullptr;
     }
@@ -297,16 +288,6 @@ void SysEvent::SetPrivacy(uint8_t privacy)
 uint8_t SysEvent::GetPrivacy() const
 {
     return privacy_;
-}
-
-void SysEvent::SetInvalidParams(PARAM_INFO_MAP_PTR invalidParams)
-{
-    invalidParams_ = invalidParams;
-}
-
-PARAM_INFO_MAP_PTR SysEvent::GetInvalidParams()
-{
-    return invalidParams_;
 }
 
 bool SysEvent::RemoveParam(const std::string& paramName)
@@ -610,33 +591,17 @@ std::string SysEvent::GetPatchVersion()
 
 void SysEvent::SetEventPeriodSeqInfo(const EventPeriodSeqInfo& info)
 {
-    std::string periodSeqStr = info.timeStamp;
-    // append export tag
-    periodSeqStr.append(" ").append(std::to_string(info.isNeedExport ? 1 : 0));
-    // append period sequence
-    periodSeqStr.append(" ").append(std::to_string(info.periodSeq));
-    SetValue("period_seq_", periodSeqStr);
+    SetValue("period_seq_", info.timeStamp);
 }
 
 EventPeriodSeqInfo SysEvent::GetEventPeriodSeqInfo()
 {
+    EventPeriodSeqInfo eventPeriodSeqInfo;
     std::string periodSeqStr = GetValue("period_seq_");
     if (periodSeqStr.empty()) {
         periodSeqStr = GetEventValue("period_seq_");
     }
-    std::vector<std::string> allInfo;
-    StringUtil::SplitStr(periodSeqStr, " ", allInfo);
-    EventPeriodSeqInfo eventPeriodSeqInfo;
-    if (allInfo.size() != PERIOD_SEQ_INFO_ITEM_CNT) {
-        return eventPeriodSeqInfo;
-    }
-    eventPeriodSeqInfo.timeStamp = allInfo[0]; // 0 is the index of time stamp
-    int isNeedExported = 0;
-    StringUtil::ConvertStringTo(allInfo[1], isNeedExported); // 1 is the index of tag whether to export
-    eventPeriodSeqInfo.isNeedExport = static_cast<bool>(isNeedExported);
-    uint64_t periodSeq = 0;
-    StringUtil::ConvertStringTo(allInfo[2], periodSeq); // 2 is the index of period sequence
-    eventPeriodSeqInfo.periodSeq = periodSeq;
+    eventPeriodSeqInfo.timeStamp = periodSeqStr;
     return eventPeriodSeqInfo;
 }
 

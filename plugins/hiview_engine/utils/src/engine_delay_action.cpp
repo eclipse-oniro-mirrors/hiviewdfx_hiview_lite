@@ -17,37 +17,34 @@
 
 #include "engine_delay_action.h"
 
-#include <chrono>
-#include <thread>
-
+#include "event_loop.h"
 #include "hiview_logger.h"
 
 namespace OHOS::HiviewDFX {
 DEFINE_LOG_TAG("eng-util-delay");
-namespace {
-constexpr int SECOND_TO_US = 1000 * 1000;   // 10s
-}
 
 void EngineDelayAction::TimeOut()
 {
     ExecuteDelayAction();
 }
 
+void EngineDelayAction::EnsureLoopStarted()
+{
+    if (delayLoop_ == nullptr) {
+        delayLoop_ = std::make_shared<EventLoop>("engineDelayAction");
+        delayLoop_->StartLoop();
+    }
+}
+
 void EngineDelayAction::StartDelayActionTimer(uint64_t delayActionInterval)
 {
     std::lock_guard<std::mutex> lockGuard(mutex_);
-    if (delayTaskCancelFlag_ != nullptr) {
-        // 取消旧的延迟任务（未到期则到期后不再执行）
-        delayTaskCancelFlag_->store(true);
+    EnsureLoopStarted();
+    if (delayTaskSeq_ != 0) {
+        delayLoop_->RemoveEvent(delayTaskSeq_);
+        delayTaskSeq_ = 0;
     }
-    auto cancelFlag = std::make_shared<std::atomic<bool>>(false);
-    delayTaskCancelFlag_ = cancelFlag;
-    uint64_t delayUs = delayActionInterval * SECOND_TO_US;
-    std::thread([this, cancelFlag, delayUs]() {
-        std::this_thread::sleep_for(std::chrono::microseconds(delayUs));
-        if (!cancelFlag->load()) {
-            this->TimeOut();
-        }
-    }).detach();
+    delayTaskSeq_ = delayLoop_->AddTimerEvent(nullptr, nullptr,
+        [this] { TimeOut(); }, delayActionInterval, false);
 }
 } // OHOS::HiviewDFX

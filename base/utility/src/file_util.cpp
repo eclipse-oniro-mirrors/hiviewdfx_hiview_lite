@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -30,11 +30,8 @@
 #include <unistd.h>
 #include <vector>
 
-// 裁剪说明：iservice_registry.h为standard IPC头（small无），且本文件未使用其任何符号，移除。
-// 裁剪说明：ERR_OK 来自 c_utils errors.h（small 裁剪 c_utils），由 small/errors.h 提供等价定义。
 #include "common_utils.h"
 #include "directory_ex.h"
-#include "errors.h"
 #include "file_ex.h"
 #include "hiview_logger.h"
 
@@ -424,7 +421,7 @@ bool GetDirXattr(const std::string& dir, const std::string& name, std::string& v
 int64_t GetLastModifiedTimeStamp(const std::string& filePath)
 {
     struct stat fileInfo {0};
-    if (stat(filePath.c_str(), &fileInfo) != ERR_OK) {
+    if (stat(filePath.c_str(), &fileInfo) != 0) {
         return 0;
     }
     return fileInfo.st_mtime;
@@ -448,6 +445,37 @@ std::string ReadSymlink(const std::string &path)
         return std::string(buffer);
     }
     return "";
+}
+
+std::string RealPath(const std::string &path)
+{
+    struct stat st;
+    char rtn[PATH_MAX] = {0};
+    if (stat(path.c_str(), &st) == 0) {
+        if (realpath(path.c_str(), rtn) == nullptr) {
+            HIVIEW_LOGE("failed realpath: %{public}s, err: %{public}s", path.c_str(), strerror(errno));
+            return "";
+        }
+        return rtn;
+    }
+
+    size_t lastSlash = path.find_last_of('/');
+    if (lastSlash == string::npos) {
+        HIVIEW_LOGE("failed realpath: %{public}s, no parent dir", path.c_str());
+        return "";
+    }
+    string parentDir = path.substr(0, lastSlash);
+    if (stat(parentDir.c_str(), &st) != 0) {
+        HIVIEW_LOGE("failed realpath: %{public}s, parent dir not exist", path.c_str());
+        return "";
+    }
+    if (realpath(parentDir.c_str(), rtn) == nullptr) {
+        HIVIEW_LOGE("failed realpath: %{public}s, because parent dir: %{public}s realpath failed", path.c_str(),
+                    parentDir.c_str());
+        return "";
+    }
+
+    return rtn + path.substr(lastSlash);
 }
 } // namespace FileUtil
 } // namespace HiviewDFX

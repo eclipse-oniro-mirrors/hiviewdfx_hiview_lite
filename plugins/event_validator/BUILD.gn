@@ -23,15 +23,7 @@ config("event_validator_config") {
   cflags_cc = [ "-D__HIVIEW_OHOS__" ]
 }
 
-# small设备：事件校验插件（事件合法性与频率校验）
-# 裁剪说明：
-#   - relational_store:native_rdb -> 去掉（daily_db_helper.cpp改用small文件存储适配层，
-#     control/db/small/daily_db_helper.cpp，见设计文档4.6.1）
-#   - c_utils/ffrt -> 去掉（源码已改用std::mutex/std::thread内联适配）
-#   - init:libbegetutil -> 去掉（参数服务small适配层替代）
-#   - zlib -> 去掉
-#   - hilog/hisysevent/jsoncpp/bounds_checking/cJSON -> 映射lite目标
-static_library("event_validator_small") {
+source_set("event_validator_small") {
   cflags_cc = [ "-Os" ]
 
   configs += [ ":event_validator_config" ]
@@ -40,8 +32,6 @@ static_library("event_validator_small") {
     "control/config/daily_config.cpp",
     "control/daily_controller.cpp",
 
-    # 裁剪说明：standard的daily_db_helper.cpp依赖NativeRdb（events_count表），
-    # small改用JSON文件存储适配实现（control/db/small/daily_db_helper.cpp），见设计文档4.6.1
     "control/db/small/daily_db_helper.cpp",
     "src/event_delayed_util.cpp",
     "src/event_param_watcher.cpp",
@@ -53,9 +43,6 @@ static_library("event_validator_small") {
   deps = [
     "$hiview_base:hiviewbase_small",
     "$hiview_core:hiview_core_small",
-  ]
-
-  public_deps = [
     "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits/hisysevent:libhisysevent",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
     "//third_party/bounds_checking_function:libsec_shared",
@@ -64,8 +51,6 @@ static_library("event_validator_small") {
   ]
 }
 
-# small设备：event_validator插件测试聚合（DailyControllerTest/DailyDbHelperTest
-# 随rdb行为测试裁剪，见test/unittest/common/BUILD.gn裁剪说明）
 group("unittest") {
   testonly = true
   deps = [ "test/unittest/common:unittest" ]

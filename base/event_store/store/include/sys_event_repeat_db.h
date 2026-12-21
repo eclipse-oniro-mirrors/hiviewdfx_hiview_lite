@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -19,7 +19,6 @@
 #include <mutex>
 #include <string>
 
-#include "rdb_helper.h"
 #include "singleton.h"
 
 namespace OHOS {
@@ -45,14 +44,10 @@ public:
     void Release();
 
 private:
-    bool CheckDbStoreValid();
-    void InitDbStore();
     void ClearHistory(const int64_t happentime);
     void RefreshDbCount();
-    void CheckAndRepairDbFile(const int32_t errCode);
 
 private:
-    std::shared_ptr<NativeRdb::RdbStore> dbStore_;
     int64_t dbCount_ = 0;
     std::mutex dbMutex_;
 };

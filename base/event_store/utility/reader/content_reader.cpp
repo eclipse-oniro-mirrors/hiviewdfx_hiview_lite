@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -127,12 +127,10 @@ int ContentReader::AppendExtraInfo(std::shared_ptr<RawData> rawData, const Event
     if (AppendTag(rawData, eventInfo.tag) == DOC_STORE_SUCCESS) {
         addParamCnt++;
     }
-    int ret = AppendLevel(rawData, eventInfo.level);
-    if (ret != DOC_STORE_SUCCESS) {
+    if (auto ret = AppendLevel(rawData, eventInfo.level); ret != DOC_STORE_SUCCESS) {
         return ret;
     }
-    ret = AppendSeq(rawData, eventInfo.seq);
-    if (ret != DOC_STORE_SUCCESS) {
+    if (auto ret = AppendSeq(rawData, eventInfo.seq); ret != DOC_STORE_SUCCESS) {
         return ret;
     }
     if (!UpdateParamCnt(rawData, addParamCnt)) {

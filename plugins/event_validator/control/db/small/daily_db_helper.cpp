@@ -13,14 +13,6 @@
  * limitations under the License.
  */
 
-// 裁剪说明（design 4.6.1）：standard的daily_db_helper.cpp使用relational_store的
-// NativeRdb持久化每日事件频次统计（events_count表），small设备裁剪native_rdb部件。
-// 本文件为small适配实现：改用JSON文件存储，语义与standard一致
-// （InsertEventInfo/UpdateEventInfo/QueryEventInfo/NeedReport/Report）。
-// 文件名保持 .db 后缀（events_YYYYMMDD.db），复用HiviewDbUtil的按天文件轮转/
-// 上传/老化逻辑（CreateFileNameByDate/GetDateFromDbFile/MoveDbFilesToUploadDir等），
-// 仅文件内容由RDB表改为JSON数组。头文件daily_db_helper.h与standard共用。
-
 #include "daily_db_helper.h"
 
 #include <cmath>
@@ -102,7 +94,7 @@ void ConvertToEventInfo(const Json::Value& record, DailyDbHelper::EventInfo& inf
 }
 }
 
-DailyDbHelper::DailyDbHelper(const std::string& workPath) : workPath_(workPath), dbStore_(nullptr)
+DailyDbHelper::DailyDbHelper(const std::string& workPath) : workPath_(workPath)
 {
     InitDb();
 }
@@ -136,8 +128,6 @@ bool DailyDbHelper::InitDbPath()
 
 void DailyDbHelper::InitDbStore()
 {
-    // 文件存储无需RDB初始化；若当天文件不存在则创建空JSON数组，
-    // 保证后续Insert/Update/Query能正常读写
     Json::Value records;
     if (LoadRecords(dbPath_, records)) {
         return;
@@ -257,9 +247,6 @@ void DailyDbHelper::PrepareOldDbFilesBeforeReport()
 
 void DailyDbHelper::CloseDbStore()
 {
-    // 文件存储无数据库连接，仅清空路径状态以对齐standard语义
-    std::lock_guard<std::mutex> lock(g_dbFileMutex);
-    dbStore_ = nullptr;
 }
 
 void DailyDbHelper::ReportDailyEvent()

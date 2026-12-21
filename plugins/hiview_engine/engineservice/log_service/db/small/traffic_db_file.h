@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Description: traffic database file storage (small adaptation)
  * Author: dengchao
  * Create: 2022-06-07
@@ -28,16 +28,13 @@
 
 namespace OHOS {
 namespace HiviewDFX {
-// small设备：traffic_control.db由NativeRdb改为JSON文件存储（语义与standard一致）。
-// 文件结构：
 // {
 //   "date": 2022010101,
 //   "traffic": [{"domain":"common","daily_traffic":1000,"weekly_traffic":2000,"count":1,"today_used":1200}]
 // }
 class TrafficDbFile {
 public:
-    // 确保数据文件存在（目录不存在则创建）；返回文件路径
-    static std::string Init(const std::string& dirPath);
+        static std::string Init(const std::string& dirPath);
     static bool GetDate(const std::string& dbFilePath, int64_t& date);
     static bool UpdateDate(const std::string& dbFilePath, int64_t date);
     static bool GetUsedTraffic(const std::string& dbFilePath, const std::string& domain, TrafficUsed& used);

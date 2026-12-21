@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -19,13 +19,11 @@
 #include <string>
 
 #include "defines.h"
-#include "dynamic_module.h"
 #include "event_dispatch_queue.h"
 #include "event_loop.h"
 #include "event_source.h"
 #include "pipeline.h"
 #include "plugin.h"
-#include "plugin_bundle.h"
 #include "plugin_config.h"
 #include "singleton.h"
 
@@ -56,8 +54,6 @@ public:
     bool SetHiviewProperty(const std::string& key, const std::string& value, bool forceUpdate) override;
     bool IsReady() override;
     void AppendPluginToPipeline(const std::string& pluginName, const std::string& pipelineName) override;
-    void RequestLoadBundle(const std::string& bundleName __UNUSED) override;
-    void RequestUnloadBundle(const std::string& bundleName, uint64_t delay = 0) override;
     std::shared_ptr<Plugin> InstancePluginByProxy(std::shared_ptr<Plugin> proxy) override;
     std::shared_ptr<Plugin> GetPluginByName(const std::string& name) override;
     void AddDispatchInfo(std::weak_ptr<Plugin> plugin, const std::unordered_set<uint8_t>& types,
@@ -84,16 +80,6 @@ public:
     const std::map<std::string, std::shared_ptr<Pipeline>>& GetPipelineMap()
     {
         return pipelines_;
-    }
-
-    const std::map<std::string, std::shared_ptr<EventLoop>>& GetWorkLoopMap()
-    {
-        return privateWorkLoopMap_;
-    }
-
-    const std::map<std::string, std::shared_ptr<PluginBundle>>& GetPluginBundleInfoMap()
-    {
-        return pluginBundleInfos_;
     }
 
 private:
@@ -159,8 +145,6 @@ private:
     void InitPlugin(const PluginConfig& config __UNUSED, const PluginConfig::PluginInfo& pluginInfo);
     void NotifyPluginReady();
     void ScheduleCreateAndInitPlugin(const PluginConfig::PluginInfo& pluginInfo);
-    DynamicModule LoadDynamicPlugin(const std::string& name) const;
-    std::string GetDynamicLibName(const std::string& name, bool hasOhosSuffix) const;
     std::shared_ptr<EventLoop> GetAvailableWorkLoop(const std::string& name);
     void CleanupUnusedResources();
     void UnloadPlugin(const std::string& name);
@@ -171,13 +155,9 @@ private:
     void LoadBusinessPlugin(const PluginConfig& config);
     void ExitHiviewIfNeed();
     std::string GetPluginConfigPath();
-    std::string SplitBundleNameFromPath(const std::string& filePath);
     void UpdateBetaConfigIfNeed();
-    void LoadPluginBundles();
-    void LoadPluginBundle(const std::string& bundleName, const std::string& filePath);
     void ScheduleCheckUnloadablePlugins();
     void CheckUnloadablePlugins();
-    std::string SearchPluginBundle(const std::string& name) const;
 
     bool isReady_;
     std::string defaultConfigDir_;
@@ -185,7 +165,6 @@ private:
     std::string defaultCommercialWorkDir_;
     std::string defaultPersistDir_;
     std::string defaultConfigName_;
-    std::vector<std::string> dynamicLibSearchDir_;
     std::shared_ptr<EventDispatchQueue> unorderQueue_;
     std::shared_ptr<EventLoop> sharedWorkLoop_;
     std::shared_ptr<EventLoop> mainWorkLoop_;
@@ -193,7 +172,6 @@ private:
     std::map<std::string, std::shared_ptr<Pipeline>> pipelines_;
     std::map<std::string, std::shared_ptr<EventLoop>> privateWorkLoopMap_;
     std::map<std::string, std::string> hiviewProperty_;
-    std::map<std::string, std::shared_ptr<PluginBundle>> pluginBundleInfos_;
 
     // Listener data structure:<pluginName, <domain_eventName, Plugin>>
     std::unordered_map<std::string, std::shared_ptr<ListenerInfo>> listeners_;

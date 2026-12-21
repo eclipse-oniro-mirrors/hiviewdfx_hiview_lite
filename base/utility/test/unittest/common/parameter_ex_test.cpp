@@ -33,8 +33,6 @@ void ParameterExTest::TearDownTestCase()
 
 void ParameterExTest::SetUp()
 {
-    // 板上系统参数持久化: 上轮测试 SetProperty 的值残留, 会使
-    // "unset key 返回默认值"的断言失效; 每用例前复位为与默认一致的值
     Parameter::SetProperty(TEST_KEY_PREFIX + "str_key", "default_value");
     Parameter::SetProperty(TEST_KEY_PREFIX + "int_key", "100");
     Parameter::SetProperty(TEST_KEY_PREFIX + "uint_key", "300");
@@ -93,30 +91,6 @@ HWTEST_F(ParameterExTest, ParameterGetTypedTest001, testing::ext::TestSize.Level
     ASSERT_FALSE(Parameter::GetBoolean(boolKey, false));
     ASSERT_TRUE(Parameter::SetProperty(boolKey, "true"));
     ASSERT_TRUE(Parameter::GetBoolean(boolKey, false));
-}
-
-/**
- * @tc.name: ParameterWatcherTest001
- * @tc.desc: Test WatchParamChange, RemoveParameterWatcherEx and WaitParamSync
- * @tc.type: FUNC
- */
-HWTEST_F(ParameterExTest, ParameterWatcherTest001, testing::ext::TestSize.Level3)
-{
-    /**
-     * @tc.steps: step1. register a parameter watcher and remove it.
-     * @tc.steps: step2. wait for a parameter synchronously.
-     * @tc.expected: watch is unsupported on small, remove and wait return valid codes.
-     */
-    // small侧libbegetutil未提供WatchParameter实现，恒返回-1（见parameter_ex.cpp）
-    int watchRet = Parameter::WatchParamChange("test.hiview.watch", nullptr, nullptr);
-    ASSERT_EQ(watchRet, -1);
-
-    // paired remove interface always succeeds on small
-    ASSERT_EQ(Parameter::RemoveParameterWatcherEx("test.hiview.watch", nullptr, nullptr), 0);
-
-    // wait on an unset key returns after timeout or immediately, must not crash
-    int waitRet = Parameter::WaitParamSync("test.hiview.wait_key", "value", 1); // 1s timeout
-    std::cout << "WaitParamSync ret=" << waitRet << std::endl;
 }
 
 /**

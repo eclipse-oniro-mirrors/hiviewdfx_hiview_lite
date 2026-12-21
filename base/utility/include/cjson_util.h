@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -142,35 +142,6 @@ bool GetNumberMemberValue(const cJSON* jsonRoot, const std::string& key, T& valu
         return false;
     }
     value = static_cast<T>(srcValue);
-    return true;
-}
-
-/**
- * @brief try to parse a number array value from json object.
- * @param jsonConfig json object.
- * @param key key defined for the double value.
- * @param value the parsed number array value
- * @return parsed result.
- */
-template<typename T>
-bool GetNumberArray(const cJSON* jsonConfig, const std::string& key, std::vector<T>& array)
-{
-    cJSON* arrayObj = GetArrayValue(jsonConfig, key);
-    if (arrayObj == nullptr) {
-        return false;
-    }
-    cJSON* configItem = nullptr;
-    cJSON_ArrayForEach(configItem, arrayObj) {
-        if (!cJSON_IsNumber(configItem)) {
-            return false;
-        }
-        double srcValue = cJSON_GetNumberValue(configItem);
-        if (!IsDoubleInRange<T>(srcValue)) {
-            array.clear();
-            return false;
-        }
-        array.emplace_back(static_cast<T>(srcValue));
-    }
     return true;
 }
 };

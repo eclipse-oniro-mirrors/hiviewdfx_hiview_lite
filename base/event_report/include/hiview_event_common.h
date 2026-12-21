@@ -70,10 +70,6 @@ inline constexpr char KEY_OF_PROC_NAME[] = "PROC_NAME";
 inline constexpr char KEY_OF_PROC_TIME[] = "PROC_TIME";
 inline constexpr char KEY_OF_TOTAL_TIME[] = "TOTAL_TIME";
 }
-
-namespace CpuSceneEvent {
-inline constexpr char DOMAIN[] = "PERFORMANCE";
-}
 } // namespace HiviewDFX
 } // namespace OHOS
 #endif // HIVIEW_BASE_EVENT_REPORT_HIVIEW_EVENT_COMMON_H

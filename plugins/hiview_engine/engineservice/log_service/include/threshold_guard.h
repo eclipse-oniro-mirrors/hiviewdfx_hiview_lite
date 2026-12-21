@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Description: threshold manager head file
  * Author: dengchao
  * Create: 2022-06-07
@@ -52,7 +52,6 @@ private:
     void ReportDailyTraffic();
     bool CheckWeeklyTrafficOverflow(const std::string& domain, int64_t weeklyTrafficUsed, const std::string& eventName,
         int64_t dailyTrafficUsed);
-    std::string GetVersionTypeStr();
     bool InitDb();
     void BackUpInLogDir(const std::string &filePath);
     bool IsExceededMaxFileSize(const FaultLogPack::FaultLogPackData& packData);

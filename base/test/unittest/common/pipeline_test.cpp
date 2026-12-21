@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -113,7 +113,6 @@ void PipelineTest::DoTest(const std::string& name, bool stopBeforeEnd, bool with
  */
 HWTEST_F(PipelineTest, PluginPipelineApiTest001, TestSize.Level3)
 {
-    // 板上 bundle .so 符号与当前构建不匹配, Pipeline 装配链路段错误(同 PluginBundle)
     GTEST_SKIP() << "board .so symbol mismatch with current build";
     const std::string testPipeline = "testPipeline";
     auto producer = std::make_shared<PipelineEventProducerTest>();
@@ -247,4 +246,3 @@ HWTEST_F(PipelineTest, PluginPipelineCreateTest005, TestSize.Level3)
     res = pipeline->CanProcessEvent(event);
     ASSERT_FALSE(res);
 }
-

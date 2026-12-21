@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,12 +16,7 @@
 /**
  * @file singleton.h
  *
- * @brief small设备适配：c_utils singleton.h 的轻量替代实现。
  *
- * small设备裁剪了 c_utils 依赖，但 standard hiview 的 base/core 层大量使用
- * Singleton/DelayedSingleton/DelayedRefSingleton 与对应 DECLARE 宏。
- * 本头文件提供与 c_utils 相同语义的模板实现（header-only），仅依赖标准库。
- * include 路径经 hiview_base_config 的 $hiview_root/small 注入。
  */
 #ifndef HIVIEW_SMALL_SINGLETON_H
 #define HIVIEW_SMALL_SINGLETON_H
@@ -45,26 +40,6 @@ private: \
     MyClass()
 
 /**
- * @brief Sets `MyClass` as a `DelayedRefSingleton`.
- */
-#define DECLARE_DELAYED_REF_SINGLETON(MyClass) \
-private: \
-    friend DelayedRefSingleton<MyClass>; \
-    ~MyClass(); \
-    MyClass()
-
-/**
- * @brief Sets `MyClass` as a `Singleton`.
- */
-#define DECLARE_SINGLETON(MyClass) \
-private: \
-    friend Singleton<MyClass>; \
-    MyClass& operator=(const MyClass&) = delete; \
-    MyClass(const MyClass&) = delete; \
-    MyClass(); \
-    ~MyClass()
-
-/**
  * @brief DelayedSingleton is a thread-safe, memory-safe lazy initialized
  * singleton (with smart pointer and lock).
  */
@@ -72,7 +47,6 @@ template<typename T>
 class DelayedSingleton : public NoCopyable {
 public:
     static std::shared_ptr<T> GetInstance();
-    static void DestroyInstance();
 
 private:
     static std::shared_ptr<T> instance_;
@@ -102,13 +76,6 @@ std::shared_ptr<T> DelayedSingleton<T>::GetInstance()
     return atomic_load(&instance_);
 }
 
-template<typename T>
-void DelayedSingleton<T>::DestroyInstance()
-{
-    std::lock_guard<std::mutex> lock(mutex_);
-    atomic_store(&instance_, std::shared_ptr<T>(nullptr));
-}
-
 /**
  * @brief DelayedRefSingleton is a thread-safe, lazy initialized
  * singleton (with ordinary pointer and lock).
@@ -119,12 +86,12 @@ public:
     static T& GetInstance();
 
 private:
-    static T* instance_;
+    static std::atomic<T*> instance_;
     static std::mutex mutex_;
 };
 
 template<typename T>
-T* DelayedRefSingleton<T>::instance_ = nullptr;
+std::atomic<T*> DelayedRefSingleton<T>::instance_ = nullptr;
 
 template<typename T>
 std::mutex DelayedRefSingleton<T>::mutex_;
@@ -132,14 +99,17 @@ std::mutex DelayedRefSingleton<T>::mutex_;
 template<typename T>
 T& DelayedRefSingleton<T>::GetInstance()
 {
-    if (instance_ == nullptr) {
+    T* ptr = instance_.load(std::memory_order_acquire);
+    if (ptr == nullptr) {
         std::lock_guard<std::mutex> lock(mutex_);
-        if (instance_ == nullptr) {
-            instance_ = new T();
+        ptr = instance_.load(std::memory_order_relaxed);
+        if (ptr == nullptr) {
+            ptr = new T();
+            instance_.store(ptr, std::memory_order_release);
         }
     }
 
-    return *instance_;
+    return *ptr;
 }
 
 /**

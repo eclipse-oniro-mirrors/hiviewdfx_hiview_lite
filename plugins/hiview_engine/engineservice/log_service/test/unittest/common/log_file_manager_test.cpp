@@ -60,10 +60,10 @@ HWTEST_F(LogFileManagerTest, LogFileManagerConfigTest001, testing::ext::TestSize
     ASSERT_EQ(manager.GetConfigDir(), "/system/etc/hiview/");
     ASSERT_FALSE(manager.GetMaintainFilePath().empty());
 
-    ASSERT_TRUE(FileUtil::SaveStringToFile("/data/system/hiview/hiview_config_version", "3.1"));
+    ASSERT_TRUE(FileUtil::SaveStringToFile("/data/service/el1/public/hiview/hiview_config_version", "3.1"));
     LogFileManager managerWithCloud(true);
     ASSERT_EQ(managerWithCloud.GetConfigDir(), "/system/etc/hiview/");
-    FileUtil::RemoveFile("/data/system/hiview/hiview_config_version");
+    FileUtil::RemoveFile("/data/service/el1/public/hiview/hiview_config_version");
 
     auto quota = manager.GetMaxQuota(LOG_BUSINESS_TYPE_BETACLUB, {"1"});
     ASSERT_EQ(quota["1"], 4294967295UL); // max uint32 value
@@ -187,7 +187,6 @@ HWTEST_F(LogFileManagerTest, LogFileManagerDeleteFilterTest001, testing::ext::Te
     ASSERT_EQ(packMap["id"].size(), 3UL); // 3: filter keeps all entries
 }
 
-
 /**
  * @tc.name: LogFileManagerApiTest002
  * @tc.desc: Test manager public interfaces with empty/invalid inputs
@@ -202,7 +201,7 @@ HWTEST_F(LogFileManagerTest, LogFileManagerApiTest002, testing::ext::TestSize.Le
     auto quota = manager.GetMaxQuota(LOG_BUSINESS_TYPE_BETACLUB, {});
     ASSERT_TRUE(quota.empty());
     std::unordered_map<std::string, std::list<SwitchAttributes>> switchItemsMap;
-    ASSERT_TRUE(manager.GetSwitchList({}, switchItemsMap)); // 空输入恒成功
+    ASSERT_TRUE(manager.GetSwitchList({}, switchItemsMap));
     // items from unknown domain
     std::list<LogItemPtr> logItems;
     manager.GetLogItems(LOG_BUSINESS_TYPE_UNKNOWN, "NOT_EXIST_DOMAIN", "NOT_EXIST_EVENT", logItems);
@@ -217,4 +216,3 @@ HWTEST_F(LogFileManagerTest, LogFileManagerApiTest002, testing::ext::TestSize.Le
     manager.RecordMaintainInfo("api-test-desc", {"content1", "content2"});
     SUCCEED();
 }
-

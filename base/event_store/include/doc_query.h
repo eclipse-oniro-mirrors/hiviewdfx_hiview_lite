@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -25,7 +25,6 @@ class FieldValue;
 
 class DocQuery {
 public:
-    std::pair<std::string, bool> GetOrderField();
     void And(const Cond& cond);
     bool IsContainExtraConds(uint8_t* content, size_t len) const;
     bool IsContainInnerConds(uint8_t* content) const;

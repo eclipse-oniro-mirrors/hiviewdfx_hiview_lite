@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -42,7 +42,7 @@ private:
     std::string GetSequenceFile() const;
 
 private:
-    std::atomic<int64_t> curSeq_ { 0 };
+    std::atomic<int64_t> curSeq_ = 0;
     int64_t startSeq_ = 0; // keep the initial sequence when hiview started, for event restore use
 };
 } // namespace EventStore

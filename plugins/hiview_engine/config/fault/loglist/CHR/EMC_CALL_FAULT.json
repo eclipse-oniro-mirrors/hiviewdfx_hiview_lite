@@ -1,4 +1,0 @@
-{
-    "name": "EMC_CALL_FAULT",
-    "import": ["CALL_FAULT"]
-}

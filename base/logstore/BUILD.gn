@@ -21,8 +21,6 @@ config("log_store_config") {
   cflags_cc = [ "-D__HIVIEW_OHOS__" ]
 }
 
-# small设备：日志存储
-# 裁剪说明：c_utils去掉，hilog映射lite hilog_static
 static_library("log_store_small") {
   cflags_cc = [ "-Os" ]
 
@@ -36,8 +34,6 @@ static_library("log_store_small") {
   deps = [
     "$hiview_base:logger_small",
     "$hiview_base/utility:hiview_utility_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
   ]
-
-  public_deps =
-      [ "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static" ]
 }

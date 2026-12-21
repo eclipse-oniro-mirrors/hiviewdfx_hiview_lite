@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -767,7 +767,7 @@ HWTEST_F(EventRawEncodedTest, DecodedParamTest007, testing::ext::TestSize.Level1
  */
 HWTEST_F(EventRawEncodedTest, DecodedParamTest008, testing::ext::TestSize.Level1)
 {
-        RawData data;
+    RawData data;
     size_t decodedOffset = 0;
     std::vector<std::string> vals = {"1.2", "-2.78", "3.5"}; // test value
     RawDataEncoder::UnsignedVarintEncoded(data, EncodeType::LENGTH_DELIMITED, vals.size());
@@ -845,8 +845,6 @@ HWTEST_F(EventRawEncodedTest, DecodedEventTest002, testing::ext::TestSize.Level1
     DecodedEvent event(rawData->GetData(), rawData->GetDataLength());
     ASSERT_TRUE(event.IsValid());
     ASSERT_TRUE(event.GetRawData() != nullptr);
-    // standard侧事件JSON由jsoncpp StyledWriter生成（键值对间带空格），
-    // small侧DecodedEvent::AsJsonStr用stringstream拼接（无空格），期望串按small格式对齐
     std::string formattedStr = R"~({"domain_":"DEMO","name_":"EVENT_NAME_A","type_":4,)~";
     formattedStr.append(
         R"~("time_":0,"tz_":"-0100","pid_":0,"tid_":0,"uid_":0,"log_":0,"id_":"00000000000000000000",)~");
@@ -935,7 +933,6 @@ HWTEST_F(EventRawEncodedTest, DecodedParamBoolAndCharTest001, testing::ext::Test
     ASSERT_TRUE(param1->AsInt64(destInt));
     ASSERT_EQ(destInt, signedVal);
     double destDouble = 0.0;
-    // SignedVarintDecodedParam 实测不支持 AsDouble/AsString(仅 String/Float 型支持)
     ASSERT_FALSE(param1->AsDouble(destDouble));
     std::string destStr;
     ASSERT_FALSE(param1->AsString(destStr));

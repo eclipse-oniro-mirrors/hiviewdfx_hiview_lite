@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Description: zip util (small device trimmed version, no openssl)
  * Create: 2022-05-21
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -23,7 +23,6 @@
 
 namespace OHOS::HiviewDFX {
 enum {
-    KEEP_NONE_PARENT_PATH,
     KEEP_ONE_PARENT_PATH,
 };
 

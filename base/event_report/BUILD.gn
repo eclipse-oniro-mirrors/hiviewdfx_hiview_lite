@@ -25,8 +25,6 @@ config("hiview_event_report_config") {
   ]
 }
 
-# small设备：事件上报
-# 裁剪说明：c_utils去掉，ffrt去掉，hilog/hisysevent/jsoncpp映射lite目标
 static_library("hiview_event_report_small") {
   cflags_cc = [ "-Os" ]
 
@@ -49,9 +47,6 @@ static_library("hiview_event_report_small") {
   deps = [
     "$hiview_base:logger_small",
     "$hiview_base/utility:hiview_utility_small",
-  ]
-
-  public_deps = [
     "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits/hisysevent:libhisysevent",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
     "//third_party/jsoncpp:jsoncpp_static",

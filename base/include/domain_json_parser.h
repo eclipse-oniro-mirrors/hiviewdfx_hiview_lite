@@ -32,16 +32,16 @@ struct DomainJsonLocation  {
 using DOMAIN_LOCATION_MAP = std::unordered_map<std::string, DomainJsonLocation>;
 
 class DomainJsonParser {
-    public:
-        DomainJsonParser();
-        bool CacheDomainJsonLocation(const std::string& defFilePath);
-        bool ParseDomainJsonFromFile(const std::string& domainName, Json::Value& outDomainJson);
-        std::shared_ptr<DOMAIN_LOCATION_MAP> GetDomainLocationMap();
+public:
+    DomainJsonParser();
+    bool CacheDomainJsonLocation(const std::string& defFilePath);
+    bool ParseDomainJsonFromFile(const std::string& domainName, Json::Value& outDomainJson);
+    std::shared_ptr<DOMAIN_LOCATION_MAP> GetDomainLocationMap();
 
-    private:
-        std::shared_ptr<DOMAIN_LOCATION_MAP> domainLocationMap_ = nullptr;
-        std::string defFilePath_;
-        mutable std::mutex domainMtx_;
+private:
+    std::shared_ptr<DOMAIN_LOCATION_MAP> domainLocationMap_ = nullptr;
+    std::string defFilePath_;
+    mutable std::mutex domainMtx_;
 };
 } // namespace HiviewDFX
 } // namespace OHOS

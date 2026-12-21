@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -42,7 +42,7 @@ bool RawDataEncoder::StringValueEncoded(RawData& data, const std::string& val)
 bool RawDataEncoder::ValueTypeEncoded(RawData& data, bool isArray, ValueType type, uint8_t count)
 {
     struct ParamValueType kvType {
-        .isArray = isArray ? static_cast<uint8_t>(1) : static_cast<uint8_t>(0),
+        .isArray = static_cast<uint8_t>(isArray ? 1 : 0),
         .valueType = static_cast<uint8_t>(type),
         .valueByteCnt = count,
     };

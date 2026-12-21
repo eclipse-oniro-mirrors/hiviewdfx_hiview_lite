@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -39,11 +39,6 @@ bool PrivacyManager::IsAllowed(uint8_t level, uint8_t privacy)
 bool PrivacyManager::IsPrivacyAllowed(uint8_t privacy)
 {
     return g_privacyController == nullptr ? true : g_privacyController->IsPrivacyAllowed(privacy);
-}
-
-bool PrivacyManager::IsBundleNameInList(const std::string& bundleName, const std::string& allowListFile)
-{
-    return g_privacyController == nullptr ? false : g_privacyController->IsBundleNameInList(bundleName, allowListFile);
 }
 
 void PrivacyManager::OnConfigUpdate()

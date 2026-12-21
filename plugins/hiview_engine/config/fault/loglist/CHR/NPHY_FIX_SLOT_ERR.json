@@ -1,4 +1,0 @@
-{
-    "name": "NPHY_FIX_SLOT_ERR",
-    "import": ["MODEM_LOGS"]
-}

@@ -481,7 +481,10 @@ void RegularMatchedLogItem::CollectLatestHilogFile(std::list<LogPackUnit>& packF
     // collect hilog file by file id
     SortByFileId(fileList);
     uint32_t latestIndex = GetIndexByFileId(fileList, latestFileId);
-    CollectFileInfo collectFileInfo(latestIndex, latestFileNum);
+    CollectFileInfo collectFileInfo = {
+        .latestIndex = latestIndex,
+        .fileNum = latestFileNum,
+    };
     CollectBeforeLatestFileId(packFileList, fileList, collectFileInfo, dropFileReason);
 }
 

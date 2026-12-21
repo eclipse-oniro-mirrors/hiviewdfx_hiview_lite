@@ -19,7 +19,6 @@ config("hiview_base_config") {
   include_dirs = [
     "$hiview_root/include",
     "$hiview_root/adapter/service/include",
-    "$hiview_base/event_publish/include",
     "$hiview_base/event_raw/include",
     "$hiview_base/event_store/include",
     "$hiview_base/include",
@@ -28,37 +27,30 @@ config("hiview_base_config") {
     "$hiview_base/utility/include",
   ]
 
-  cflags_cc = [ "-D__HIVIEW_OHOS__" ]
+  cflags_cc = [
+    "-D__HIVIEW_OHOS__",
+    "-std=c++17",
+  ]
 }
 
 config("logger_config") {
   visibility = [ "*" ]
 
   include_dirs = [ "include" ]
+
+  cflags_cc = [ "-std=c++17" ]
 }
 
-# small设备：logger静态库，hilog依赖映射为hilog_lite
 static_library("logger_small") {
   cflags_cc = [ "-Os" ]
 
   public_configs = [ ":logger_config" ]
 
-  public_deps =
+  deps =
       [ "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static" ]
 }
 
-# small设备：hiview基础能力聚合库（替代standard ohos_source_set hiview_base）
-# 裁剪说明：
-#   - c_utils:utils  -> 去掉（utils_lite为include头文件方式，不链接）
-#   - ffrt:libffrt   -> 去掉（small无ffrt，改用事件循环自带调度）
-#   - hicollie       -> 去掉（看门狗超时监控非基础服务能力，随hiview_xcollie_timer整体裁剪）
-#   - ipc:ipc_single -> 映射 lite ipc_single
-#   - jsoncpp        -> 映射 lite jsoncpp_static
-#   - bounds_checking -> 映射 lite libsec_shared
-#   - hisysevent     -> 映射 hievent_lite small客户端 libhisysevent
 #   - ability_base/bundle_framework/data_share/dataobs_manager/openssl/
-#     relational_store/samgr -> 全部裁剪（设计文档4.5.4，适配层替代）
-#   - zlib -> 映射lite目标zlib_static（event_json_parser.cpp解压hisysevent.def，见设计文档4.6.1）
 static_library("hiview_base_small") {
   cflags_cc = [ "-Os" ]
 
@@ -74,7 +66,6 @@ static_library("hiview_base_small") {
     "src/event_source.cpp",
     "src/hiview_global.cpp",
 
-    # obj_sys_event.cpp（standard IPC的IRemoteObject依赖，全仓无引用）已删除
     "src/pipeline.cpp",
     "src/plugin.cpp",
     "src/plugin_factory.cpp",
@@ -87,8 +78,6 @@ static_library("hiview_base_small") {
   deps = [
     ":logger_small",
 
-    # event_json_parser.cpp解压hisysevent.def依赖minizip，small静态编译lite zlib目标
-    "event_publish:hiview_event_publish_small",
     "event_raw:hiview_event_raw_base_small",
     "event_raw:hiview_event_raw_decode_small",
     "event_raw:hiview_event_raw_encode_small",
@@ -98,9 +87,6 @@ static_library("hiview_base_small") {
     "running_status_logger:running_status_logger_source_small",
     "utility:hiview_utility_small",
     "//build/lite/config/component/zlib:zlib_static",
-  ]
-
-  public_deps = [
     "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits/hisysevent:libhisysevent",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
     "//foundation/communication/ipc/interfaces/innerkits/c/ipc:ipc_single",
@@ -110,7 +96,6 @@ static_library("hiview_base_small") {
   ]
 }
 
-# small设备：hiviewbase对外静态库（供hiview主程序/核心/服务链接）
 static_library("hiviewbase_small") {
   cflags_cc = [ "-Os" ]
 

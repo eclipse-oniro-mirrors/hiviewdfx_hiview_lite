@@ -13,8 +13,6 @@
 import("//base/hiviewdfx/hiview_lite/hiview.gni")
 import("//build/lite/config/test.gni")
 
-# 补充未覆盖cpp用例（small侧IpcIo序列化：query_argument/sys_event_query_rule/
-# sys_event_rule三cpp的Marshalling/Unmarshalling全字段往返+空值+小buffer失败分支）
 config("ipc_serialization_config_test") {
   visibility = [ ":*" ]
 
@@ -25,10 +23,10 @@ config("ipc_serialization_config_test") {
     "$hiview_adapter/plugins/eventservice/service/idl/include",
     "$hiview_base/include",
     "$hiview_core/include",
-    "//foundation/systemabilitymgr/samgr_lite/interfaces/kits/samgr",
-    "//foundation/systemabilitymgr/samgr_lite/interfaces/kits/registry",
     "//foundation/communication/ipc/interfaces/innerkits/c/ipc/include",
-    "//commonlibrary/utils_lite/include",
+    "//foundation/communication/ipc/ipc/native/c/manager/include",
+    "//foundation/communication/ipc/utils/include",
+    "//foundation/communication/ipc/dbinder/c/include",
   ]
 }
 
@@ -40,14 +38,11 @@ unittest("IpcSerializationTest") {
   deps = [
     "$hiview_adapter/plugins/eventservice/service:sys_event_service_small",
     "$hiview_base:hiviewbase_small",
-    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
     "//foundation/systemabilitymgr/samgr_lite/samgr:samgr",
   ]
 }
 
-# SysEventServiceSmallImpl 全链用例(Invoke 分发/监听增删/规则匹配/查询执行),
-# 覆盖 sys_event_service_small.cpp 未触达分支
 unittest("SysEventServiceSmallTest") {
   configs = [ ":ipc_serialization_config_test" ]
 
@@ -56,7 +51,6 @@ unittest("SysEventServiceSmallTest") {
   deps = [
     "$hiview_adapter/plugins/eventservice/service:sys_event_service_small",
     "$hiview_base:hiviewbase_small",
-    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
     "//foundation/systemabilitymgr/samgr_lite/samgr:samgr",
   ]

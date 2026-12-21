@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -125,8 +125,6 @@ HWTEST_F(LogStoreUnitTest, LogStoreUnitTest002, testing::ext::TestSize.Level3)
     ASSERT_EQ(true, ret1);
     (void)FileUtil::ForceRemoveDirectory(logStorePath);
     auto ret2 = logStoreEx.Clear();
-    // small侧目录已删除时LogStoreEx::Clear仍返回成功（幂等语义），
-    // standard侧返回失败，期望按small行为对齐
     ASSERT_EQ(true, ret2);
     std::string singleLine;
     for (int index = 0; index < SIZE_512; index++) {
@@ -142,11 +140,11 @@ HWTEST_F(LogStoreUnitTest, LogStoreUnitTest002, testing::ext::TestSize.Level3)
     (void)FileUtil::ForceRemoveDirectory(logStorePath);
     ASSERT_TRUE(true);
     (void)FileUtil::SaveStringToFile(GenerateLogFileName(LOG_FILE_START_INDEX), LOG_CONTENT);
-    logStoreEx.ClearSameLogFilesIfNeeded([] (const LogFile& logFile) {
+    logStoreEx.ClearSameLogFilesIfNeeded([] (auto& logFile) {
         return logFile.isValid_;
     }, 0);
     ASSERT_TRUE(true);
-    logStoreEx.ClearSameLogFilesIfNeeded([] (const LogFile& logFile) {
+    logStoreEx.ClearSameLogFilesIfNeeded([] (auto& logFile) {
         return logFile.isValid_;
     }, 1);
     ASSERT_TRUE(true);

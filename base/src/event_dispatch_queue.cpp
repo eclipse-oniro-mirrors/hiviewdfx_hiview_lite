@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -22,8 +22,8 @@
 namespace OHOS {
 namespace HiviewDFX {
 DEFINE_LOG_TAG("HiView-EventDispatchQueue");
-EventDispatchQueue::EventDispatchQueue(const std::string& name, Event::ManageType type, HiviewContext* context)
-    : isRunning_(false), threadName_(name), type_(type), context_(context)
+EventDispatchQueue::EventDispatchQueue(const std::string& name, HiviewContext* context)
+    : threadName_(name), context_(context)
 {}
 
 EventDispatchQueue::~EventDispatchQueue()
@@ -36,61 +36,34 @@ void EventDispatchQueue::ProcessUnorderedEvent(const Event& event)
     auto listeners = context_->GetListenerInfo(event.messageType_, event.eventName_, event.domain_);
     for (auto& listener : listeners) {
         auto ptr = listener.lock();
-        auto timePtr = std::make_shared<uint64_t>(0);
+        if (ptr == nullptr) {
+            continue;
+        }
+        uint64_t time = 0;
         {
-            TimeUtil::TimeCalculator tc(timePtr);
-            if (ptr == nullptr) {
-                continue;
-            }
+            TimeUtil::TimeCalculator tc(time);
             ptr->OnUnorderedEvent(event);
         }
-        HiviewEventReport::UpdatePluginStats(ptr->GetListenerName(), event.eventName_, *timePtr);
+        HiviewEventReport::UpdatePluginStats(ptr->GetListenerName(), event.eventName_, time);
     }
 }
 
 void EventDispatchQueue::Stop()
 {
-    std::thread workerToJoin;
-    {
-        std::unique_lock<std::mutex> lock(mutexLock_);
-        if (!isRunning_) {
-            return;
-        }
-        isRunning_ = false;
-        cv_.notify_all();
-        workerToJoin = std::move(worker_);
+    if (loop_ == nullptr) {
+        return;
     }
-    // 排水语义：worker将剩余任务执行完毕后退出（与原串行队列行为一致）
-    if (workerToJoin.joinable()) {
-        workerToJoin.join();
-    }
+    loop_->StopLoop();
+    loop_ = nullptr;
 }
 
 void EventDispatchQueue::Start()
 {
-    std::unique_lock<std::mutex> lock(mutexLock_);
-    if (isRunning_) {
+    if (loop_ != nullptr) {
         return;
     }
-    isRunning_ = true;
-    worker_ = std::thread([this] { WorkerLoop(); });
-}
-
-void EventDispatchQueue::WorkerLoop()
-{
-    std::function<void()> task;
-    while (true) {
-        {
-            std::unique_lock<std::mutex> lock(mutexLock_);
-            cv_.wait(lock, [this] { return !isRunning_ || !tasks_.empty(); });
-            if (tasks_.empty()) {
-                return;
-            }
-            task = std::move(tasks_.front());
-            tasks_.pop_front();
-        }
-        task();
-    }
+    loop_ = std::make_shared<EventLoop>(threadName_);
+    loop_->StartLoop();
 }
 
 void EventDispatchQueue::Enqueue(std::shared_ptr<Event> event)
@@ -100,25 +73,20 @@ void EventDispatchQueue::Enqueue(std::shared_ptr<Event> event)
         return;
     }
 
-    std::unique_lock<std::mutex> lock(mutexLock_);
-    if (!isRunning_) {
-        HIVIEW_LOGW("queue is stopped");
-        return;
-    }
     if (context_ == nullptr) {
         HIVIEW_LOGW("context is null");
         return;
     }
 
+    if (loop_ == nullptr) {
+        HIVIEW_LOGW("queue is stopped");
+        return;
+    }
+
     auto queuePtr = shared_from_this();
-    tasks_.push_back([event, queuePtr] {
-        if (queuePtr->type_ == Event::ManageType::UNORDERED) {
-            queuePtr->ProcessUnorderedEvent(*(event.get()));
-        } else {
-            HIVIEW_LOGW("invalid type=%{public}d of queue", queuePtr->type_);
-        }
+    loop_->AddEvent(nullptr, nullptr, [event, queuePtr] {
+        queuePtr->ProcessUnorderedEvent(*(event.get()));
     });
-    cv_.notify_one();
 }
 } // namespace HiviewDFX
 } // namespace OHOS

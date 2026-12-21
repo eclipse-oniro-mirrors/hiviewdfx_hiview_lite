@@ -1,4 +1,4 @@
-# Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+# Copyright (c) 2021-2026 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -13,17 +13,7 @@
 import("//base/hiviewdfx/hiview_lite/hiview.gni")
 import("//build/lite/config/test.gni")
 
-# small设备：事件存储测试（standard ohos_unittest映射lite unittest模板）
-# 裁剪说明：
-#   - googletest:gtest_main -> 去掉（lite unittest模板linux内核自动链接gtest_main）；
-#     gmock测试补lite gmock静态库与googlemock头路径
-#   - c_utils:utils / ffrt:libffrt -> 去掉（源码已改用std::mutex/std::thread内联适配）
-#   - hilog:libhilog -> 映射lite hilog_static
-#   - hisysevent:libhisysevent -> 映射hievent_lite libhisysevent
-#   - relational_store:native_rdb -> 去掉（small无rdb，JSON文件存储适配层）
-#   - hiviewbase_static_lib_for_tdd/hiview_core(_for_test) -> 映射small静态库目标；
 #     event_store_source/event_store_utility_source/event_store_config_source
-#     -> 映射small静态库目标
 group("unittest") {
   testonly = true
   deps = [
@@ -83,7 +73,6 @@ unittest("SysEventDaoTest") {
 
   deps = [
     "$hiview_base:hiviewbase_small",
-    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
     "$hiview_core:hiview_core_small",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
     "//base/hiviewdfx/hiview_lite/test:gmock_lite",
@@ -101,7 +90,6 @@ unittest("SysEventRepeatTest") {
 
   deps = [
     "$hiview_base:hiviewbase_small",
-    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
     "$hiview_base/event_store:event_store_source_small",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
     "//base/hiviewdfx/hiview_lite/test:gmock_lite",
@@ -117,7 +105,6 @@ unittest("SysEventDatabaseTest") {
 
   deps = [
     "$hiview_base:hiviewbase_small",
-    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
     "$hiview_base/event_store:event_store_source_small",
     "$hiview_base/event_store/utility:event_store_utility_source_small",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
@@ -154,7 +141,6 @@ unittest("SysEventStoreUtilityTest") {
 
   deps = [
     "$hiview_base:hiviewbase_small",
-    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
     "$hiview_core:hiview_core_small",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
     "//base/hiviewdfx/hiview_lite/test:gmock_lite",
@@ -170,7 +156,6 @@ unittest("SysEventDocTest") {
 
   deps = [
     "$hiview_base:hiviewbase_small",
-    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
     "$hiview_base/event_store:event_store_source_small",
     "$hiview_base/event_store/utility:event_store_utility_source_small",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
@@ -188,7 +173,6 @@ unittest("SysEventSequenceMgrTest") {
 
   deps = [
     "$hiview_base:hiviewbase_small",
-    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
     "//base/hiviewdfx/hiview_lite/test:gmock_lite",
   ]
@@ -211,7 +195,6 @@ unittest("SysEventBackupTest") {
 
   deps = [
     "$hiview_base:hiviewbase_small",
-    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
     "$hiview_base/event_store:event_store_source_small",
     "$hiview_core:hiview_core_small",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",

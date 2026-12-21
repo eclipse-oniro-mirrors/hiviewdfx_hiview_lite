@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Description: report device info
  * Create: 2024-03-26
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -14,10 +14,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
-// 裁剪说明：standard的event_reporter.cpp还包含DEVICE_INFO上报（读/sys传感器等）、
-// DEVICE_STATE/LOG_DIR_PARTITION/PERIOD_DFX等事件，属于REPORT_INFO_ENABLE/SA服务域，
-// 本次迁移仅保留故障日志打包链需要的FAULTLOG_PACK_INFO维护信息上报。
 
 #include "event_reporter.h"
 

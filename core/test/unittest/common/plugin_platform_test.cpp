@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -60,8 +60,6 @@ HWTEST_F(PluginPlatformTest, PluginPlatformPluginPendLoadTest001, TestSize.Level
     ASSERT_EQ(true, platform.IsReady());
     auto& pluginList = platform.GetPluginMap();
     auto size = pluginList.size();
-    // 板上 bundle 插件(.so)符号不匹配, 装配数恒 0, 仅打印观察
-    printf("[diag] pend plugin size=%zu\n", size);
 
     sleep(5);
     /**
@@ -69,9 +67,7 @@ HWTEST_F(PluginPlatformTest, PluginPlatformPluginPendLoadTest001, TestSize.Level
      */
     auto& pluginList2 = platform.GetPluginMap();
     auto size2 = pluginList2.size();
-    printf("[diag] final plugin size=%zu\n", size2);
 }
-
 
 /**
  * @tc.name: PluginPlatformServiceStartTest001
@@ -113,8 +109,3 @@ HWTEST_F(PluginPlatformTest, PluginPlatformApiTest001, TestSize.Level3)
         ASSERT_TRUE(platform.GetMainWorkLoop() != nullptr);
     }
 }
-
-/* small下删除PluginPlatformDynamicPluginUnloadTest001（动态插件加载/卸载属
- * standard dlopen语义，small为全静态插件注册，/system/lib64下无
- * libdynamicloadpluginexample.z.so产物），与dynamicloadpluginexample引用
- * 裁剪保持一致 */

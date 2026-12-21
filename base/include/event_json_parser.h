@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -22,6 +22,7 @@
 #include <list>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -33,17 +34,16 @@
 
 namespace OHOS {
 namespace HiviewDFX {
-constexpr uint8_t INVALID_EVENT_TYPE = std::numeric_limits<uint8_t>::max();
-constexpr uint8_t DEFAULT_EVENT_TYPE = 0;
-constexpr uint8_t DEFAULT_PRIVACY = 4;
-constexpr uint8_t DEFAULT_PRESERVE_VAL = 1;
-constexpr uint8_t DEFAULT_COLLECT_VAL = 0;
-constexpr int16_t DEFAULT_REPORT_INTERVAL = 0;
-constexpr uint8_t MINOR_LEVEL_VAL = 0;
-constexpr uint8_t CRITICAL_LEVEL_VAL = 1;
-constexpr int16_t SYS_EVENT_DEF_MAP_MAX_SIZE = 3000;
-constexpr char MINOR_LEVEL_STR[] = "MINOR";
-constexpr char CRITICAL_LEVEL_STR[] = "CRITICAL";
+inline constexpr uint8_t INVALID_EVENT_TYPE = std::numeric_limits<uint8_t>::max();
+inline constexpr uint8_t DEFAULT_EVENT_TYPE = 0;
+inline constexpr uint8_t DEFAULT_PRIVACY = 4;
+inline constexpr uint8_t DEFAULT_PRESERVE_VAL = 1;
+inline constexpr int16_t DEFAULT_REPORT_INTERVAL = 0;
+inline constexpr uint8_t MINOR_LEVEL_VAL = 0;
+inline constexpr uint8_t CRITICAL_LEVEL_VAL = 1;
+inline constexpr int16_t SYS_EVENT_DEF_MAP_MAX_SIZE = 3000;
+inline constexpr char MINOR_LEVEL_STR[] = "MINOR";
+inline constexpr char CRITICAL_LEVEL_STR[] = "CRITICAL";
 
 #pragma pack(push, 1)
 struct KeyConfig {
@@ -51,11 +51,9 @@ struct KeyConfig {
     uint8_t level : 1;
     uint8_t privacy : 3;
     uint8_t preserve : 1;
-    uint8_t collect : 1;
 
-    KeyConfig(uint8_t type = DEFAULT_EVENT_TYPE, uint8_t level = MINOR_LEVEL_VAL, uint8_t privacy = DEFAULT_PRIVACY,
-        uint8_t preserve = DEFAULT_PRESERVE_VAL, uint8_t collect = DEFAULT_COLLECT_VAL)
-        : type(type), level(level), privacy(privacy), preserve(preserve), collect(collect) {}
+    KeyConfig() : type(DEFAULT_EVENT_TYPE), level(MINOR_LEVEL_VAL), privacy(DEFAULT_PRIVACY),
+        preserve(DEFAULT_PRESERVE_VAL) {}
 
     uint8_t GetType() const
     {
@@ -73,15 +71,13 @@ struct KeyConfig {
 struct BaseInfo {
     std::shared_ptr<std::string> tag = nullptr;
     KeyConfig keyConfig;
-    PARAM_INFO_MAP_PTR disallowParams;
     int16_t reportInterval = DEFAULT_REPORT_INTERVAL;
 };
 #pragma pack(pop)
 
-using NAME_INFO_MAP = std::unordered_map<std::string, std::shared_ptr<BaseInfo>>;
+using NAME_INFO_MAP = std::unordered_map<std::string, std::optional<BaseInfo>>;
 using DOMAIN_INFO_MAP = std::unordered_map<std::string, NAME_INFO_MAP>;
 using JSON_VALUE_LOOP_HANDLER = std::function<void(const std::string&, const Json::Value&)>;
-using ExportEventList = std::map<std::string, std::vector<std::string>>; // <domain, names>
 
 class EventJsonParser : public DelayedSingleton<EventJsonParser> {
 DECLARE_DELAYED_SINGLETON(EventJsonParser);
@@ -91,20 +87,16 @@ public:
     uint8_t GetTypeByDomainAndName(const std::string& domain, const std::string& name);
     bool GetPreserveByDomainAndName(const std::string& domain, const std::string& name);
     void OnConfigUpdate();
-    std::shared_ptr<BaseInfo> GetDefinedBaseInfoByDomainName(const std::string& domain, const std::string& name);
-    void GetAllCollectEvents(ExportEventList& list, int16_t reportInterval);
+    std::optional<BaseInfo> GetDefinedBaseInfoByDomainName(const std::string& domain, const std::string& name);
     void ReadDefFile();
 
 private:
     bool HasIntMember(const Json::Value& jsonObj, const std::string& name) const;
     bool HasUIntMember(const Json::Value& jsonObj, const std::string& name) const;
     bool HasStringMember(const Json::Value& jsonObj, const std::string& name) const;
-    bool HasBoolMember(const Json::Value& jsonObj, const std::string& name) const;
     void InitEventInfoMapRef(const Json::Value& jsonObj, JSON_VALUE_LOOP_HANDLER handler) const;
     BaseInfo ParseBaseConfig(const Json::Value& eventNameJson) const;
     NAME_INFO_MAP ParseEventNameConfig(const std::string& domain, const Json::Value& domainJson) const;
-    PARAM_INFO_MAP_PTR ParseEventParamInfo(const Json::Value& eventContent) const;
-    void WatchTestTypeParameter();
 
 private:
     mutable std::mutex defMtx_;

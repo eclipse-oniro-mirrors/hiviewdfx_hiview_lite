@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -29,9 +29,6 @@
     static unsigned int logLabelDomain = region; \
     static const char *logLabelTag = name
 
-// small设备：hilog_lite featured仅提供HiLogPrint(C接口)与HiLog类(C++接口)，
-// 无standard hilog的HILOG_IMPL宏，此处直接映射到hilog_lite的HiLogPrint。
-// LOG_CORE/LOG_DEBUG等枚举在hilog_lite的hiview_log.h中定义一致。
 #define HIVIEW_LOGD(format, ...) \
     HiLogPrint(LOG_CORE, LOG_DEBUG, logLabelDomain, logLabelTag, "%" PUBLIC "s: " format, __func__, ##__VA_ARGS__)
 #define HIVIEW_LOGI(format, ...) \
@@ -40,7 +37,5 @@
     HiLogPrint(LOG_CORE, LOG_WARN, logLabelDomain, logLabelTag, "%" PUBLIC "s: " format, __func__, ##__VA_ARGS__)
 #define HIVIEW_LOGE(format, ...) \
     HiLogPrint(LOG_CORE, LOG_ERROR, logLabelDomain, logLabelTag, "%" PUBLIC "s: " format, __func__, ##__VA_ARGS__)
-#define HIVIEW_LOGF(format, ...) \
-    HiLogPrint(LOG_CORE, LOG_FATAL, logLabelDomain, logLabelTag, "%" PUBLIC "s: " format, __func__, ##__VA_ARGS__)
 
 #endif // HIVIEW_BASE_LOGGER_H

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -19,10 +19,8 @@
 #include <memory>
 
 #include "event.h"
-#include "event_export_engine.h"
 #include "file_util.h"
 #include "focused_event_util.h"
-#include "hiview_global.h"
 #include "hiview_logger.h"
 #include "hiview_platform.h"
 #include "running_status_logger.h"
@@ -34,14 +32,11 @@
 #include "sys_event_db_mgr.h"
 #include "sys_event_sequence_mgr.h"
 #include "time_util.h"
-#include "trigger_export_engine.h"
 
 namespace OHOS {
 namespace HiviewDFX {
-// 注意：REGISTER生成的注册类不可放入匿名命名空间（内部链接会导致
-// plugin_static_link.cpp无法强引用，静态链接时注册对象被链接器丢弃）
-REGISTER(SysEventStore);
 namespace {
+REGISTER(SysEventStore);
 DEFINE_LOG_TAG("HiView-SysEventStore");
 constexpr char PROP_LAST_BACKUP[] = "persist.hiviewdfx.priv.sysevent.backup_time";
 constexpr int TWO_HOURS_OFFSET = -2;
@@ -62,31 +57,18 @@ void LogStorePeriodInfo(std::shared_ptr<StorePeriodInfo> info)
 
 SysEventStore::SysEventStore() : hasLoaded_(false)
 {
-    sysEventDbMgr_.reset(new SysEventDbMgr());
+    sysEventDbMgr_ = std::make_unique<SysEventDbMgr>();
 }
 
 void SysEventStore::OnLoad()
 {
     HIVIEW_LOGI("sys event service load");
-    // small 的 plugin_config 中本插件为 static 模式（HiviewPlatform 只为 "thread" 模式
-    // 绑定私有 EventLoop），workLoop_ 为空，直接传入会导致 StartCheckStoreTask 判空退出，
-    // 事件库容量老化定时任务（1 小时）从未注册。
-    // 回退到平台共享工作循环 plat_shared：InitEnvironment 早期即 StartLoop（独立线程），
-    // 进程内确定在运行。注意不可回退到 GetMainWorkLoop()：small 上 EventServer 的
-    // epoll 死循环占用主线程，hiview.StartLoop() 不可达，mainWorkLoop 从未启动，
-    // 挂在它上面的定时任务不会执行（与 EventValidator 根因修复同源问题）。
-    auto looper = this->workLoop_;
-    if (looper == nullptr) {
-        looper = GetHiviewContext()->GetSharedWorkLoop();
-    }
-    sysEventDbMgr_->StartCheckStoreTask(looper);
+    sysEventDbMgr_->StartCheckStoreTask(this->workLoop_);
 
     lastBackupTime_ = Parameter::GetString(PROP_LAST_BACKUP, "");
-    // pack id must be initialized as soon as event store plugin has been loaded
-    EventExportEngine::InitPackId();
     hasLoaded_ = true;
 
-    periodFileOpt_.reset(new PeriodInfoFileOperator(GetHiviewContext(), "event_store_period_count"));
+    periodFileOpt_ = std::make_unique<PeriodInfoFileOperator>(GetHiviewContext(), "event_store_period_count");
     periodFileOpt_->ReadPeriodInfoFromFile(STORE_PERIOD_INFO_ITEM_CNT,
         [this] (const std::vector<std::string>& infoDetails) {
             uint64_t storeCnt = 0;
@@ -98,7 +80,6 @@ void SysEventStore::OnLoad()
 void SysEventStore::OnUnload()
 {
     HIVIEW_LOGI("sys event service unload");
-    EventExportEngine::GetInstance().Stop();
 }
 
 bool SysEventStore::IsNeedBackup(const std::string& dateStr)
@@ -139,11 +120,6 @@ bool SysEventStore::OnEvent(std::shared_ptr<Event>& event)
         HIVIEW_LOGE("SysEventService not ready");
         return false;
     }
-    // start event export engine only once time
-    std::call_once(exportEngineStartFlag_, [] () {
-        EventExportEngine::GetInstance().Start();
-    });
-
     std::shared_ptr<SysEvent> sysEvent = Convert2SysEvent(event);
     if (sysEvent != nullptr && sysEvent->preserve_) {
         // add seq to sys event and save it to local file
@@ -156,8 +132,6 @@ bool SysEventStore::OnEvent(std::shared_ptr<Event>& event)
         }
         EventStore::SysEventSequenceManager::GetInstance().SetSequence(++eventSeq);
         sysEventDbMgr_->SaveToStore(sysEvent);
-
-        TriggerExportEngine::GetInstance().ProcessEvent(sysEvent);
 
         if (!Parameter::IsOversea() && !Parameter::IsFactoryMode()) {
             std::string dateStr(TimeUtil::TimestampFormatToDate(TimeUtil::GetSeconds(), "%Y%m%d"));

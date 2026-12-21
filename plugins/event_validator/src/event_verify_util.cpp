@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -67,7 +67,7 @@ bool EventVerifyUtil::IsValidSysEvent(const std::shared_ptr<SysEvent> event)
         return false;
     }
     auto baseInfo = EventJsonParser::GetInstance()->GetDefinedBaseInfoByDomainName(event->domain_, event->eventName_);
-    if (baseInfo == nullptr) {
+    if (!baseInfo.has_value()) {
         HIVIEW_LOGD("type defined for event[%{public}s|%{public}s|%{public}" PRIu64 "] invalid, or privacy mismatch.",
             event->domain_.c_str(), event->eventName_.c_str(), event->happenTime_);
         return false;
@@ -117,10 +117,7 @@ void EventVerifyUtil::DecorateSysEvent(const std::shared_ptr<SysEvent> event, co
     if (!testType.empty()) {
         event->SetEventValue(TEST_TYPE_KEY, testType);
     }
-    event->preserve_ = baseInfo.keyConfig.preserve;
-    event->collect_ = baseInfo.keyConfig.collect;
-    event->SetId(id); // add hashcode id
-    event->SetInvalidParams(baseInfo.disallowParams);
+    event->preserve_ = baseInfo.keyConfig.preserve;    event->SetId(id); // add hashcode id
     event->SetReportInterval(baseInfo.reportInterval);
 }
 } // namespace HiviewDFX

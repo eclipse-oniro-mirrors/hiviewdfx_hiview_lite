@@ -18,11 +18,10 @@ config("hiview_event_raw_base_config") {
   visibility = [ "*" ]
 
   include_dirs = [ "include" ]
+
+  cflags_cc = [ "-std=c++17" ]
 }
 
-# small设备：raw数据基础
-# 裁剪说明：c_utils:utils去掉（utils_lite头文件方式），bounds_checking映射lite libsec_shared，
-# hilog映射hilog_lite hilog_static
 static_library("hiview_event_raw_base_small") {
   cflags_cc = [ "-Os" ]
 
@@ -31,23 +30,23 @@ static_library("hiview_event_raw_base_small") {
     "base/raw_data_base_def.cpp",
   ]
 
-  deps = [ "$hiview_base:logger_small" ]
-
-  public_configs = [ ":hiview_event_raw_base_config" ]
-
-  public_deps = [
+  deps = [
+    "$hiview_base:logger_small",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
     "//third_party/bounds_checking_function:libsec_shared",
   ]
+
+  public_configs = [ ":hiview_event_raw_base_config" ]
 }
 
 config("hiview_event_raw_decode_config") {
   visibility = [ "*" ]
 
   include_dirs = [ "include" ]
+
+  cflags_cc = [ "-std=c++17" ]
 }
 
-# small设备：raw数据解码
 static_library("hiview_event_raw_decode_small") {
   cflags_cc = [ "-Os" ]
 
@@ -62,9 +61,6 @@ static_library("hiview_event_raw_decode_small") {
   deps = [
     "$hiview_base:logger_small",
     "$hiview_base/event_raw:hiview_event_raw_base_small",
-  ]
-
-  public_deps = [
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
     "//third_party/bounds_checking_function:libsec_shared",
   ]
@@ -74,9 +70,10 @@ config("hiview_event_raw_encode_config") {
   visibility = [ "*" ]
 
   include_dirs = [ "include" ]
+
+  cflags_cc = [ "-std=c++17" ]
 }
 
-# small设备：raw数据编码
 static_library("hiview_event_raw_encode_small") {
   cflags_cc = [ "-Os" ]
 
@@ -92,9 +89,6 @@ static_library("hiview_event_raw_encode_small") {
   deps = [
     "$hiview_base:logger_small",
     "$hiview_base/event_raw:hiview_event_raw_base_small",
-  ]
-
-  public_deps = [
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
     "//third_party/bounds_checking_function:libsec_shared",
   ]

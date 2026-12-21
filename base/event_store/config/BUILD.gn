@@ -21,8 +21,6 @@ config("event_store_config_config") {
   ]
 }
 
-# small设备：事件存储配置
-# 裁剪说明：c_utils去掉，jsoncpp映射lite jsoncpp_static
 static_library("event_store_config_source_small") {
   cflags_cc = [ "-Os" ]
 
@@ -32,5 +30,5 @@ static_library("event_store_config_source_small") {
 
   deps = []
 
-  public_deps = [ "//third_party/jsoncpp:jsoncpp_static" ]
+  deps = [ "//third_party/jsoncpp:jsoncpp_static" ]
 }

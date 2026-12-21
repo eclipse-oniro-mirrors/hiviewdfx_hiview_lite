@@ -22,7 +22,7 @@
 
 namespace OHOS {
 namespace HiviewDFX {
-/* small设备协议层：与hievent_lite/small客户端对齐（IpcIo C接口） */
+
 class QueryArgument {
 public:
     QueryArgument() {}

@@ -30,7 +30,7 @@
             "hiview_lite_stack_prio",
             "hiview_lite_customize_implementation",
             "hiview_lite_disable_core_init",
-            "hiview_lite_small_appevent_publish_enable"
+            "hiview_lite_mini"
         ],
         "rom": "2.8~4.5MB",
         "ram": "1.6~2.5MB",
@@ -53,7 +53,6 @@
                 "cJSON",
                 "init",
                 "hievent_lite",
-                "hisysevent_small",
                 "faultloggerd"
             ],
             "third_party": [

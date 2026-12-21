@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Copyright (c) 2026-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,8 +13,6 @@
  * limitations under the License.
  */
 
-// 裁剪说明：hievent_lite的encoded_param.h使用std::isfinite但未包含<cmath>，
-// 依赖调用方传递include。small单文件编译会暴露，此处须在hisysevent_util.h之前显式包含。
 #include <cmath>
 
 #include "hisysevent_util.h"

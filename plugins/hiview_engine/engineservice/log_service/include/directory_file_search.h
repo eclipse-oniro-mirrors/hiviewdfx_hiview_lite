@@ -30,29 +30,10 @@ public:
     std::string fullPath;
     std::string destPathInZip;
 
-    inline bool operator == (const PairTimeFile &timeFile) const
-    {
-        return (this->time.tv_sec == timeFile.time.tv_sec) && (this->time.tv_nsec == timeFile.time.tv_nsec);
-    }
     inline bool operator < (const PairTimeFile &timeFile) const
     {
         return (this->time.tv_sec < timeFile.time.tv_sec) ||
             (this->time.tv_sec == timeFile.time.tv_sec && this->time.tv_nsec < timeFile.time.tv_nsec);
-    }
-    inline bool operator > (const PairTimeFile &timeFile) const
-    {
-        return (this->time.tv_sec > timeFile.time.tv_sec) ||
-            (this->time.tv_sec == timeFile.time.tv_sec && this->time.tv_nsec > timeFile.time.tv_nsec);
-    }
-    inline bool operator <= (const PairTimeFile &timeFile) const
-    {
-        return (this->time.tv_sec < timeFile.time.tv_sec) ||
-             (this->time.tv_sec == timeFile.time.tv_sec && this->time.tv_nsec <= timeFile.time.tv_nsec);
-    }
-    inline bool operator >= (const PairTimeFile &timeFile) const
-    {
-        return (this->time.tv_sec > timeFile.time.tv_sec) ||
-            (this->time.tv_sec == timeFile.time.tv_sec && this->time.tv_nsec >= timeFile.time.tv_nsec);
     }
 };
 

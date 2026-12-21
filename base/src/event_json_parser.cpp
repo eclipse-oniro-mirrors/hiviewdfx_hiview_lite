@@ -24,7 +24,6 @@
 #include "hisysevent_util.h"
 #include "hiview_config_util.h"
 #include "hiview_logger.h"
-#include "parameter_ex.h"
 #include "privacy_manager.h"
 #include "securec.h"
 #include "version_config_parser.h"
@@ -39,32 +38,12 @@ constexpr char LEVEL[] = "level";
 constexpr char TAG[] = "tag";
 constexpr char TYPE[] = "type";
 constexpr char PRIVACY[] = "privacy";
-constexpr char PRESERVE[] = "preserve";
-constexpr char COLLECT[] = "collect";
 constexpr char REPORT_INTERVAL[] = "reportInterval";
 const std::map<std::string, uint8_t> EVENT_TYPE_MAP = {
     {"FAULT", 0}, {"STATISTIC", 1}, {"SECURITY", 2}, {"BEHAVIOR", 3}
 };
-constexpr int16_t EXPORT_ALL_EVENT = -1; // equal with ALL_EVENT_TASK_TYPE definited in export_config_parser.h
 constexpr char EVENT_COUNT_OVER_THRESHOLD[] = "EVENT_COUNT_OVER_THRESHOLD";
 constexpr int16_t CACHE_SIZE_PRINT_INTERVAL = 200;
-
-void AddEventToExportList(ExportEventList& list, const std::string& domain, const std::string& name,
-    const BaseInfo& baseInfo, int16_t reportInterval)
-{
-    if (baseInfo.keyConfig.preserve != DEFAULT_PRESERVE_VAL || baseInfo.keyConfig.collect == DEFAULT_COLLECT_VAL) {
-        return;
-    }
-    if (reportInterval != EXPORT_ALL_EVENT && baseInfo.reportInterval != reportInterval) {
-        return;
-    }
-    auto foundRet = list.find(domain);
-    if (foundRet == list.end()) {
-        list.emplace(domain, std::vector<std::string> { name });
-        return;
-    }
-    foundRet->second.emplace_back(name);
-}
 
 void SetTagOfBaseInfo(BaseInfo& baseInfo, const std::string& tag)
 {
@@ -93,7 +72,7 @@ void WriteCountOverThresholdEvent(std::shared_ptr<DOMAIN_INFO_MAP>& sysEventDefM
         [](const std::pair<std::string, int>& a, const std::pair<std::string, int>& b) {
             return a.second > b.second;
         });
-    
+
     const unsigned int topN = 5;
     if (domainEventVec.size() > topN) {
         domainEventVec.resize(topN);
@@ -120,7 +99,7 @@ void WriteCountOverThresholdEvent(std::shared_ptr<DOMAIN_INFO_MAP>& sysEventDefM
 }
 
 bool GetEventInCache(std::shared_ptr<DOMAIN_INFO_MAP> sysEventDefMap, const std::string& domain,
-    const std::string& name, std::shared_ptr<BaseInfo>& outBaseInfo)
+    const std::string& name, std::optional<BaseInfo>& outBaseInfo)
 {
     auto domainIter = sysEventDefMap->find(domain);
     if (domainIter == sysEventDefMap->end()) {
@@ -137,7 +116,7 @@ bool GetEventInCache(std::shared_ptr<DOMAIN_INFO_MAP> sysEventDefMap, const std:
 }
 
 EventJsonParser::EventJsonParser(): sysEventDefMap_(std::make_shared<DOMAIN_INFO_MAP>()),
-    domainJsonParser_(new DomainJsonParser())
+    domainJsonParser_(std::make_unique<DomainJsonParser>())
 {
 }
 
@@ -148,36 +127,36 @@ EventJsonParser::~EventJsonParser()
 std::string EventJsonParser::GetTagByDomainAndName(const std::string& domain, const std::string& name)
 {
     auto baseInfo = GetDefinedBaseInfoByDomainName(domain, name);
-    return baseInfo != nullptr ? (baseInfo->tag == nullptr ? "" :  *(baseInfo->tag)) : "";
+    return baseInfo.has_value() ? (baseInfo->tag == nullptr ? "" :  *(baseInfo->tag)) : "";
 }
 
 uint8_t EventJsonParser::GetTypeByDomainAndName(const std::string& domain, const std::string& name)
 {
     auto baseInfo = GetDefinedBaseInfoByDomainName(domain, name);
-    return baseInfo != nullptr ? baseInfo->keyConfig.GetType() : INVALID_EVENT_TYPE;
+    return baseInfo.has_value() ? baseInfo->keyConfig.GetType() : INVALID_EVENT_TYPE;
 }
 
 bool EventJsonParser::GetPreserveByDomainAndName(const std::string& domain, const std::string& name)
 {
     auto baseInfo = GetDefinedBaseInfoByDomainName(domain, name);
-    return baseInfo != nullptr ? baseInfo->keyConfig.preserve : DEFAULT_PRESERVE_VAL;
+    return baseInfo.has_value() ? baseInfo->keyConfig.preserve : DEFAULT_PRESERVE_VAL;
 }
 
-std::shared_ptr<BaseInfo> EventJsonParser::GetDefinedBaseInfoByDomainName(const std::string& domain,
+std::optional<BaseInfo> EventJsonParser::GetDefinedBaseInfoByDomainName(const std::string& domain,
     const std::string& name)
 {
     std::unique_lock<std::mutex> uniqueLock(defMtx_);
-    std::shared_ptr<BaseInfo> baseInfo;
+    std::optional<BaseInfo> baseInfo;
     if (GetEventInCache(sysEventDefMap_, domain, name, baseInfo)) {
         return baseInfo;
     }
 
     Json::Value domainJson;
     if (!domainJsonParser_->ParseDomainJsonFromFile(domain, domainJson)) {
-        return nullptr;
+        return std::nullopt;
     }
 
-    std::pair<std::string, std::shared_ptr<BaseInfo>> eventItem(name, nullptr);
+    std::pair<std::string, std::optional<BaseInfo>> eventItem(name, std::nullopt);
     NAME_INFO_MAP allEvents = ParseEventNameConfig(domain, domainJson);
     auto eventIter = allEvents.find(name);
     if (eventIter != allEvents.end()) {
@@ -191,7 +170,7 @@ std::shared_ptr<BaseInfo> EventJsonParser::GetDefinedBaseInfoByDomainName(const 
         NAME_INFO_MAP eventsMap = {eventItem};
         sysEventDefMap_->emplace(domain, eventsMap);
     }
-    
+
     sysEventDefMapCap_++;
     if (sysEventDefMapCap_ % CACHE_SIZE_PRINT_INTERVAL == 0) {
         HIVIEW_LOGI("add event in sysEventDefMap_, current size: %{public}d", sysEventDefMapCap_);
@@ -218,11 +197,6 @@ bool EventJsonParser::HasUIntMember(const Json::Value& jsonObj, const std::strin
 bool EventJsonParser::HasStringMember(const Json::Value& jsonObj, const std::string& name) const
 {
     return jsonObj.isMember(name.c_str()) && jsonObj[name.c_str()].isString();
-}
-
-bool EventJsonParser::HasBoolMember(const Json::Value& jsonObj, const std::string& name) const
-{
-    return jsonObj.isMember(name.c_str()) && jsonObj[name.c_str()].isBool();
 }
 
 void EventJsonParser::InitEventInfoMapRef(const Json::Value& eventJson, JSON_VALUE_LOOP_HANDLER handler) const
@@ -283,7 +257,6 @@ BaseInfo EventJsonParser::ParseBaseConfig(const Json::Value& eventNameJson) cons
 
     VersionConfigParser parser(baseJsonInfo);
     baseInfo.keyConfig.preserve = parser.ShouldPreserve();
-    baseInfo.keyConfig.collect = parser.ShouldCollect();
 
     return baseInfo;
 }
@@ -296,54 +269,12 @@ NAME_INFO_MAP EventJsonParser::ParseEventNameConfig(const std::string& domain, c
         BaseInfo baseInfo = ParseBaseConfig(eventContent);
         if (PrivacyManager::IsAllowed(domain, baseInfo.keyConfig.GetType(), baseInfo.keyConfig.GetLevel(),
             baseInfo.keyConfig.privacy)) {
-            baseInfo.disallowParams = ParseEventParamInfo(eventContent);
-            allNames[eventName] = std::make_shared<BaseInfo>(baseInfo);
+            allNames[eventName] = baseInfo;
         } else {
             HIVIEW_LOGD("not allowed event: %{public}s | %{public}s", domain.c_str(), eventName.c_str());
         }
     });
     return allNames;
-}
-
-PARAM_INFO_MAP_PTR EventJsonParser::ParseEventParamInfo(const Json::Value& eventContent) const
-{
-    PARAM_INFO_MAP_PTR paramMaps = nullptr;
-    auto attrList = eventContent.getMemberNames();
-    if (attrList.empty()) {
-        return paramMaps;
-    }
-    for (const auto& paramName : attrList) {
-        if (paramName.empty() || paramName == BASE) {
-            // skip the definition of event, only care about the params
-            continue;
-        }
-        Json::Value paramContent = eventContent[paramName];
-        if (!paramContent.isObject()) {
-            continue;
-        }
-        if (!HasUIntMember(paramContent, PRIVACY)) {
-            // no privacy configured for this param, follow the event
-            continue;
-        }
-        uint8_t privacy = static_cast<uint8_t>(paramContent[PRIVACY].asUInt());
-        if (PrivacyManager::IsPrivacyAllowed(privacy)) {
-            // the privacy level of param is ok, no need to be recorded
-            continue;
-        }
-        if (paramMaps == nullptr) {
-            // if all params meet the privacy, no need to create the param instance
-            paramMaps = std::make_shared<std::map<std::string, std::shared_ptr<EventParamInfo>>>();
-        }
-        std::shared_ptr<EventParamInfo> paramInfo = nullptr;
-        if (Parameter::IsOversea() &&
-            HasStringMember(paramContent, "allowlist") && HasUIntMember(paramContent, "throwtype")) {
-            std::string allowListFile = paramContent["allowlist"].asString();
-            uint8_t throwType = static_cast<uint8_t>(paramContent["throwtype"].asUInt());
-            paramInfo = std::make_shared<EventParamInfo>(allowListFile, throwType);
-        }
-        paramMaps->insert(std::make_pair(paramName, paramInfo));
-    }
-    return paramMaps;
 }
 
 void EventJsonParser::ReadDefFile()
@@ -361,31 +292,6 @@ void EventJsonParser::OnConfigUpdate()
     // update privacy at first, because event define file depends on privacy config
     PrivacyManager::OnConfigUpdate();
     ReadDefFile();
-}
-
-void EventJsonParser::GetAllCollectEvents(ExportEventList& list, int16_t reportInterval)
-{
-    std::shared_ptr<DOMAIN_LOCATION_MAP> domainLocationMap = domainJsonParser_->GetDomainLocationMap();
-    if (domainLocationMap == nullptr) {
-        HIVIEW_LOGE("invalid domain location map");
-        return;
-    }
-    for (auto iter = domainLocationMap->cbegin(); iter != domainLocationMap->cend(); ++iter) {
-        std::string domainName = iter->first;
-        Json::Value domainJson;
-        if (!domainJsonParser_->ParseDomainJsonFromFile(domainName, domainJson)) {
-            HIVIEW_LOGE("ParseDomainJsonFromFile failed, domainName: %{public}s", domainName.c_str());
-            continue;
-        }
-        NAME_INFO_MAP allEvents = ParseEventNameConfig(domainName, domainJson);
-        for (auto it = allEvents.cbegin(); it != allEvents.cend(); it++) {
-            std::string eventName = it->first;
-            std::shared_ptr<BaseInfo> baseInfo = it->second;
-            if (baseInfo != nullptr) {
-                AddEventToExportList(list, domainName, eventName, *baseInfo, reportInterval);
-            }
-        }
-    }
 }
 } // namespace HiviewDFX
 } // namespace OHOS

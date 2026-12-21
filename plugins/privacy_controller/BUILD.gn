@@ -18,27 +18,18 @@ config("privacy_controller_config") {
   include_dirs = [
     "config/include",
     "include",
-    "$hiview_root/adapter/service/include",
   ]
 }
 
-# small设备：隐私控制插件（事件字段隐私校验）
-# 裁剪说明：
-#   - bundle_framework:appexecfwk_base/core -> 去掉（small无应用框架，
-#     adapter/service/include/bundle_mgr_client.h 适配层IsPreInstallApp恒true，
-#     设计文档4.5.4 bundle_framework裁剪）
-#   - c_utils -> 去掉
-#   - hilog/ipc -> 映射lite目标
-static_library("privacy_controller_small") {
+source_set("privacy_controller_small") {
   cflags_cc = [ "-Os" ]
 
   configs += [ ":privacy_controller_config" ]
 
   sources = [ "privacy_controller.cpp" ]
 
-  deps = [ "$hiview_base:hiviewbase_small" ]
-
-  public_deps = [
+  deps = [
+    "$hiview_base:hiviewbase_small",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
     "//foundation/communication/ipc/interfaces/innerkits/c/ipc:ipc_single",
   ]

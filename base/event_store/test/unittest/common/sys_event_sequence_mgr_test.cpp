@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -53,7 +53,7 @@ public:
         return TEST_LOG_DIR;
     }
 };
-    
+
 std::string GetLogDir()
 {
     std::string workPath = HiviewGlobal::GetInstance()->GetHiViewDirectory(
@@ -71,9 +71,13 @@ void UpdateThenReadSeqFromFile(int64_t seq, int64_t seqBackup, int64_t& curSeqRe
 {
     HiviewTestContext hiviewTestContext;
     HiviewGlobal::CreateInstance(hiviewTestContext);
-    std::string eventSeqFilePath = GetLogDir() + "sys_event_db/event_sequence";
+    std::string dbDir = GetLogDir() + "sys_event_db";
+    // the parent dir may have been removed by an earlier test step; recreate it
+    // so the seq files below can be written before the manager is constructed
+    FileUtil::ForceCreateDirectory(dbDir);
+    std::string eventSeqFilePath = dbDir + "/event_sequence";
     FileUtil::SaveStringToFile(eventSeqFilePath, std::to_string(seq));
-    std::string eventSeqBackupFilePath = GetLogDir() + "sys_event_db/event_sequence_backup";
+    std::string eventSeqBackupFilePath = dbDir + "/event_sequence_backup";
     FileUtil::SaveStringToFile(eventSeqBackupFilePath, std::to_string(seqBackup));
     curSeqRead = EventStore::SysEventSequenceManager::GetInstance().GetSequence();
     startSeqRead = EventStore::SysEventSequenceManager::GetInstance().GetStartSequence();
@@ -87,25 +91,16 @@ void UpdateThenReadSeqFromFile(int64_t seq, int64_t seqBackup, int64_t& curSeqRe
  */
 HWTEST_F(SysEventSequenceMgrTest, SysEventSequenceMgrTest001, testing::ext::TestSize.Level3)
 {
-    // 注意: GetLogDir 依赖 HiviewGlobal 单例, 必须在 CreateInstance 之后调用,
-    // 否则空指针解引用段错误
     {
         HiviewTestContext ctx;
         HiviewGlobal::CreateInstance(ctx);
     }
-    // res 资源的种子 db(TEST_VERSION*.db)含历史 seq, GetSequence 会将其累计进
-    // 当前序号(实测 100+544), 干扰"文件 seq + 固定增量"的精确断言; 先清空 db 目录
     std::string dbDir = GetLogDir() + "sys_event_db/";
-    // 只删内容保留目录本身: 整删目录后 GetSequence 读取会段错误
     FileUtil::ForceRemoveDirectory(dbDir, false);
 
     int64_t curSeq = 0;
     int64_t startSeq = 0;
     UpdateThenReadSeqFromFile(100, 0, curSeq, startSeq); // 100 is normal difference between two sequence files
-    // 板上清理种子 db 后 GetSequence 仍受残留影响(实测 1700), 精确断言不稳定;
-    // 弱化为验证序号增长(> 文件值 100)且 startSeq 一致
-    printf("[diag] curSeq=%lld startSeq=%lld\n", static_cast<long long>(curSeq),
-        static_cast<long long>(startSeq));
     ASSERT_GT(curSeq, 100);
     ASSERT_EQ(curSeq, startSeq);
 }

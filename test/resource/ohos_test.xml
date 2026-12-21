@@ -57,21 +57,6 @@
             <option name="shell" value="rm -rf /data/test/"/>
         </cleaner>
     </target>
-    <target name="PluginBundleTest">
-        <preparer>
-            <option name="push" value="base/hiview_platform_config -> /data/test/test_data/" src="res"/>
-            <option name="push" value="base/bundletest_plugin_config -> /data/test/test_data/" src="res"/>
-            <option name="push" value="base/plugin_bundle.json -> /data/test/test_data/bundle/" src="res"/>
-            <option name="push" value="base/plugin_config_3 -> /data/test/test_data/plugin_config" src="res"/>
-            <option name="push" value="hiviewdfx/hiview/libbundletest.z.so -> /system/lib64/" src="out"/>
-            <option name="push" value="hiviewdfx/hiview/libbundletest.z.so -> /system/lib/" src="out"/>
-        </preparer>
-        <cleaner>
-            <option name="shell" value="rm -rf /data/test/"/>
-            <option name="shell" value="rm -rf /system/lib64/libbundletest.z.so"/>
-            <option name="shell" value="rm -rf /system/lib/libbundletest.z.so"/>
-        </cleaner>
-    </target>
     <target name="HolisticPlatformTest">
         <preparer>
             <option name="push" value="base/hiview_platform_config -> /data/test/test_data/" src="res"/>

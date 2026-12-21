@@ -98,7 +98,7 @@ bool DocQuery::IsContainInnerConds(uint8_t* content) const
         return true;
     }
     InnerFieldStruct innerField = *(reinterpret_cast<InnerFieldStruct*>(content + HIVIEW_BLOCK_SIZE));
-    return std::all_of(innerConds_.begin(), innerConds_.end(), [this, &innerField] (const Cond& cond) -> bool {
+    return std::all_of(innerConds_.begin(), innerConds_.end(), [this, &innerField] (auto& cond) {
         return IsContainInnerCond(innerField, cond);
     });
 }
@@ -109,24 +109,20 @@ bool DocQuery::IsContainExtraConds(uint8_t* content, size_t len) const
         return true;
     }
     EventRaw::DecodedEvent decodedEvent(content, len);
-    return std::all_of(extraConds_.begin(), extraConds_.end(), [this, &decodedEvent] (const Cond& cond) -> bool {
+    return std::all_of(extraConds_.begin(), extraConds_.end(), [this, &decodedEvent] (auto& cond) {
         const auto& extraParams = decodedEvent.GetAllCustomizedValues();
         for (auto& param : extraParams) {
             if (cond.col_ != param->GetKey()) {
                 continue;
             }
             FieldValue paramValue;
-            int64_t intValue = 0;
-            uint64_t uintValue = 0;
-            double dValue = 0;
-            std::string sValue;
-            if (param->AsInt64(intValue)) {
+            if (int64_t intValue = 0; param->AsInt64(intValue)) {
                 paramValue = intValue;
-            } else if (param->AsUint64(uintValue)) {
+            } else if (uint64_t uintValue = 0; param->AsUint64(uintValue)) {
                 paramValue = uintValue;
-            } else if (param->AsDouble(dValue)) {
+            } else if (double dValue = 0; param->AsDouble(dValue)) {
                 paramValue = dValue;
-            } else if (param->AsString(sValue)) {
+            } else if (std::string sValue; param->AsString(sValue)) {
                 paramValue = sValue;
             } else {
                 return false;

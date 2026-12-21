@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -43,9 +43,6 @@ std::string ReplaceMatchedStrWithAsterisk(const std::string& source, const std::
 }
 }
 using namespace std;
-const char INDICATE_VALUE_CHAR = ':';
-const char KEY_VALUE_END_CHAR = ';';
-constexpr int SKIP_NEXT_INDEX_LENGTH = 2;
 std::string ConvertVectorToStr(const std::vector<std::string> &listStr, const std::string &split)
 {
     std::string str("");

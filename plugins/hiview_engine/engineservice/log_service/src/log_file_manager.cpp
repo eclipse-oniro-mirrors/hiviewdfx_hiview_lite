@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Description: manage log files
  * Author: zongquan
  * Create: 2022-05-06
@@ -35,7 +35,7 @@ namespace OHOS::HiviewDFX {
 DEFINE_LOG_TAG("LogFileManager");
 namespace {
 const std::string SYSTEM_ETC_DIR_NAME = "/system/etc/hiview/";
-const std::string DATA_SYSTEM_DIR_NAME = "/data/system/hiview/";
+const std::string DATA_SYSTEM_DIR_NAME = "/data/service/el1/public/hiview/";
 constexpr char BETACLUB_LOG_FILE_NAME[] = "betaclub.tar";
 constexpr char BETACLUB_INDEX_FILE_NAME[] = "betaclub.json";
 constexpr char FAULT_LOG_FILE_NAME[] = "fault.tar";
@@ -387,13 +387,6 @@ void LogFileManager::DeleteFiles(const std::list<LogPackUnit>& logPackList)
             HIVIEW_LOGI("remove fail : %{public}s",
                 StringUtil::HideStrInfo(FileUtil::ExtractFileName(file.logSrcPath_)).c_str());
         }
-    }
-}
-
-void LogFileManager::DeleteFiles(const std::unordered_map<std::string, std::list<LogPackUnit>>& logPackList)
-{
-    for (auto& filePair : logPackList) {
-        DeleteFiles(filePair.second);
     }
 }
 

@@ -1,4 +1,4 @@
-# Copyright (c) 2022 Huawei Device Co., Ltd.
+# Copyright (c) 2022-2026 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -14,12 +14,6 @@
 import("//base/hiviewdfx/hiview_lite/hiview.gni")
 import("//build/lite/config/test.gni")
 
-# small设备：日志存储测试（standard ohos_unittest映射lite unittest模板）
-# 裁剪说明：
-#   - googletest:gtest_main -> 去掉（lite unittest模板linux内核自动链接gtest_main）
-#   - c_utils:utils / ffrt:libffrt -> 去掉（源码已改用std::mutex/std::thread内联适配）
-#   - hilog:libhilog -> 映射lite hilog_static
-#   - hiviewbase_static_lib_for_tdd/hiview_core/log_store -> 映射small静态库目标
 group("unittest") {
   testonly = true
   deps = [ ":LogStoreUnitTest" ]

@@ -23,8 +23,7 @@
 
 namespace OHOS {
 namespace HiviewDFX {
-/* small设备协议层：与hievent_lite/small客户端对齐（IpcIo C接口），
-   替代standard Parcel版（idl/include/sys_event_rule.h） */
+
 class SysEventRule {
 public:
     SysEventRule() {};

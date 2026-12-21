@@ -12,18 +12,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""small设备hisysevent.def生成（对齐standard数据流）。
-
-数据流（与standard build/ohos/packages侧hisysevent_process.py一致）：
-  各部件bundle.json hisysevent_config标签
-    -> hb preloader收集 -> parts_info/hisysevent_configs.json（yaml声明全集）
-    -> ∩ 产品装配清单（vendor config.json）
-    -> 装配且有标签的部件yaml列表（新增标签部件自动纳入）
-    -> 复用build/ohos/hisysevent/gen_def_from_all_yaml.py合并校验
-       生成hisysevent.zip
-兜底：装配清单或标签缺失（如直接gn gen未跑build.sh）时，
-      回退本仓hisysevent/目录yaml，保持既有裁剪行为。
-"""
 import argparse
 import glob
 import json
@@ -46,7 +34,6 @@ def _load_assembled_parts(product_config_path):
 
 
 def _collect_yaml_list(parts_config_path, assembled, source_root):
-    """装配且有hisysevent_config标签的部件yaml（//路径转绝对路径）。"""
     declares = json.load(open(parts_config_path))
     yaml_list = []
     for part, configs in declares.items():

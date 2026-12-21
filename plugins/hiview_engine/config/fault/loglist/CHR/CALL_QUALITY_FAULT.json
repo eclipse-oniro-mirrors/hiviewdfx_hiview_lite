@@ -1,4 +1,0 @@
-{
-    "name": "CALL_QUALITY_FAULT",
-    "import": ["CALL_FAULT"]
-}

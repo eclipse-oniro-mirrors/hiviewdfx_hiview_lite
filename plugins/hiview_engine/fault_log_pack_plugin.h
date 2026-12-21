@@ -19,18 +19,14 @@
 #define FAULT_LOG_PACK_PLUGIN_H
 
 #include <atomic>
-#include <condition_variable>
-#include <deque>
-#include <functional>
 #include <list>
 #include <memory>
-#include <mutex>
 #include <string>
-#include <thread>
 #include <unordered_map>
 #include <vector>
 
 #include "event.h"
+#include "event_loop.h"
 #include "log_item.h"
 #include "plugin.h"
 #include "sys_event.h"
@@ -50,16 +46,10 @@ public:
 
 private:
     void PackAndRecordFaultLogs(SysEvent& sysEvent);
-    void WorkerLoop();
 
 private:
     std::atomic<bool> hasLoaded_ {false};
-    // 串行打包队列（替代原ffrt串行队列）：OnUnload时排水join
-    std::mutex queueMtx_;
-    std::condition_variable queueCv_;
-    std::deque<std::function<void()>> queueTasks_;
-    bool queueStopped_ = true;
-    std::thread worker_;
+    std::shared_ptr<EventLoop> workerLoop_;
 };
 } // namespace HiviewDFX
 } // namespace OHOS

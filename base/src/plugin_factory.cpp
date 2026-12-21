@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -60,11 +60,7 @@ void PluginFactory::RegisterPlugin(const std::string& name, std::shared_ptr<Plug
     } else {
         HIVIEW_LOGW("plugin %{public}s already exists! register plugin failed", name.c_str());
     }
-#ifdef _WIN32
-    // When PluginFactory is loading, the logger is not loaded.
-#else
     HIVIEW_LOGD("Register plugin constructor from %{public}s.", name.c_str());
-#endif // _WIN32
 }
 
 void PluginFactory::UnregisterPlugin(const std::string& name)

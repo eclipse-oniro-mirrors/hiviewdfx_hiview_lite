@@ -13,48 +13,28 @@
 import("//base/hiviewdfx/hiview_lite/hiview.gni")
 import("//build/lite/config/component/lite_component.gni")
 
-# small设备：plugin_bundle.json配置文件
-# 说明：lite构建无ohos_prebuilt_etc，配置文件由产品侧打包安装
-# （standard下安装到 /system/etc/hiview/bundle/plugin_bundle.json）
 config("hiview_core_config") {
   visibility = [ "*" ]
   include_dirs = [
-    "bundle_config/include",
     "include",
     "$hiview_root/include",
   ]
   cflags_cc = [ "-D__HIVIEW_OHOS__" ]
 }
 
-# small设备：hiview核心（替代standard ohos_source_set hiview_core）
-# 裁剪说明：
-#   - param_update永久裁剪（core/param_update目录已删除，设计文档4.5.4），
-#     去掉ability_base/common_event_service/init/samgr/openssl依赖
-#   - ability_base:base/want、common_event_service:cesfwk_innerkits -> 去掉
-#   - c_utils/ffrt -> 去掉
-#   - init:libbeget_proxy/libbegetutil -> 去掉（TODO：参数服务small适配层替代）
-#   - cJSON/hilog/hisysevent/ipc/jsoncpp -> 映射lite目标
 static_library("hiview_core_small") {
   cflags_cc = [ "-Os" ]
 
   public_configs = [ ":hiview_core_config" ]
 
   sources = [
-    "bundle_config/src/plugin_bundle_config.cpp",
     "src/hiview_platform.cpp",
-    "src/plugin_bundle.cpp",
     "src/plugin_config.cpp",
   ]
 
   deps = [
     "$hiview_base:hiviewbase_small",
     "platform_config:hiviewplatform_config_small",
-  ]
-
-  # 说明：param_update（云端配置更新）已随core/param_update目录删除（small永久裁剪，
-  # 设计文档4.5.4）。
-
-  public_deps = [
     "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits/hisysevent:libhisysevent",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
     "//foundation/communication/ipc/interfaces/innerkits/c/ipc:ipc_single",

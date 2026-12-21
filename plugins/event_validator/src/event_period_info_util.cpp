@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -26,7 +26,7 @@ namespace HiviewDFX {
 DEFINE_LOG_TAG("EventPeriodInfoUtil");
 namespace {
 constexpr char SOURCE_PERIOD_CNT_ITEM_CONCATE[] = " ";
-constexpr size_t SOURCE_PERIOD_INFO_ITEM_CNT = 3;
+constexpr size_t SOURCE_PERIOD_INFO_ITEM_CNT = 2;
 
 void LogEventPeriodInfo(std::shared_ptr<EventPeriodInfo> info)
 {
@@ -39,9 +39,7 @@ void LogEventPeriodInfo(std::shared_ptr<EventPeriodInfo> info)
     // append period
     logInfo.append("period=[").append(info->timeStamp).append("]; ");
     // append num of the event which is need to be stored;
-    logInfo.append("need_store_event_num=[").append(std::to_string(info->preserveCnt)).append("]; ");
-    // append num of the event which is need to be exported;
-    logInfo.append("need_export_event_num=[").append(std::to_string(info->exportCnt)).append("]");
+    logInfo.append("need_store_event_num=[").append(std::to_string(info->preserveCnt)).append("]");
     RunningStatusLogger::GetInstance().LogEventCountStatisticInfo(logInfo);
 }
 }
@@ -52,15 +50,13 @@ void EventPeriodInfoUtil::Init(HiviewContext* context)
         return;
     }
 
-    periodFileOpt_.reset(new PeriodInfoFileOperator(context, "event_source_period_count"));
+    periodFileOpt_ = std::make_unique<PeriodInfoFileOperator>(context, "event_source_period_count");
     periodFileOpt_->ReadPeriodInfoFromFile(SOURCE_PERIOD_INFO_ITEM_CNT,
         [this] (const std::vector<std::string>& infoDetails) {
             uint64_t preserveCnt = 0;
             StringUtil::ConvertStringTo(infoDetails[1], preserveCnt); // 1 is the index of preserve count
-            uint64_t exportCnt = 0;
-            StringUtil::ConvertStringTo(infoDetails[2], exportCnt); // 2 is the index of export count
             periodInfoList_.emplace_back(
-                std::make_shared<EventPeriodInfo>(infoDetails[0], preserveCnt, exportCnt));
+                std::make_shared<EventPeriodInfo>(infoDetails[0], preserveCnt));
         });
 }
 
@@ -76,11 +72,6 @@ void EventPeriodInfoUtil::UpdatePeriodInfo(const std::shared_ptr<SysEvent> event
     eventPeriodSeqInfo.timeStamp = curTimeStamp;
     std::shared_ptr<EventPeriodInfo> recentPeriodInfo = periodInfoList_.empty() ? nullptr : periodInfoList_.back();
     if (recentPeriodInfo != nullptr && recentPeriodInfo->timeStamp == curTimeStamp) {
-        eventPeriodSeqInfo.periodSeq = ++periodSeq_;
-        if (event->collect_) {
-            ++(recentPeriodInfo->exportCnt);
-            eventPeriodSeqInfo.isNeedExport = true;
-        }
         if (event->preserve_) {
             ++(recentPeriodInfo->preserveCnt);
         }
@@ -93,12 +84,9 @@ void EventPeriodInfoUtil::UpdatePeriodInfo(const std::shared_ptr<SysEvent> event
     ClearPeriodInfoList();
 
     // set next period
-    periodSeq_ = DEFAULT_PERIOD_SEQ;
-    eventPeriodSeqInfo.isNeedExport = event->collect_;
-    eventPeriodSeqInfo.periodSeq = periodSeq_;
     event->SetEventPeriodSeqInfo(eventPeriodSeqInfo);
     recentPeriodInfo = std::make_shared<EventPeriodInfo>(
-        curTimeStamp, static_cast<uint64_t>(event->preserve_), static_cast<uint64_t>(event->collect_));
+        curTimeStamp, static_cast<uint64_t>(event->preserve_));
     periodInfoList_.emplace_back(recentPeriodInfo);
     RecordEventPeriodInfo();
 }
@@ -126,8 +114,7 @@ void EventPeriodInfoUtil::RecordEventPeriodInfo()
                 continue;
             }
             periodInfoContent.append(periodInfo->timeStamp).append(SOURCE_PERIOD_CNT_ITEM_CONCATE);
-            periodInfoContent.append(std::to_string(periodInfo->preserveCnt)).append(SOURCE_PERIOD_CNT_ITEM_CONCATE);
-            periodInfoContent.append(std::to_string(periodInfo->exportCnt)).append("\n");
+            periodInfoContent.append(std::to_string(periodInfo->preserveCnt)).append("\n");
         }
         return periodInfoContent;
     });

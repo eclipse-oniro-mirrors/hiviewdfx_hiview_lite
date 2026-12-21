@@ -40,7 +40,7 @@ public:
     template<typename T>
     static bool UnsignedVarintEncoded(RawData& data, const EncodeType type, T val)
     {
-        if (!IsUnsignedNum<T>::value) {
+        if constexpr (!isUnsignedNum<T>) {
             return false;
         }
         uint8_t cpyVal = EncodedTag(static_cast<uint8_t>(type)) | ((val < TAG_BYTE_BOUND) ? 0 : TAG_BYTE_BOUND) |

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -18,8 +18,7 @@
 #include "event_store_config.h"
 #include "hisysevent.h"
 
-namespace OHOS {
-namespace HiviewDFX {
+namespace OHOS::HiviewDFX {
 namespace EventStore {
 using namespace testing::ext;
 using TestEventType = HiSysEvent::EventType;
@@ -121,7 +120,6 @@ HWTEST_F(EventStoreConfigTest, EventStoreConfigTest005, TestSize.Level1)
     ASSERT_EQ(EventStoreConfig::GetInstance().GetMaxFileSize(TestEventType::STATISTIC), 256); // 256 is expected value
     ASSERT_EQ(EventStoreConfig::GetInstance().GetMaxFileSize(TestEventType::SECURITY), 256); // 256 is expected value
     ASSERT_EQ(EventStoreConfig::GetInstance().GetMaxFileSize(TestEventType::BEHAVIOR), 256); // 256 is expected value
-}
 }
 }
 }

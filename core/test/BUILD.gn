@@ -1,4 +1,4 @@
-# Copyright (c) 2021-2023 Huawei Device Co., Ltd.
+# Copyright (c) 2021-2026 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -13,22 +13,13 @@
 import("//base/hiviewdfx/hiview_lite/hiview.gni")
 import("//build/lite/config/test.gni")
 
-# small设备：hiview核心测试（standard ohos_unittest映射lite unittest模板）
-# 裁剪说明：
-#   - googletest:gtest_main -> 去掉（lite unittest模板linux内核自动链接gtest_main）
-#   - c_utils:utils / ffrt:libffrt -> 去掉（源码已改用std::mutex/std::thread内联适配）
-#   - hilog:libhilog -> 映射lite hilog_static；jsoncpp -> 映射lite jsoncpp_static
 #   - hiviewbase_static_lib_for_tdd/hiview_base/hiview_core/hiview_core_for_test
-#     -> 映射small静态库目标；hiviewplatform_config -> hiviewplatform_config_small
-#   - ParamUpdateTest -> 随core/param_update目录一并删除（small设备永久裁剪，
-#     见core/BUILD.gn说明）
 group("unittest") {
   testonly = true
   deps = [
     ":EventDispatchQueueTest",
     ":HiviewPlatformConfigTest",
     ":PlatformConfigTest",
-    ":PluginBundleTest",
     ":PluginPlatformTest",
   ]
 }
@@ -79,24 +70,6 @@ unittest("PluginPlatformTest") {
     "$hiview_root/test/plugins/examples/event_processor_example3:event_processor_example3",
     "$hiview_root/test/plugins/examples/event_processor_example4:event_processor_example4",
     "$hiview_root/test/plugins/examples/event_source_example:event_source_example",
-    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
-  ]
-
-  resource_config_file = "$hiview_test/resource/ohos_test.xml"
-}
-
-unittest("PluginBundleTest") {
-  configs = [ ":unittest_config" ]
-
-  sources = [
-    "unittest/common/platform_test_result_listener.cpp",
-    "unittest/common/plugin_bundle_test.cpp",
-  ]
-
-  deps = [
-    "$hiview_base:hiviewbase_small",
-    "$hiview_core:hiview_core_small",
-    "$hiview_root/test/plugins/examples:bundletest",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
   ]
 

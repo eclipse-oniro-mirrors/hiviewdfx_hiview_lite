@@ -1,4 +1,4 @@
-# Copyright (c) 2021 Huawei Device Co., Ltd.
+# Copyright (c) 2021-2026 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -14,14 +14,7 @@
 import("//base/hiviewdfx/hiview_lite/hiview.gni")
 import("//build/lite/config/test.gni")
 
-# small设备：运行状态日志测试（standard ohos_unittest映射lite unittest模板）
-# 裁剪说明：
-#   - googletest:gtest_main -> 去掉（lite unittest模板linux内核自动链接gtest_main）；
-#     gmock测试补lite gmock静态库与googlemock头路径
-#   - c_utils:utils -> 去掉（源码已改用std::mutex/std::thread内联适配）
-#   - hilog:libhilog -> 映射lite hilog_static
 #   - hiviewbase_static_lib_for_tdd/hiview_core/running_status_logger_source
-#     -> 映射small静态库目标
 group("unittest") {
   testonly = true
   deps = [
@@ -57,8 +50,6 @@ unittest("RunningStatusLoggerTest") {
       "$hiview_base/running_status_logger/test/resource/ohos_test.xml"
 }
 
-# 补充未覆盖接口用例（libhiviewbase.map导出、PeriodInfoFileOperator类级零覆盖）：
-# 周期统计文件读写（null context/null handler/不存在的文件分支）
 unittest("PeriodFileOperatorTest") {
   configs = [ ":running_status_logger_config_test" ]
 

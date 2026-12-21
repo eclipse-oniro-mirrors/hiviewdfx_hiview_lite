@@ -15,11 +15,6 @@
  * limitations under the License.
  */
 
-// 裁剪说明（开源迁移方案）：standard的fault_log_pack_database_helper.cpp使用NativeRdb的
-// fault_log_pack_yyyymmdd.db（event_id唯一索引）持久化打包记录，small设备裁剪native_rdb部件。
-// 本文件为small适配实现：改用JSON文件存储，语义与standard一致（按event_id upsert）。
-// 文件名保持 .db 后缀并按天轮转，复用HiviewDbUtil的按天文件轮转/上传/老化逻辑。
-
 #include "fault_log_pack_db_file.h"
 
 #include <fstream>
@@ -83,9 +78,7 @@ std::string FaultLogPackDbFile::Init(const std::string& dirPath)
     if (Load(dbPath, root)) {
         return dbPath;
     }
-    // Load 失败时 root 可能被解析污染为非 object 类型(如合法 JSON 数组),
-    // jsoncpp 对非 object/非 null 值调用 operator[] 会抛 LogicError, 先重置
-    root = Json::Value(Json::objectValue);
+            root = Json::Value(Json::objectValue);
     root[JSON_RECORDS] = Json::Value(Json::arrayValue);
     if (!Save(dbPath, root)) {
         return "";
@@ -130,8 +123,7 @@ void FaultLogPackDbFile::Replace(const std::string& dbFilePath,
     std::lock_guard<std::mutex> lock(g_faultLogPackDbFileMutex);
     Json::Value root;
     if (!Load(dbFilePath, root)) {
-        // 同 Init: Load 失败时 root 可能被解析污染为非 object 类型, 先重置
-        root = Json::Value(Json::objectValue);
+                root = Json::Value(Json::objectValue);
     }
     Json::Value& records = root[JSON_RECORDS];
     if (!records.isArray()) {

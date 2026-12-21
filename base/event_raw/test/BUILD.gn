@@ -1,4 +1,4 @@
-# Copyright (c) 2023-2025 Huawei Device Co., Ltd.
+# Copyright (c) 2023-2026 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -14,13 +14,6 @@
 import("//base/hiviewdfx/hiview_lite/hiview.gni")
 import("//build/lite/config/test.gni")
 
-# small设备：事件原始数据编解码测试（standard ohos_unittest映射lite unittest模板）
-# 裁剪说明：
-#   - googletest:gtest_main -> 去掉（lite unittest模板linux内核自动链接gtest_main）
-#   - c_utils:utils / ffrt:libffrt -> 去掉（源码已改用std::mutex/std::thread内联适配）
-#   - hilog:libhilog -> 映射lite hilog_static
-#   - hiviewbase_static_lib_for_tdd/hiview_core -> 映射small静态库目标；
-#     hiview_event_raw_base/decode/encode -> 映射small静态库目标
 group("unittest") {
   testonly = true
   deps = [
@@ -48,7 +41,6 @@ unittest("EventRawBaseTest") {
 
   deps = [
     "$hiview_base:hiviewbase_small",
-    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
     "$hiview_base/event_raw:hiview_event_raw_base_small",
     "$hiview_base/event_raw:hiview_event_raw_decode_small",
     "$hiview_base/event_raw:hiview_event_raw_encode_small",
@@ -74,7 +66,6 @@ unittest("EventRawEncodedAndDecodedTest") {
 
   deps = [
     "$hiview_base:hiviewbase_small",
-    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
     "$hiview_base/event_raw:hiview_event_raw_base_small",
     "$hiview_base/event_raw:hiview_event_raw_decode_small",
     "$hiview_base/event_raw:hiview_event_raw_encode_small",
@@ -83,7 +74,6 @@ unittest("EventRawEncodedAndDecodedTest") {
   ]
 }
 
-# 补充未覆盖分支用例（decoded_event.cpp多类型参数解析、raw_data_builder参数初始化分支）
 unittest("DecodedEventExtTest") {
   configs = [ ":event_raw_encoded_and_decoded_config_test" ]
 
@@ -93,7 +83,6 @@ unittest("DecodedEventExtTest") {
 
   deps = [
     "$hiview_base:hiviewbase_small",
-    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
     "$hiview_base/event_raw:hiview_event_raw_base_small",
     "$hiview_base/event_raw:hiview_event_raw_decode_small",
     "$hiview_base/event_raw:hiview_event_raw_encode_small",
@@ -102,8 +91,6 @@ unittest("DecodedEventExtTest") {
   ]
 }
 
-# 补充未覆盖分支用例（raw_data_builder.cpp全量Append/删除/重建链、
-# raw_data_builder_json_parser.cpp状态机含转义字符分支）
 unittest("RawDataBuilderExtTest") {
   configs = [ ":event_raw_encoded_and_decoded_config_test" ]
 
@@ -113,7 +100,6 @@ unittest("RawDataBuilderExtTest") {
 
   deps = [
     "$hiview_base:hiviewbase_small",
-    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
     "$hiview_base/event_raw:hiview_event_raw_base_small",
     "$hiview_base/event_raw:hiview_event_raw_decode_small",
     "$hiview_base/event_raw:hiview_event_raw_encode_small",

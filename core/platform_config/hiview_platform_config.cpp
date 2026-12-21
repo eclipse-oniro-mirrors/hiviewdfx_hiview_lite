@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -24,15 +24,15 @@ namespace OHOS {
 namespace HiviewDFX {
 DEFINE_LOG_TAG("HiView-HiviewPlatformConfig");
 namespace {
-    constexpr char DEFAULT_PLATFORM_CONFIG_PATH[] = "/system/etc/hiview/hiview_platform_config";
-    constexpr int DATA_FIELD = 1;
-    constexpr int CONFIG_NAME_NO = 0;
-    constexpr int CONFIG_FILE_DIR_NO = 1;
-    constexpr int LIB_DIR_NO = 2;
-    constexpr int LIB64_DIR_NO = 3;
-    constexpr int WORK_DIR_NO = 4;
-    constexpr int COMMERCIAL_WORK_DIR_NO = 5;
-    constexpr int PRESIST_DIR_NO = 6;
+constexpr char DEFAULT_PLATFORM_CONFIG_PATH[] = "/system/etc/hiview/hiview_platform_config";
+constexpr int DATA_FIELD = 1;
+constexpr int CONFIG_NAME_NO = 0;
+constexpr int CONFIG_FILE_DIR_NO = 1;
+constexpr int LIB_DIR_NO = 2;
+constexpr int LIB64_DIR_NO = 3;
+constexpr int WORK_DIR_NO = 4;
+constexpr int COMMERCIAL_WORK_DIR_NO = 5;
+constexpr int PRESIST_DIR_NO = 6;
 }
 
 HiviewPlatformConfig::HiviewPlatformConfig(const std::string& configPath)

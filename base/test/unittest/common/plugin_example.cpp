@@ -23,9 +23,9 @@ REGISTER(PluginExample);
 bool PluginExample::OnEvent(std::shared_ptr<Event>& event)
 {
     if (event != nullptr && event->IsPipelineEvent()) {
-            printf(" Repack in plugin Example.\n");
-            Event::Repack<PluginExampleEvent, PipelineEvent>(event);
-            return true;
+        printf(" Repack in plugin Example.\n");
+        Event::Repack<PluginExampleEvent, PipelineEvent>(event);
+        return true;
     }
     return false;
 };

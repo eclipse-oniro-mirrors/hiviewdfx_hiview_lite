@@ -18,45 +18,22 @@ config("hiview_utils_config") {
 
   include_dirs = [
     ".",
-    # small适配头（singleton/setting_observer_manager等，原small/目录）
     "$hiview_root/adapter/service/include",
     "include",
   ]
+
+  cflags_cc = [ "-std=c++17" ]
 }
 
-# small设备：hiview工具库
-# 裁剪说明（design 4.5.4）：
-#   - c_utils -> 去掉（utils_lite头文件方式）
-#   - ffrt -> 去掉
-#   - ability_base/ability_runtime/data_share/relational_store/samgr/bundle_framework -> 去掉
-#   - init:libbeget_proxy -> 去掉；libbegetutil -> 映射lite目标
-#     （//base/startup/init/interfaces/innerkits:libbegetutil，liteos_a下编译parameter.c/sysversion.c，
-#       parameter_ex.cpp参数服务直接复用init参数API，见设计文档4.6.1）
-#   - zlib:shared_libz -> 去掉（standard的ohos_static_library仅适配standard；small改用lite构建目标
-#     //build/lite/config/component/zlib:zlib_static，静态编译zlib核心+minizip（ioapi/unzip/zip.c），
-#     供hiview_zip_util/hiview_config_util压缩，见设计文档4.6.1）
-#   - ipc:ipc_core -> 映射lite ipc_single
-#   - cJSON -> 映射lite cjson_static
-#   - hilog/hisysevent/bounds_checking -> 映射lite目标
 static_library("hiview_utility_small") {
   cflags_cc = [ "-Os" ]
 
   public_configs = [ ":hiview_utils_config" ]
 
-  # 裁剪说明：ash_memory_utils.cpp（Ashmem/refbase，hiview_lite仓无调用方）、
-  # bundle_util.cpp（bundle_framework，调用方全在event_publish且small默认裁剪hiview_small_appevent_publish_enable=false）、
-  # freeze_json_util.cpp（APPFREEZE/APP_HICOLLIE冻结事件，调用方仅event_publish，small默认裁剪）
-  # 均从small sources移除（standard侧在base/hiviewdfx/hiview独立仓不受影响）
   sources = [
-    # 裁剪说明：standard的setting_observer_manager.cpp依赖datashare/rdb（settingsdata数据库），
-    # small改用init参数系统适配实现（$hiview_root/adapter/service/src/setting_observer_manager.cpp）
-    "../../adapter/service/src/setting_observer_manager.cpp",
-    # 裁剪说明：small参数服务适配层，基于init参数API实现parameters.h的C++接口
-    # （standard由libbegetutil的param_wrapper.cpp提供，lite构建不编译该文件）
     "../../adapter/service/src/param_wrapper_small.cpp",
     "src/cjson_util.cpp",
     "src/common_utils.cpp",
-    "src/dynamic_module.cpp",
     "src/file_util.cpp",
     "src/focused_event_util.cpp",
     "src/hisysevent_util.cpp",
@@ -66,10 +43,6 @@ static_library("hiview_utility_small") {
     "src/memory_util.cpp",
     "src/parameter_ex.cpp",
 
-    # 裁剪说明：restorable_db_store.cpp依赖native_rdb（rdb_helper/rdb_store），调用方仅event_export的
-    # export_db_storage.cpp。small改用JSON文件存储适配（见plugins/event_store/event_export/database/src/），
-    # 本目标不再编译restorable_db_store.cpp，避免small链接native_rdb。
-    # sql_util.cpp（rdb建表SQL串构造）已随文件删除（small纯文件方案零调用）
     "src/string_util.cpp",
     "src/thread_util.cpp",
     "src/time_util.cpp",
@@ -83,17 +56,10 @@ static_library("hiview_utility_small") {
   deps = [
     "$hiview_base:logger_small",
 
-    # hiview_zip_util.cpp/hiview_config_util.cpp依赖minizip（contrib/minizip/unzip.h等），
-    # small静态编译lite zlib目标（zlib_static提供zlib+minizip源码与头）
     "//build/lite/config/component/zlib:zlib_static",
-  ]
-
-  public_deps = [
     "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits/hisysevent:libhisysevent",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
 
-    # small设备复用init参数服务（parameter_ex.cpp依赖parameter.h/parameters.h/sysversion.h），
-    # liteos_a下libbegetutil编译syspara源提供全部参数API
     "//base/startup/init/interfaces/innerkits:libbegetutil",
     "//foundation/communication/ipc/interfaces/innerkits/c/ipc:ipc_single",
     "//third_party/bounds_checking_function:libsec_shared",

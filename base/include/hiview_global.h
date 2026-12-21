@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,7 +15,6 @@
 #ifndef HIVIEW_UTILITY_PLATFORM_GLOBAL_H
 #define HIVIEW_UTILITY_PLATFORM_GLOBAL_H
 
-#include <list>
 #include <memory>
 #include <set>
 
@@ -33,15 +32,9 @@ public:
     // maybe null reference, check before use
     static std::unique_ptr<HiviewGlobal>& GetInstance();
     std::string GetHiViewDirectory(HiviewContext::DirectoryType type) const;
-    std::string GetHiviewProperty(const std::string& key, const std::string& defaultValue);
-    bool SetHiviewProperty(const std::string& key, const std::string& value, bool forceUpdate);
-    void PostAsyncEventToTarget(const std::string& targetPlugin, std::shared_ptr<Event> event);
-    bool PostSyncEventToTarget(const std::string& targetPlugin, std::shared_ptr<Event> event);
-    void PostUnorderedEvent(std::shared_ptr<Event> event);
     void AddListenerInfo(uint32_t type, const std::string& name, const std::set<std::string>& eventNames,
         const std::map<std::string, DomainRule>& domainRulesMap);
     void AddListenerInfo(uint32_t type, const std::string& name);
-    std::list<std::weak_ptr<Plugin>> GetPipelineSequenceByName(const std::string& name);
 private:
     HiviewContext& context_;
 };

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,20 +16,22 @@
 #ifndef HIVIEW_PLUGINS_EVENT_PARAM_WATCHER_H
 #define HIVIEW_PLUGINS_EVENT_PARAM_WATCHER_H
 
-#include <mutex>
+#include <shared_mutex>
 #include <string>
 
 namespace OHOS {
 namespace HiviewDFX {
 class EventParamWatcher {
 public:
+    EventParamWatcher() = default;
+    ~EventParamWatcher();
     void Init();
     std::string GetTestType();
     void UpdateTestType(const std::string& testType);
 
 private:
     std::string testType_;
-    mutable std::mutex testTypeMutex_;
+    mutable std::shared_mutex testTypeMutex_;
 };
 } // namespace HiviewDFX
 } // namespace OHOS

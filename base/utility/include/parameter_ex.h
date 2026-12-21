@@ -22,8 +22,6 @@ namespace OHOS {
 namespace HiviewDFX {
 constexpr char KEY_HIVIEW_VERSION_TYPE[] = "const.logsystem.versiontype";
 constexpr char KEY_DEVELOPER_MODE_STATE[] = "const.security.developermode.state";
-constexpr char DEVELOP_HIVIEW_TRACE_RECORDER[] = "persist.hiview.trace_recorder";
-constexpr char KEY_LEAKDECTOR_MODE_STATE[] = "persist.hiview.leak_detector";
 constexpr char KEY_IS_DEBUGGABLE[] = "const.debuggable";
 namespace Parameter {
 enum UserType: uint8_t {
@@ -47,8 +45,6 @@ bool IsDeveloperMode();
 bool IsFactoryMode();
 bool IsOversea();
 UserType GetUserType();
-bool IsTraceCollectionSwitchOn();
-bool IsLeakStateMode();
 bool IsUserMode();
 std::string GetDeviceTypeStr();
 std::string GetDisplayVersionStr();

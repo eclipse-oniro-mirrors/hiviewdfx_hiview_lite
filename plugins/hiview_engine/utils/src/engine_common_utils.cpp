@@ -28,13 +28,10 @@
 namespace OHOS::HiviewDFX {
 DEFINE_LOG_TAG("Engine-Common-Utils");
 namespace {
-constexpr int DEFAULT_USERID = 0; // small设备无多用户，固定默认用户0
-}
+constexpr int DEFAULT_USERID = 0; }
 
 bool EngineCommonUtils::GetCurrentUserId(int &userId)
 {
-    // 裁剪说明：闭源依赖os_account_manager::QueryActiveOsAccountIds获取当前用户。
-    // small（liteos_a）无多用户/系统账号能力，固定返回用户0，避免引入os_account_manager依赖。
     userId = DEFAULT_USERID;
     return true;
 }

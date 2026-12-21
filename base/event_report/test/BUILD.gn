@@ -1,4 +1,4 @@
-# Copyright (c) 2022-2025 Huawei Device Co., Ltd.
+# Copyright (c) 2022-2026 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -14,13 +14,6 @@
 import("//base/hiviewdfx/hiview_lite/hiview.gni")
 import("//build/lite/config/test.gni")
 
-# small设备：事件上报测试（standard ohos_unittest映射lite unittest模板）
-# 裁剪说明：
-#   - googletest:gtest_main -> 去掉（lite unittest模板linux内核自动链接gtest_main）
-#   - c_utils:utils / ffrt:libffrt -> 去掉（源码已改用std::mutex/std::thread内联适配）
-#   - hilog:libhilog -> 映射lite hilog_static
-#   - hisysevent:libhisysevent -> 映射hievent_lite libhisysevent
-#   - hiviewbase_static_lib_for_tdd/hiview_core -> 映射small静态库目标
 group("unittest") {
   testonly = true
   deps = [
@@ -39,6 +32,7 @@ config("event_report_config_test") {
     "$hiview_base/event_report/event/include",
     "$hiview_base/event_report/factory/include",
     "$hiview_base/event_report/include",
+    "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits/hisysevent/include",
   ]
 
   cflags = []
@@ -58,8 +52,6 @@ unittest("EventReportUnitTest") {
   ]
 }
 
-# 补充未覆盖接口用例（libhiviewbase.map导出、ParamValue类级零覆盖）：
-# 事件上报参数值封装的全部构造重载与类型分支
 unittest("ParamValueTest") {
   configs = [ ":event_report_config_test" ]
 
@@ -71,8 +63,6 @@ unittest("ParamValueTest") {
   ]
 }
 
-# 补充未覆盖cpp用例（logger_event.cpp/plugin_stats_event.cpp：
-# InnerUpdate类型分支/ToJsonString七类参数序列化/topK统计更新链）
 unittest("LoggerEventTest") {
   configs = [ ":event_report_config_test" ]
 

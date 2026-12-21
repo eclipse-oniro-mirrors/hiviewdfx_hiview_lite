@@ -63,7 +63,7 @@ void PluginStatsEvent::UpdateTopK()
         return;
     }
 
-    auto it = std::find_if(topKTime.begin(), topKTime.end(), [procTime] (uint32_t t) {
+    auto it = std::find_if(topKTime.begin(), topKTime.end(), [procTime] (auto t) {
         return procTime > t;
     });
     auto index = it - topKTime.begin();

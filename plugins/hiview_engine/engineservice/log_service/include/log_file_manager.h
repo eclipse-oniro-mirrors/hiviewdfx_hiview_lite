@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Description: manage log files
  * Author: zongquan
  * Create: 2022-05-06
@@ -60,8 +60,6 @@ public:
         std::unordered_map<std::string, std::list<SwitchAttributes>>& switchItemsMap) const;
     void RecordMaintainInfo(const std::string& description, const std::vector<std::string>& content) const;
     void DeleteFiles(const std::list<LogPackUnit>& logPackList);
-    void DeleteFiles(const std::unordered_map<std::string, std::list<LogPackUnit>>& logPackList);
-    void DeleteMaintain();
     void FilterLogFileList(std::unordered_map<std::string, std::list<LogPackUnit>>& logPackList);
     void FilterLogFileList(std::list<LogPackUnit>& logPackList);
     void GetLogItems(LOG_BUSINESS_TYPE type, const std::string& domain,

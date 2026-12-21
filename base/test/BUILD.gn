@@ -1,4 +1,4 @@
-# Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+# Copyright (c) 2021-2026 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -13,11 +13,6 @@
 import("//base/hiviewdfx/hiview_lite/hiview.gni")
 import("//build/lite/config/test.gni")
 
-# small设备：hiview基础框架测试（standard ohos_unittest映射lite unittest模板）
-# 裁剪说明：
-#   - googletest:gtest_main -> 去掉（lite unittest模板linux内核自动链接gtest_main）
-#   - c_utils:utils / ffrt:libffrt -> 去掉（源码已改用std::mutex/std::thread内联适配）
-#   - hilog:libhilog -> 映射lite hilog_static；jsoncpp -> 映射lite jsoncpp_static
 #   - hiview_base -> hiviewbase_small
 group("unittest") {
   testonly = true
@@ -34,7 +29,6 @@ group("unittest") {
     ":PluginTest",
     ":PrivacyManagerTest",
     ":SysEventTest",
-    "$hiview_base/event_publish/test:unittest",
     "$hiview_base/event_raw/test:unittest",
     "$hiview_base/event_report/test:unittest",
     "$hiview_base/event_store/test:unittest",
@@ -58,13 +52,10 @@ unittest("EventLoopTest") {
 
   deps = [
     "$hiview_base:hiviewbase_small",
-    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
   ]
 }
 
-# 移植自hiview仓base/test/unittest/common/event_source_test
-# （EventSource/Pipeline接口两仓一致，无裁剪适配）
 unittest("EventSourceTest") {
   configs = [ ":unittest_config" ]
 
@@ -72,13 +63,10 @@ unittest("EventSourceTest") {
 
   deps = [
     "$hiview_base:hiviewbase_small",
-    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
   ]
 }
 
-# 补充未覆盖接口用例（libhiviewbase.map导出、PrivacyManager类级零覆盖）：
-# 手写mock覆盖controller设置/未设置/重置全部分支（gmock与lite gtest ABI不一致不混链）
 unittest("PrivacyManagerTest") {
   configs = [ ":unittest_config" ]
 
@@ -86,7 +74,6 @@ unittest("PrivacyManagerTest") {
 
   deps = [
     "$hiview_base:hiviewbase_small",
-    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
   ]
 }
@@ -101,7 +88,6 @@ unittest("PluginFactoryTest") {
 
   deps = [
     "$hiview_base:hiviewbase_small",
-    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
   ]
 }
@@ -112,11 +98,26 @@ unittest("PluginPipelineTest") {
   sources = [
     "unittest/common/pipeline_test.cpp",
     "unittest/common/plugin_example.cpp",
+    # compile example plugins directly: LTO/linker GC drops their static
+    # registration objects when only pulled in as static lib deps, which
+    # makes PluginFactory::GetPlugin return null and crash the tests
+    "$hiview_test/plugins/examples/event_processor_example1/event_processor_example1.cpp",
+    "$hiview_test/plugins/examples/event_processor_example2/event_processor_example2.cpp",
+    "$hiview_test/plugins/examples/event_processor_example3/event_processor_example3.cpp",
+    "$hiview_test/plugins/examples/event_processor_example4/event_processor_example4.cpp",
+    "$hiview_test/plugins/examples/event_source_example/event_source_example.cpp",
+  ]
+
+  include_dirs = [
+    "$hiview_test/plugins/examples/event_processor_example1",
+    "$hiview_test/plugins/examples/event_processor_example2",
+    "$hiview_test/plugins/examples/event_processor_example3",
+    "$hiview_test/plugins/examples/event_processor_example4",
+    "$hiview_test/plugins/examples/event_source_example",
   ]
 
   deps = [
     "$hiview_base:hiviewbase_small",
-    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
     "$hiview_test/plugins/examples/event_processor_example1",
     "$hiview_test/plugins/examples/event_processor_example2",
     "$hiview_test/plugins/examples/event_processor_example3",
@@ -133,7 +134,6 @@ unittest("SysEventTest") {
 
   deps = [
     "$hiview_base:hiviewbase_small",
-    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
   ]
 }
@@ -145,7 +145,6 @@ unittest("PluginTest") {
 
   deps = [
     "$hiview_base:hiviewbase_small",
-    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
   ]
 }
@@ -157,7 +156,6 @@ unittest("EventBaseTest") {
 
   deps = [
     "$hiview_base:hiviewbase_small",
-    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
   ]
 }
@@ -169,7 +167,6 @@ unittest("DispatchRuleParserTest") {
 
   deps = [
     "$hiview_base:hiviewbase_small",
-    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
     "//third_party/jsoncpp:jsoncpp_static",
   ]
@@ -182,7 +179,6 @@ unittest("ParseConfigTest") {
 
   deps = [
     "$hiview_base:hiviewbase_small",
-    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
     "//third_party/jsoncpp:jsoncpp_static",
   ]
@@ -195,7 +191,6 @@ unittest("EventJsonParserTest") {
 
   deps = [
     "$hiview_base:hiviewbase_small",
-    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
     "//third_party/jsoncpp:jsoncpp_static",
   ]
@@ -210,7 +205,6 @@ unittest("DomainJsonParserTest") {
 
   deps = [
     "$hiview_base:hiviewbase_small",
-    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
     "//third_party/jsoncpp:jsoncpp_static",
   ]

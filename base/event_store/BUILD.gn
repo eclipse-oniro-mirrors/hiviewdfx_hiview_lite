@@ -33,16 +33,6 @@ config("event_store_private_config") {
   ]
 }
 
-# small设备：事件存储
-# 裁剪说明：
-#   - ability_runtime:dataobs_manager / data_share:datashare_consumer -> 去掉（无数据共享）
-#   - relational_store:native_rdb / openssl:libcrypto_shared -> 去掉（sys_event_database改用文件存储适配层）
-#   - zlib:shared_libz -> 去掉（standard的ohos_static_library仅适配standard；small改用lite构建目标
-#     //build/lite/config/component/zlib:zlib_static，静态编译zlib+minizip，
-#     供sys_event_backup压缩，见设计文档4.6.1）
-#   - ffrt -> 去掉
-#   - c_utils -> 去掉
-#   - hilog/hisysevent/ipc/jsoncpp -> 映射lite目标
 static_library("event_store_source_small") {
   cflags_cc = [ "-Os" ]
 
@@ -57,30 +47,25 @@ static_library("event_store_source_small") {
     "dao/sys_event_query_wrapper.cpp",
     "sequence/sys_event_sequence_mgr.cpp",
 
-    # 裁剪说明：standard的sys_event_repeat_db.cpp使用native_rdb，small改用JSON文件存储
-    # 适配实现（store/small/sys_event_repeat_db.cpp），见设计文档4.6.1
-    "store/small/sys_event_repeat_db.cpp",
-    "store/sys_event_backup.cpp",
-    "store/sys_event_database.cpp",
-    "store/sys_event_doc.cpp",
-    "store/sys_event_doc_lru_cache.cpp",
-    "store/sys_event_repeat_guard.cpp",
+    "store/src/sys_event_repeat_db.cpp",
+    "store/src/sys_event_backup.cpp",
+    "store/src/sys_event_database.cpp",
+    "store/src/sys_event_doc.cpp",
+    "store/src/sys_event_doc_lru_cache.cpp",
+    "store/src/sys_event_repeat_guard.cpp",
   ]
 
   deps = [
-    # sys_event_backup.cpp压缩依赖minizip（hiview_zip_util.h），small静态编译lite zlib目标
     "$hiview_base/event_raw:hiview_event_raw_decode_small",
     "$hiview_base/running_status_logger:running_status_logger_source_small",
     "$hiview_root/utility/common_utils:hiview_reliability_common_utils_small",
     "config:event_store_config_source_small",
     "utility:event_store_utility_source_small",
     "//build/lite/config/component/zlib:zlib_static",
-  ]
-
-  public_deps = [
     "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits/hisysevent:libhisysevent",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
     "//foundation/communication/ipc/interfaces/innerkits/c/ipc:ipc_single",
+    "//third_party/mbedtls:mbedtls_static",
     "//third_party/jsoncpp:jsoncpp_static",
   ]
 }

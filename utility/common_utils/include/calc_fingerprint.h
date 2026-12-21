@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -17,8 +17,6 @@
 #define CALC_FINGERPRINT_H
 
 #include <string>
-// 裁剪说明（design 4.6.1）：small设备不装配openssl部件，SHA256计算改用mbedtls。
-// SHA256摘要长度为32字节（等价openssl的SHA256_DIGEST_LENGTH）。
 #include <mbedtls/sha256.h>
 
 namespace OHOS {

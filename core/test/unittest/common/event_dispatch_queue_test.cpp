@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -72,7 +72,7 @@ const std::string TEST_MESSAGE = "test_message";
  */
 HWTEST_F(EventDispatchQueueTest, EventDispatchQueueCreateTest001, TestSize.Level3)
 {
-    auto unorderQueue = std::make_shared<EventDispatchQueue>(TEST_QUEUE_NAME, Event::ManageType::UNORDERED, nullptr);
+    auto unorderQueue = std::make_shared<EventDispatchQueue>(TEST_QUEUE_NAME, nullptr);
     ASSERT_EQ(false, unorderQueue->IsRunning());
 
     unorderQueue->Start();
@@ -95,7 +95,7 @@ HWTEST_F(EventDispatchQueueTest, EventDispatchQueueCreateTest001, TestSize.Level
 HWTEST_F(EventDispatchQueueTest, EventDispatchQueueCreateTest002, TestSize.Level3)
 {
     OHOS::HiviewDFX::HiviewContext context;
-    auto unorderQueue = std::make_shared<EventDispatchQueue>(TEST_QUEUE_NAME, Event::ManageType::UNORDERED, &context);
+    auto unorderQueue = std::make_shared<EventDispatchQueue>(TEST_QUEUE_NAME, &context);
     ASSERT_EQ(false, unorderQueue->IsRunning());
 
     unorderQueue->Start();
@@ -113,14 +113,14 @@ HWTEST_F(EventDispatchQueueTest, EventDispatchQueueCreateTest002, TestSize.Level
 
 /**
  * @tc.name: EventDispatchQueueCreateTest003
- * @tc.desc: create and init an event dispatch queue of order
+ * @tc.desc: create and init an event dispatch queue (lite trims ordered mode to a single queue)
  * @tc.type: FUNC
  * @tc.require: issueICLD08
  */
 HWTEST_F(EventDispatchQueueTest, EventDispatchQueueCreateTest003, TestSize.Level3)
 {
     OHOS::HiviewDFX::HiviewContext context;
-    auto orderQueue = std::make_shared<EventDispatchQueue>(TEST_QUEUE_NAME, Event::ManageType::ORDERED, &context);
+    auto orderQueue = std::make_shared<EventDispatchQueue>(TEST_QUEUE_NAME, &context);
     ASSERT_EQ(false, orderQueue->IsRunning());
 
     orderQueue->Start();

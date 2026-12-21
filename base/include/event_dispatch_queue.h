@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -14,22 +14,19 @@
  */
 #ifndef HIVIEW_BASE_EVENT_DISPATCH_QUEUE_IMPL_H
 #define HIVIEW_BASE_EVENT_DISPATCH_QUEUE_IMPL_H
-#include <condition_variable>
-#include <deque>
-#include <functional>
 #include <memory>
-#include <mutex>
 #include <string>
-#include <thread>
 
 #include "event.h"
+#include "event_loop.h"
 #include "plugin.h"
 
 namespace OHOS {
 namespace HiviewDFX {
+
 class EventDispatchQueue : public std::enable_shared_from_this<EventDispatchQueue> {
 public:
-    EventDispatchQueue(const std::string& name, Event::ManageType type, HiviewContext* context_);
+    EventDispatchQueue(const std::string& name, HiviewContext* context_);
     ~EventDispatchQueue();
 
     void Stop();
@@ -37,22 +34,15 @@ public:
     void Enqueue(std::shared_ptr<Event> event);
     bool IsRunning() const
     {
-        std::unique_lock<std::mutex> lock(mutexLock_);
-        return isRunning_;
+        return (loop_ != nullptr) && loop_->IsRunning();
     }
 
 private:
     void ProcessUnorderedEvent(const Event &event);
-    void WorkerLoop();
 
-    bool isRunning_ = false;
     std::string threadName_;
-    Event::ManageType type_;
     HiviewContext* context_;
-    mutable std::mutex mutexLock_;
-    std::condition_variable cv_;
-    std::deque<std::function<void()>> tasks_;
-    std::thread worker_;
+    std::shared_ptr<EventLoop> loop_;
 };
 } // namespace HiviewDFX
 } // namespace OHOS

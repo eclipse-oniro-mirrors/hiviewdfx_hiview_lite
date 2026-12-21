@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -20,11 +20,11 @@
 namespace OHOS {
 namespace HiviewDFX {
 namespace {
-    const std::string TEST_FILE_DIR = "/data/test/dispatch_rule_parser_test/";
-    constexpr size_t TYPE_SIZE = 1;
-    constexpr size_t TAG_SIZE = 1;
-    constexpr size_t EVENT_SIZE = 2;
-    const std::string TEST_JSON = "{\
+const std::string TEST_FILE_DIR = "/data/test/dispatch_rule_parser_test/";
+constexpr size_t TYPE_SIZE = 1;
+constexpr size_t TAG_SIZE = 1;
+constexpr size_t EVENT_SIZE = 2;
+const std::string TEST_JSON = "{\
     \"domains\":[\
     {\
         \"domain\":\"WINDOWMANAGER\",\
@@ -39,18 +39,18 @@ namespace {
     \"types\":[\"FAULT\"],\
     \"tags\":[\"PowerStatus\"]\
     }";
-    const std::string TEST_JSON_NON = "{\
+const std::string TEST_JSON_NON = "{\
         \"non\":[\"type\", \"value\"]\
     }";
 
-    const std::string TEST_JSON_ERROR_TYPE_KEY = "{\
+const std::string TEST_JSON_ERROR_TYPE_KEY = "{\
     \"domains\": \"domain\",\
     \"events\":\"PANIC\",\
     \"types\":\"PANIC\",\
     \"tags\":\"PANIC\"\
 }";
 
-    const std::string TEST_JSON_ERROR_TYPE_VALUE = "{\
+const std::string TEST_JSON_ERROR_TYPE_VALUE = "{\
     \"domains\": [\
     {\
         \"domain\": 1,\
@@ -66,10 +66,10 @@ namespace {
     \"tags\":[1]\
     }";
 
-    const std::string TEST_JSON_ALL_EVENTS_OF_DOMAIN = R"~({"domains":[{"domain":"HIVIEWDFX"}]})~";
-    const std::string TEST_JSON_INVALID_DOMAIN = R"~({"domains":[{"domain":"HIVIEWDFX", "test":"invalid"}]})~";
+const std::string TEST_JSON_ALL_EVENTS_OF_DOMAIN = R"~({"domains":[{"domain":"HIVIEWDFX"}]})~";
+const std::string TEST_JSON_INVALID_DOMAIN = R"~({"domains":[{"domain":"HIVIEWDFX", "test":"invalid"}]})~";
 
-    const std::string TEST_JSON_NOJSON = "not json";
+const std::string TEST_JSON_NOJSON = "not json";
 }
 void DispatchRuleParserTest::SetUpTestCase()
 {

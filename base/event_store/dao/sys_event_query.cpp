@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -62,7 +62,7 @@ std::string FieldValue::GetString() const
     if (Index() == NUMBER) {
         return "";
     }
-    return strVal_;
+    return std::get<STRING>(val_);
 }
 
 FieldNumber FieldValue::GetFieldNumber() const
@@ -71,20 +71,20 @@ FieldNumber FieldValue::GetFieldNumber() const
         FieldNumber number(0);
         return number; // default
     }
-    return numVal_;
+    return std::get<NUMBER>(val_);
 }
 
 std::string FieldValue::FormatAsString() const
 {
     if (Index() == STRING) {
-        return strVal_;
+        return std::get<STRING>(val_);
     }
-    return numVal_.FormatAsString();
+    return std::get<NUMBER>(val_).FormatAsString();
 }
 
 FieldValue::ValueType FieldValue::Index() const
 {
-    return isStr_ ? STRING : NUMBER;
+    return FieldValue::ValueType(val_.index());
 }
 
 bool FieldValue::operator==(const FieldValue& fieldValue) const
@@ -290,17 +290,17 @@ bool FieldNumber::operator>=(const FieldNumber& fieldNum) const
 std::string FieldNumber::FormatAsString() const
 {
     if (Index() == DOUBLE) {
-        return std::to_string(val_.d);
+        return std::to_string(std::get<DOUBLE>(val_));
     }
     if (Index() == UINT) {
-        return std::to_string(val_.u);
+        return std::to_string(std::get<UINT>(val_));
     }
-    return std::to_string(val_.i);
+    return std::to_string(std::get<INT>(val_));
 }
 
 FieldNumber::ValueType FieldNumber::Index() const
 {
-    return static_cast<FieldNumber::ValueType>(val_.idx);
+    return FieldNumber::ValueType(val_.index());
 }
 
 Cond &Cond::And(const Cond &cond)

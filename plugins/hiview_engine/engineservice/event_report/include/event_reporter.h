@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Description: event reporter
  * Create: 2024-03-26
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -22,7 +22,6 @@
 
 namespace OHOS {
 namespace HiviewDFX {
-constexpr char DOMAIN_LOG_SVC[] = "HIVIEW_LOG_SVC";
 class EventReporter {
 public:
     static void ReportFaultLogPackMaintainInfo();

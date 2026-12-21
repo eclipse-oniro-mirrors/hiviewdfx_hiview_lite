@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -28,7 +28,6 @@ public:
         const std::string& domain, uint8_t type, const std::string& level, uint8_t privacy) = 0;
     virtual bool IsAllowed(uint8_t level, uint8_t privacy) = 0;
     virtual bool IsPrivacyAllowed(uint8_t privacy) = 0;
-    virtual bool IsBundleNameInList(const std::string& bundleName, const std::string& allowListFile) = 0;
     virtual void OnConfigUpdate();
     virtual bool IsUeEnabled();
 };

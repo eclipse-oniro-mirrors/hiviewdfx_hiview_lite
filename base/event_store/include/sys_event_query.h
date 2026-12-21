@@ -24,6 +24,7 @@
 #include <queue>
 #include <memory>
 #include <string>
+#include <variant>
 #include <vector>
 
 #include "base_def.h"
@@ -78,32 +79,28 @@ public:
     enum ValueType { DOUBLE = 0, UINT = 1, INT = 2 };
 
     template<typename T>
-    FieldNumber(T val, typename std::enable_if<EventRaw::IsUnsignedNum<T>::value>::type* = nullptr)
+    FieldNumber(T val)
     {
-        val_.u = static_cast<uint64_t>(val);
-        val_.idx = UINT;
-    }
-
-    template<typename T>
-    FieldNumber(T val, typename std::enable_if<EventRaw::IsSignedNum<T>::value>::type* = nullptr)
-    {
-        val_.i = static_cast<int64_t>(val);
-        val_.idx = INT;
-    }
-
-    template<typename T>
-    FieldNumber(T val, typename std::enable_if<EventRaw::IsFloatingPointNum<T>::value>::type* = nullptr)
-    {
-        val_.d = static_cast<double>(val);
-        val_.idx = DOUBLE;
-    }
-
-    template<typename T>
-    FieldNumber(T val, typename std::enable_if<!EventRaw::IsUnsignedNum<T>::value &&
-        !EventRaw::IsSignedNum<T>::value && !EventRaw::IsFloatingPointNum<T>::value>::type* = nullptr)
-    {
-        val_.i = static_cast<int64_t>(0); // default
-        val_.idx = INT;
+        if constexpr (std::is_same_v<std::decay_t<T>, uint8_t> ||
+            std::is_same_v<std::decay_t<T>, uint16_t> ||
+            std::is_same_v<std::decay_t<T>, uint32_t> ||
+            std::is_same_v<std::decay_t<T>, uint64_t>) {
+                val_ = static_cast<uint64_t>(val);
+                return;
+        }
+        if constexpr (std::is_same_v<std::decay_t<T>, int8_t> ||
+            std::is_same_v<std::decay_t<T>, int16_t> ||
+            std::is_same_v<std::decay_t<T>, int32_t> ||
+            std::is_same_v<std::decay_t<T>, int64_t>) {
+                val_ = static_cast<int64_t>(val);
+                return;
+        }
+        if constexpr (std::is_same_v<std::decay_t<T>, float> ||
+            std::is_same_v<std::decay_t<T>, double>) {
+                val_ = static_cast<double>(val);
+                return;
+        }
+        val_ = static_cast<int64_t>(0); // default
     }
 
     bool operator==(const FieldNumber& fieldNum) const;
@@ -114,31 +111,25 @@ public:
     bool operator>=(const FieldNumber& fieldNum) const;
 
     template<typename T,
-        typename std::enable_if<EventRaw::IsSameDecayed<T, double>::value ||
-        EventRaw::IsSameDecayed<T, uint64_t>::value ||
-        EventRaw::IsSameDecayed<T, int64_t>::value>::type* = nullptr>
-    T GetNumber() const
+        std::enable_if_t<std::is_same_v<std::decay_t<T>, double> ||
+        std::is_same_v<std::decay_t<T>, uint64_t> ||
+        std::is_same_v<std::decay_t<T>, int64_t>>* = nullptr>
+    decltype(auto) GetNumber() const
     {
-        if (val_.idx == DOUBLE) {
-            return static_cast<T>(val_.d);
+        if (val_.index() == DOUBLE) {
+            return static_cast<std::decay_t<T>>(std::get<DOUBLE>(val_));
         }
-        if (val_.idx == UINT) {
-            return static_cast<T>(val_.u);
+        if (val_.index() == UINT) {
+            return static_cast<std::decay_t<T>>(std::get<UINT>(val_));
         }
-        return static_cast<T>(val_.i);
+        return static_cast<std::decay_t<T>>(std::get<INT>(val_));
     }
 
     std::string FormatAsString() const;
     ValueType Index() const;
 
 private:
-    struct NumberVal {
-        double d = 0.0;
-        uint64_t u = 0;
-        int64_t i = 0;
-        int idx = INT;
-    };
-    NumberVal val_;
+    std::variant<double, uint64_t, int64_t> val_;
 };
 
 class FieldValue {
@@ -148,25 +139,27 @@ public:
     FieldValue(): FieldValue(0) {}
 
     template<typename T>
-    FieldValue(T val, typename std::enable_if<EventRaw::IsNumericValue<T>::value>::type* = nullptr)
+    FieldValue(T val)
     {
-        numVal_ = FieldNumber(val);
-        isStr_ = false;
-    }
-
-    template<typename T>
-    FieldValue(T val, typename std::enable_if<EventRaw::IsString<T>::value>::type* = nullptr)
-    {
-        strVal_ = std::string(val);
-        isStr_ = true;
-    }
-
-    template<typename T>
-    FieldValue(T val, typename std::enable_if<!EventRaw::IsNumericValue<T>::value &&
-        !EventRaw::IsString<T>::value>::type* = nullptr)
-    {
-        numVal_ = FieldNumber(0);
-        isStr_ = false;
+        if constexpr (std::is_same_v<std::decay_t<T>, uint8_t> ||
+            std::is_same_v<std::decay_t<T>, uint16_t> ||
+            std::is_same_v<std::decay_t<T>, uint32_t> ||
+            std::is_same_v<std::decay_t<T>, uint64_t> ||
+            std::is_same_v<std::decay_t<T>, int8_t> ||
+            std::is_same_v<std::decay_t<T>, int16_t> ||
+            std::is_same_v<std::decay_t<T>, int32_t> ||
+            std::is_same_v<std::decay_t<T>, int64_t> ||
+            std::is_same_v<std::decay_t<T>, float> ||
+            std::is_same_v<std::decay_t<T>, double>) {
+            val_ = val;
+            return;
+        }
+        if constexpr (std::is_same_v<std::decay_t<T>, std::string> ||
+            std::is_same_v<std::decay_t<T>, const char*>) {
+            val_ = std::string(val);
+            return;
+        }
+        val_ = 0;
     }
 
     ~FieldValue() {}
@@ -188,9 +181,7 @@ public:
     ValueType Index() const;
 
 private:
-    bool isStr_ = false;
-    FieldNumber numVal_ = FieldNumber(0);
-    std::string strVal_;
+    std::variant<std::string, FieldNumber> val_;
 };
 
 class DllExport Cond {
@@ -249,14 +240,9 @@ private:
 
 constexpr int16_t DEFAULT_REPORT_INTERVAL = -1;
 struct QueryExtraInfo {
-    QueryExtraInfo()
-        : toSeq(INVALID_VALUE_INT), fromSeq(INVALID_VALUE_INT), reportInterval(DEFAULT_REPORT_INTERVAL) {}
-    QueryExtraInfo(int64_t toSeq, int64_t fromSeq, int16_t reportInterval)
-        : toSeq(toSeq), fromSeq(fromSeq), reportInterval(reportInterval) {}
-
-    int64_t toSeq;
-    int64_t fromSeq;
-    int16_t reportInterval;
+    int64_t toSeq = INVALID_VALUE_INT;
+    int64_t fromSeq = INVALID_VALUE_INT;
+    int16_t reportInterval = DEFAULT_REPORT_INTERVAL;
 };
 /* Query parameters for filtering file names */
 struct SysEventQueryArg {

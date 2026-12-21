@@ -29,7 +29,7 @@ namespace HiviewDFX {
 DEFINE_LOG_LABEL(LABEL_DOMAIN, "HiView-HiviewEventReport");
 void HiviewEventReport::ReportPluginLoad(const std::string &name, uint32_t result, uint32_t duration)
 {
-    auto factory = std::unique_ptr<PluginLoadEventFactory>(new PluginLoadEventFactory());
+    auto factory = std::make_unique<PluginLoadEventFactory>();
     auto event = factory->Create();
     event->Update(PluginEventSpace::KEY_OF_PLUGIN_NAME, name);
     event->Update(PluginEventSpace::KEY_OF_RESULT, result);
@@ -40,7 +40,7 @@ void HiviewEventReport::ReportPluginLoad(const std::string &name, uint32_t resul
 
 void HiviewEventReport::ReportPluginUnload(const std::string &name, uint32_t result)
 {
-    auto factory = std::unique_ptr<PluginUnloadEventFactory>(new PluginUnloadEventFactory());
+    auto factory = std::make_unique<PluginUnloadEventFactory>();
     auto event = factory->Create();
     event->Update(PluginEventSpace::KEY_OF_PLUGIN_NAME, name);
     event->Update(PluginEventSpace::KEY_OF_RESULT, result);
@@ -50,7 +50,7 @@ void HiviewEventReport::ReportPluginUnload(const std::string &name, uint32_t res
 
 void HiviewEventReport::ReportPluginFault(const std::string &name, const std::string &reason)
 {
-    auto factory = std::unique_ptr<PluginFaultEventFactory>(new PluginFaultEventFactory());
+    auto factory = std::make_unique<PluginFaultEventFactory>();
     auto event = factory->Create();
     event->Update(PluginFaultEventSpace::KEY_OF_PLUGIN_NAME, name);
     event->Update(PluginFaultEventSpace::KEY_OF_REASON, reason);
@@ -74,27 +74,6 @@ void HiviewEventReport::UpdatePluginStats(const std::string &name, const std::st
     HIVIEW_LOGD("UpdatePluginStats pluginName=%{public}s, procName=%{public}s, time=%{public}d",
         name.c_str(), procName.c_str(), procTime);
     HiviewEventCacher::GetInstance().UpdatePluginStatsEvent(name, procName, procTime);
-}
-
-void HiviewEventReport::ReportCpuScene(const std::string &sceneId)
-{
-    if (!Parameter::IsBetaVersion()) {
-        HIVIEW_LOGD("no need to report cpu scene event");
-        return;
-    }
-    std::string packageName = "hiview";
-    HiSysEventParam params[] = {
-        BUILD_PARAM("PACKAGE_NAME", HISYSEVENT_STRING, s, PARAM_STR(packageName)),
-        BUILD_PARAM("SCENE_ID", HISYSEVENT_STRING, s, PARAM_STR(sceneId)),
-        BUILD_PARAM("HAPPEN_TIME", HISYSEVENT_UINT64, ui64, TimeUtil::GetMilliseconds()),
-    };
-    int ret = OH_HiSysEvent_Write(CpuSceneEvent::DOMAIN, "CPU_SCENE_ENTRY", HISYSEVENT_BEHAVIOR,
-        params, sizeof(params) / sizeof(HiSysEventParam));
-    if (ret != 0) {
-        HIVIEW_LOGW("failed to report cpu scene event, sceneId=%{public}s, ret=%{public}d", sceneId.c_str(), ret);
-    } else {
-        HIVIEW_LOGI("succ to report cpu scene event, sceneId=%{public}s", sceneId.c_str());
-    }
 }
 } // namespace HiviewDFX
 } // namespace OHOS

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -19,27 +19,16 @@
 
 #include <string>
 
-// 裁剪说明：errors.h为standard错误码头（small无），本文件未使用其任何符号，移除。
 #include "file_util.h"
 
 namespace OHOS {
 namespace HiviewDFX {
-static constexpr mode_t DEFAULT_FILE_MODE = S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP | S_IROTH; // -rw-rw-r--
 static constexpr mode_t FILE_PERM_755 = S_IRWXU | S_IRGRP | S_IXGRP | S_IROTH | S_IXOTH;
-static constexpr mode_t FILE_PERM_775 = S_IRWXU | S_IRWXG | S_IROTH | S_IXOTH;
 static constexpr mode_t FILE_PERM_770 = S_IRWXU | S_IRWXG;
-static constexpr uint32_t DEFAULT_DURATION_SECONDS = 60;
-static constexpr uint32_t BUF_SIZE_64 = 64;
-static constexpr uint32_t BUF_SIZE_128 = 128;
 static constexpr uint32_t BUF_SIZE_256 = 256;
-static constexpr uint32_t BUF_SIZE_512 = 512;
-static constexpr uint32_t BUF_SIZE_4096 = 4096;
-static constexpr uint64_t NS_PER_SECOND = 1000000000;
-static constexpr uint32_t MAX_LINE_LEN = 1024;
 namespace CommonUtils {
 std::string GetProcNameByPid(int32_t pid);
 std::string GetProcFullNameByPid(int32_t pid);
-int32_t GetUidByPid(const int32_t pid);
 bool IsSpecificCmdExist(const std::string& fullPath);
 bool IsPidExist(pid_t pid);
 int WriteCommandResultToFile(int fd, const std::string &cmd, const std::vector<std::string> &args);

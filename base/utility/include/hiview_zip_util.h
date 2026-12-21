@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -32,7 +32,6 @@ public:
     HiviewZipUnit(const std::string& zipPath, int32_t zipMode = APPEND_STATUS_CREATE);
     ~HiviewZipUnit();
 
-    bool isValid() const { return zipFile_ != nullptr; }
     int32_t AddFileInZip(const std::string& srcFile, ZipFileLevel zipFileLevel);
 
 private:

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -21,9 +21,6 @@
 #include <vector>
 #include <string>
 
-// 裁剪说明：rdb_predicates/restorable_db_store/sql_util依赖native_rdb，
-// small设备无rdb（restorable_db_store不编入small目标），rdb相关用例
-// （BaseUtilityUnitTest023）与helper一并移除，保留StringUtil/FileUtil用例
 #include "file_util.h"
 #include "string_util.h"
 #include "time_util.h"
@@ -329,8 +326,6 @@ HWTEST_F(BaseUtilityUnitTest, BaseUtilityUnitTest021, testing::ext::TestSize.Lev
     size = FileUtil::GetDeviceValidSize("/test");
     ASSERT_EQ(size, 0);
 }
-
-// 裁剪说明：BaseUtilityUnitTest022（测FfrtUtil::Sleep）随ffrt_util.cpp/h一并移除
 
 } // namespace HiviewDFX
 } // namespace OHOS

@@ -28,7 +28,7 @@ namespace {
 DEFINE_LOG_TAG("HiViewConfigUtil");
 constexpr char CFG_VERSION_FILE_NAME[] = "hiview_config_version";
 constexpr char LOCAL_CFG_PATH[] = "/system/etc/hiview/";
-constexpr char CLOUD_CFG_PATH[] = "/data/system/hiview/";
+constexpr char CLOUD_CFG_PATH[] = "/data/service/el1/public/hiview/";
 constexpr char LOCAL_CFG_UNZIP_DIR[] = "unzip_configs/";
 
 inline std::string GetConfigFilePath(const std::string& configFileName, bool isLocal)

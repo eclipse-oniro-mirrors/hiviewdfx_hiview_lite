@@ -42,30 +42,11 @@ public:
     bool IsValidMsg(char* msg, int32_t len) override;
 
 private:
-    void InitSocket(int &socketId);
-
-private:
     int socketId_ = UN_INIT_INT_TYPE_VAL;
     pid_t uCredPid_ = 0;
     uid_t uCredUid_ = 0;
     std::string socketName_;
     uint8_t eventCountPerCycle_;
-};
-
-class BBoxDevice : public DeviceNode {
-public:
-    BBoxDevice() {};
-    virtual ~BBoxDevice() {};
-    int Close() override;
-    int Open() override;
-    uint32_t GetEvents() override;
-    std::string GetName() override;
-    int ReceiveMsg(std::vector<std::shared_ptr<EventReceiver>> &receivers) override;
-    bool IsValidMsg(char* msg, int32_t len) override;
-
-private:
-    int fd_ = UN_INIT_INT_TYPE_VAL;
-    bool hasBbox_ = false;
 };
 
 class EventServer {

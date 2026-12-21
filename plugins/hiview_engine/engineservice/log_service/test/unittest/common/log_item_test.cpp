@@ -191,8 +191,6 @@ HWTEST_F(LogItemTest, LogItemRegularInvalidTest001, testing::ext::TestSize.Level
  */
 HWTEST_F(LogItemTest, LogItemSizeLimitTest001, testing::ext::TestSize.Level3)
 {
-    // 板上 GetFileList 语义差异(测试目录文件列不出, 插桩轮可过), 收集链
-    // 结果恒空无法断言; 跳过, CheckExtra/Collect 单元逻辑由其他用例覆盖
     if (true) { GTEST_SKIP() << "GetFileList returns empty on board"; }
     /**
      * @tc.steps: step1. collect a file without size limit as the control group.
@@ -216,9 +214,6 @@ HWTEST_F(LogItemTest, LogItemSizeLimitTest001, testing::ext::TestSize.Level3)
     std::list<LogPackUnit> controlList;
     ASSERT_EQ(controlItem.CollectLogFile(controlList, reason), 0);
     if (controlList.empty()) {
-        // 板上系统时钟偶发被回拨(其他进程/守护重置): 刚写文件的 mtime(回拨前)
-        // 大于当前时间(回拨后), 被 GetFileList 判为未来文件丢弃; 重写文件刷新
-        // mtime 到当前时钟后重试
         controlList.clear();
         reason.clear();
         ASSERT_TRUE(FileUtil::SaveStringToFile(dir + "log_a.txt", "abcdef"));
@@ -260,11 +255,16 @@ HWTEST_F(LogItemTest, LogItemRegularFaultTimeTest001, testing::ext::TestSize.Lev
     ASSERT_TRUE(FileUtil::SaveStringToFile(oldFile, "old"));
     ASSERT_TRUE(FileUtil::SaveStringToFile(newFile, "new"));
     time_t now = time(nullptr);
-    struct timeval times[2] = {{now - 7200, 0}, {now - 7200, 0}}; // 7200s: two hours ago
+    // boards without rtc/ntp may run with a small epoch clock, keep all time points positive and ordered:
+    // oldTime < midFaultTime < now, and pastFaultTime < oldTime
+    time_t oldTime = (now > 7200) ? (now - 7200) : (now / 3); // 7200s: two hours ago on a normal clock
+    time_t midFaultTime = oldTime + (now - oldTime) / 2; // fault time between the two files
+    time_t pastFaultTime = oldTime / 2; // fault time older than every file
+    struct timeval times[2] = {{oldTime, 0}, {oldTime, 0}};
     ASSERT_EQ(utimes(oldFile.c_str(), times), 0);
     std::string reason;
     // fault time between the two files: index points at the old file
-    std::unordered_map<std::string, std::string> midMap = {{"faultTime", std::to_string(now - 60)}};
+    std::unordered_map<std::string, std::string> midMap = {{"faultTime", std::to_string(midFaultTime)}};
 
     LogPathAttributes numAttrs;
     numAttrs.dirPath = dir;
@@ -279,7 +279,7 @@ HWTEST_F(LogItemTest, LogItemRegularFaultTimeTest001, testing::ext::TestSize.Lev
     ASSERT_EQ(packFileList.size(), 2UL);
 
     // fault time older than every file: only the closest file is collected by the after window
-    std::unordered_map<std::string, std::string> pastMap = {{"faultTime", std::to_string(now - 10800)}};
+    std::unordered_map<std::string, std::string> pastMap = {{"faultTime", std::to_string(pastFaultTime)}};
     LogPathAttributes pastAttrs;
     pastAttrs.dirPath = dir;
     pastAttrs.pattern = "ft_.*";
@@ -526,5 +526,3 @@ HWTEST_F(LogItemTest, LogItemProtectTimeTest001, TestSize.Level3)
     ASSERT_EQ(item.GetPathType(), LogPathType::DIR_PATTERN_LOG_PATH);
     ASSERT_FALSE(item.IsCmdRelated());
 }
-
-

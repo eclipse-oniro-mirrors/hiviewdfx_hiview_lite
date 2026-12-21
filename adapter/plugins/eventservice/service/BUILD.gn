@@ -20,23 +20,14 @@ config("sys_event_service_small_config") {
     "include",
     "idl/include",
     "idl/include/type",
-    "//foundation/systemabilitymgr/samgr_lite/interfaces/kits/samgr",
-    "//foundation/systemabilitymgr/samgr_lite/interfaces/kits/registry",
+    "//base/security/permission_lite/interfaces/kits",
+    "//base/security/permission_lite/services/pms/include",
     "//foundation/communication/ipc/interfaces/innerkits/c/ipc/include",
-    "//commonlibrary/utils_lite/include",
-    "//base/hiviewdfx/hilog_lite/interfaces/native/kits/hilog_lite",
     "//third_party/bounds_checking_function/include",
   ]
   cflags_cc = [ "-D__HIVIEW_OHOS__" ]
 }
 
-# small设备：hisysevent服务端（samgr_lite Service + IpcIo分发 3 funcId + SvcIdentity回调 + permission_lite）
-# 设计文档4.6.1：替代standard SysEventServiceOhos（safwk SA），接入hiview_small_exe事件链
-# 裁剪说明：
-#   - access_token -> permission_lite（产品侧默认未装配，HIVIEW_SMALL_PERMISSION_LITE开关，
-#     见sys_event_service_small.cpp HasAccessPermission）
-#   - event_json_parser 事件类型定义 -> 复用hiviewbase_small
-#   - safwk/iservice_registry -> 去掉（samgr_lite注册）
 static_library("sys_event_service_small") {
   cflags_cc = [ "-Os" ]
 
@@ -50,24 +41,16 @@ static_library("sys_event_service_small") {
     "src/sys_event_service_small.cpp",
   ]
 
-  deps = [ "$hiview_base:hiviewbase_small" ]
-
-  public_deps = [
+  deps = [
+    "$hiview_base:hiviewbase_small",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//base/security/permission_lite/services/pms:pms_target",
     "//foundation/communication/ipc/interfaces/innerkits/c/ipc:ipc_single",
     "//foundation/systemabilitymgr/samgr_lite/samgr",
     "//third_party/jsoncpp:jsoncpp_static",
   ]
-
-  if (hiview_small_permission_lite_enable) {
-    defines = [ "HIVIEW_SMALL_PERMISSION_LITE" ]
-    deps += [ "//base/security/permission_lite/services/pms:pms_target" ]
-  }
 }
 
-# small设备：sys_event_service_adapter（standard ohos_shared_library）与
-# idl/目录（sys_event_service_ohos SA 实现）已删除——small侧由
-# 本目录:sys_event_service_small 替代（见根BUILD.gn hiview_small_exe deps）
 group("unittest") {
   testonly = true
   deps = [ "test/unittest/common:unittest" ]

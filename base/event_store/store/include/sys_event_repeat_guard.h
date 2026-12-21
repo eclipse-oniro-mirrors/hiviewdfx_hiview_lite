@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -43,12 +43,6 @@ struct EventRawDataInfo {
         dataPos += sizeof(int32_t);
     };
 
-    bool IsLogPacked()
-    {
-        constexpr uint8_t logLowBit = 5;
-        constexpr uint8_t logNotPacked = 1;
-        return (head.log >> logLowBit) != logNotPacked;
-    }
     T head;
     int32_t dataPos = 0;
     int32_t dataSize = 0;
@@ -57,8 +51,6 @@ struct EventRawDataInfo {
 class SysEventRepeatGuard {
 public:
     static void Check(SysEvent& event);
-    static void RegisterListeningUeSwitch();
-    static void UnregisterListeningUeSwitch();
 private:
     static bool IsEventRepeat(SysEvent& event);
     static int64_t GetMinValidTime();

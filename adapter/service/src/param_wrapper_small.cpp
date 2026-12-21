@@ -13,11 +13,6 @@
  * limitations under the License.
  */
 
-// 裁剪说明（design 4.5.4/4.6.1）：standard的param_wrapper.cpp通过libbegetutil
-// 参数服务C++封装实现parameters.h接口，small设备lite构建的libbegetutil不编译
-// param_wrapper.cpp。本文件为small适配实现：基于init参数API
-// （SystemReadParam/SystemSetParameter）实现parameters.h声明的C++参数接口。
-
 #include <cerrno>
 #include <cstdlib>
 #include <limits>
@@ -115,9 +110,6 @@ T GetIntParameter(const std::string& key, T def, T min, T max)
     return def;
 }
 
-template int8_t GetIntParameter(const std::string&, int8_t, int8_t, int8_t);
-template int16_t GetIntParameter(const std::string&, int16_t, int16_t, int16_t);
-template int32_t GetIntParameter(const std::string&, int32_t, int32_t, int32_t);
 template int64_t GetIntParameter(const std::string&, int64_t, int64_t, int64_t);
 
 template<typename T>
@@ -134,9 +126,6 @@ T GetUintParameter(const std::string& key, T def, T max)
     return def;
 }
 
-template uint8_t GetUintParameter(const std::string&, uint8_t, uint8_t);
-template uint16_t GetUintParameter(const std::string&, uint16_t, uint16_t);
-template uint32_t GetUintParameter(const std::string&, uint32_t, uint32_t);
 template uint64_t GetUintParameter(const std::string&, uint64_t, uint64_t);
 
 std::string GetDeviceType(void)

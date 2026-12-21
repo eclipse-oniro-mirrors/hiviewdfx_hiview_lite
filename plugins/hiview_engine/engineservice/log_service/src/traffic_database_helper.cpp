@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Description: traffic database util
  * Author: dengchao
  * Create: 2022-06-07
@@ -15,11 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
-// 裁剪说明：standard的traffic_database_helper.cpp使用NativeRdb持久化流量统计，
-// small设备裁剪native_rdb部件。本文件保留对外接口语义（InitDbHelper/GetUsedTraffic/
-// UpdateUsedTraffic等），存储实现委托给db/small/traffic_db_file.cpp
-// 的JSON文件存储。文件保持 .db 后缀（traffic_control.db）。
 
 #include "traffic_database_helper.h"
 
@@ -44,7 +39,6 @@ std::string GetDbFilePath(const std::string& dirPath)
 
 void TrafficDatabaseHelper::ExecuteDelayAction()
 {
-    // 文件存储无数据库连接，无需关闭动作
 }
 
 void TrafficDatabaseHelper::InitDbHelper(const std::string& path, int64_t date)

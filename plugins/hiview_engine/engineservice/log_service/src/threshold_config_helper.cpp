@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Description: threshold config helper
  * Create: 2024-12-11
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -137,7 +137,7 @@ std::string ThresholdConfigHelper::GetVersionRunMode()
 
 void ThresholdConfigHelper::ReInitConfig()
 {
-    std::unique_lock<std::mutex> lock(configMutex_);
+    std::unique_lock<std::shared_mutex> lock(configMutex_);
     dailySizeMap_.clear();
     weeklySizeMap_.clear();
     InitConfig();
@@ -145,25 +145,25 @@ void ThresholdConfigHelper::ReInitConfig()
 
 int64_t ThresholdConfigHelper::GetMaxTotalSize()
 {
-    std::lock_guard<std::mutex> lock(configMutex_);
+    std::shared_lock<std::shared_mutex> lock(configMutex_);
     return maxTotalSize_;
 }
 
 int64_t ThresholdConfigHelper::GetMaxPackSize()
 {
-    std::lock_guard<std::mutex> lock(configMutex_);
+    std::shared_lock<std::shared_mutex> lock(configMutex_);
     return maxPackSize_;
 }
 
 int64_t ThresholdConfigHelper::GetDailySize(const std::string& domain)
 {
-    std::lock_guard<std::mutex> lock(configMutex_);
+    std::shared_lock<std::shared_mutex> lock(configMutex_);
     return (dailySizeMap_.find(domain) == dailySizeMap_.end()) ? commonDailySize_ : dailySizeMap_[domain];
 }
 
 int64_t ThresholdConfigHelper::GetWeeklySize(const std::string& domain)
 {
-    std::lock_guard<std::mutex> lock(configMutex_);
+    std::shared_lock<std::shared_mutex> lock(configMutex_);
     return (weeklySizeMap_.find(domain) == weeklySizeMap_.end()) ? 0 : weeklySizeMap_[domain];
 }
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -149,10 +149,11 @@ int SysEventDocWriter::WriteHeader(const std::shared_ptr<SysEvent>& sysEvent, ui
     }
     pageSize = contentSize > (pageSize * NUM_OF_BYTES_IN_KB) ? 0 : pageSize;
 
-    DocHeader header = {};
-    header.magicNum = MAGIC_NUM;
-    header.pageSize = static_cast<uint8_t>(pageSize);
-    header.version = EventStore::EVENT_DATA_FORMATE_VERSION::CURRENT;
+    DocHeader header = {
+        .magicNum = MAGIC_NUM,
+        .pageSize = static_cast<uint8_t>(pageSize),
+        .version = EventStore::EVENT_DATA_FORMATE_VERSION::CURRENT,
+    };
     if (!sysEvent->GetTag().empty() && strcpy_s(header.tag, MAX_TAG_LEN, sysEvent->GetTag().c_str()) != EOK) {
         HIVIEW_LOGW("failed to copy tag to event, tag=%{public}s", sysEvent->GetTag().c_str());
     }

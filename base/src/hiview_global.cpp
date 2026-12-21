@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -31,7 +31,7 @@ std::unique_ptr<HiviewGlobal>& GetOrSetGlobalReference(std::unique_ptr<HiviewGlo
 
 void HiviewGlobal::CreateInstance(HiviewContext& context)
 {
-    std::unique_ptr<HiviewGlobal> globalRef(new HiviewGlobal(context));
+    auto globalRef = std::make_unique<HiviewGlobal>(context);
     GetOrSetGlobalReference(std::move(globalRef));
 }
 
@@ -50,31 +50,6 @@ std::string HiviewGlobal::GetHiViewDirectory(HiviewContext::DirectoryType type) 
     return context_.GetHiViewDirectory(type);
 }
 
-std::string HiviewGlobal::GetHiviewProperty(const std::string& key, const std::string& defaultValue)
-{
-    return context_.GetHiviewProperty(key, defaultValue);
-}
-
-bool HiviewGlobal::SetHiviewProperty(const std::string& key, const std::string& value, bool forceUpdate)
-{
-    return context_.SetHiviewProperty(key, value, forceUpdate);
-}
-
-void HiviewGlobal::PostAsyncEventToTarget(const std::string &targetPlugin, std::shared_ptr<Event> event)
-{
-    context_.PostAsyncEventToTarget(nullptr, targetPlugin, event);
-}
-
-bool HiviewGlobal::PostSyncEventToTarget(const std::string &targetPlugin, std::shared_ptr<Event> event)
-{
-    return context_.PostSyncEventToTarget(nullptr, targetPlugin, event);
-}
-
-void HiviewGlobal::PostUnorderedEvent(std::shared_ptr<Event> event)
-{
-    context_.PostUnorderedEvent(nullptr, event);
-}
-
 void HiviewGlobal::AddListenerInfo(uint32_t type, const std::string& name,
     const std::set<std::string>& eventNames, const std::map<std::string, DomainRule>& domainRulesMap)
 {
@@ -84,11 +59,6 @@ void HiviewGlobal::AddListenerInfo(uint32_t type, const std::string& name,
 void HiviewGlobal::AddListenerInfo(uint32_t type, const std::string& name)
 {
     context_.AddListenerInfo(type, name);
-}
-
-std::list<std::weak_ptr<Plugin>> HiviewGlobal::GetPipelineSequenceByName(const std::string& name)
-{
-    return context_.GetPipelineSequenceByName(name);
 }
 } // namespace HiviewDFX
 } // namespace OHOS

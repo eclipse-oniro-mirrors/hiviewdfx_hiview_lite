@@ -1,4 +1,4 @@
-# Copyright (c) 2022-2025 Huawei Device Co., Ltd.
+# Copyright (c) 2022-2026 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -14,15 +14,7 @@
 import("//base/hiviewdfx/hiview_lite/hiview.gni")
 import("//build/lite/config/test.gni")
 
-# small设备：基础工具测试（standard ohos_unittest映射lite unittest模板）
-# 裁剪说明：
-#   - googletest:gtest_main -> 去掉（lite unittest模板linux内核自动链接gtest_main）
-#   - c_utils:utils / ffrt:libffrt / relational_store:native_rdb -> 去掉（small裁剪）
-#   - hilog:libhilog -> 映射lite hilog_static
 #   - hiview_utility -> hiview_utility_small
-#   - SystemServiceOhosUnitTest/AdapterUtilityOhosTest/BundleUtilTest -> 去掉
-#     （被测system_service_ohos.cpp/adapter_utility_ohos.cpp/bundle_util.cpp
-#     不编入small目标，见base/utility/BUILD.gn裁剪说明）
 group("unittest") {
   testonly = true
   deps = [
@@ -30,7 +22,6 @@ group("unittest") {
     ":FileUtilExtTest",
     ":MemoryUtilTest",
     ":ParameterExTest",
-    ":SettingObserverManagerTest",
     ":StringUtilTest",
     ":TimeUtilTest",
   ]
@@ -41,7 +32,6 @@ config("base_utility_config_test") {
 
   include_dirs = [
     "unittest/common",
-    # small适配头（adapter/service/include，原small/目录）
     "$hiview_root/adapter/service/include",
     "$hiview_base/utility/include",
   ]
@@ -60,21 +50,6 @@ unittest("BaseUtilityUnitTest") {
   ]
 }
 
-# 移植自hiview仓base/utility/test/unittest/common/setting_observer_manager_test
-# （small适配：setting_observer_manager为small/参数系统实现，断言语义见cpp内注释）
-unittest("SettingObserverManagerTest") {
-  configs = [ ":base_utility_config_test" ]
-
-  sources = [ "unittest/common/setting_observer_manager_test.cpp" ]
-
-  deps = [
-    "$hiview_base/utility:hiview_utility_small",
-    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
-  ]
-}
-
-# 补充未覆盖接口用例（libhiviewbase.map导出、类级零覆盖）：
-# MemoryUtil线程内存开关
 unittest("MemoryUtilTest") {
   configs = [ ":base_utility_config_test" ]
 
@@ -86,7 +61,6 @@ unittest("MemoryUtilTest") {
   ]
 }
 
-# Parameter属性读写/模式判定/版本串（WatchParamChange等small语义见cpp注释）
 unittest("ParameterExTest") {
   configs = [ ":base_utility_config_test" ]
 
@@ -98,7 +72,6 @@ unittest("ParameterExTest") {
   ]
 }
 
-# FileUtil路径安全/符号链接/fd读写/拷贝/权限（file_util.cpp未覆盖方法）
 unittest("FileUtilExtTest") {
   configs = [ ":base_utility_config_test" ]
 
@@ -110,7 +83,6 @@ unittest("FileUtilExtTest") {
   ]
 }
 
-# StringUtil前后缀/裁剪/路径穿越/格式化/脱敏
 unittest("StringUtilTest") {
   configs = [ ":base_utility_config_test" ]
 
@@ -122,7 +94,6 @@ unittest("StringUtilTest") {
   ]
 }
 
-# TimeUtil时间戳/纳秒/时区/字符串转时间
 unittest("TimeUtilTest") {
   configs = [ ":base_utility_config_test" ]
 

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -301,8 +301,6 @@ HWTEST_F(EventValidatorTest, EventValidatorTest014, TestSize.Level1)
 
 namespace {
 constexpr char DAILY_CFG_DIR[] = "/data/test/daily_cfg/";
-// 合法配置：Beta/Commercial 双版本节点（板上 GetVersionTypeStr 二选一命中）
-// Common 四类阈值 + Custom 两域三事件
 constexpr char VALID_DAILY_CFG[] = R"~({
     "Beta": {
         "Common": {"FAULT": 3, "STATISTIC": 5, "SECURITY": 7, "BEHAVIOR": 9},

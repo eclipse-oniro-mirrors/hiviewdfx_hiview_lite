@@ -46,6 +46,7 @@ class TarIndexGenerator:
         self.tar_file_path_ = ""
         self.tar_json_path_ = ""
 
+
     def create_index_file(self, file):
         items = []
         total_size = file.seek(0, os.SEEK_END)
@@ -88,39 +89,47 @@ class TarIndexGenerator:
 
         self.generate_index_file(items)
 
-    def make_tarfile(self, source_dir):
+
+    def make_tarfile(self, source_dir, out_dir=''):
         if len(source_dir) == 0:
             print("invalid params")
             return
 
         tar_name = ''
         if source_dir[-1] == '/':
-            self.tar_file_path_ = source_dir[:-1] + '.tar'
-            self.tar_json_path_ = source_dir[:-1] + '.json'
+            base_name = source_dir[:-1]
             pos = source_dir.rfind('/', 0, len(source_dir) - 1)
             if pos < 0:
                 tar_name = source_dir[:-1]
             else:
                 tar_name = source_dir[pos + 1:-1]
         else:
-            self.tar_file_path_ = source_dir + '.tar'
-            self.tar_json_path_ = source_dir + '.json'
+            base_name = source_dir
             pos = source_dir.rfind('/', 0, len(source_dir))
             if pos < 0:
                 tar_name = source_dir
             else:
                 tar_name = source_dir[pos + 1:]
 
+        if out_dir:
+            prefix = out_dir.rstrip('/') + '/' + base_name.rsplit('/', 1)[-1]
+        else:
+            prefix = base_name
+        self.tar_file_path_ = prefix + '.tar'
+        self.tar_json_path_ = prefix + '.json'
+
         with tarfile.open(self.tar_file_path_, 'w', format=tarfile.GNU_FORMAT) as tar:
             tar.add(source_dir, arcname=os.path.basename(source_dir + '/' + tar_name))
 
-    def parse_tarfile(self, source_dir):
-        self.make_tarfile(source_dir)
+
+    def parse_tarfile(self, source_dir, out_dir=''):
+        self.make_tarfile(source_dir, out_dir)
         try:
             with open(self.tar_file_path_, 'rb') as file:
                 self.create_index_file(file)
         except FileNotFoundError:
             print("error! tar file is not exist")
+
 
     def generate_index_file(self, items):
         if len(items) == 0:
@@ -152,8 +161,12 @@ def main():
         return
 
     tar_obj = TarIndexGenerator()
-    for i in range(1, argc):
-        tar_obj.parse_tarfile(sys.argv[i])
+    if argc == 3:
+        tar_obj.parse_tarfile(sys.argv[1], sys.argv[2])
+    else:
+        for i in range(1, argc):
+            tar_obj.parse_tarfile(sys.argv[i])
+
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -248,7 +248,6 @@ HWTEST_F(SysEventDaoTest, TestEventDaoQuery_005, testing::ext::TestSize.Level3)
 }
 
 namespace {
-// 执行一次查询并记录非成功的查询状态，供多个查询用例复用以降低嵌套层级
 void RecordQueryStatus(const std::shared_ptr<EventStore::SysEventQuery>& query, int queryCount,
     EventStore::DbQueryTag tag, EventStore::DbQueryStatus& queryStatus)
 {
@@ -971,7 +970,6 @@ HWTEST_F(SysEventDaoTest, FieldValueCompareTest001, testing::ext::TestSize.Level
     ASSERT_FALSE(v1.FormatAsString().empty());
     ASSERT_FALSE(vDouble.FormatAsString().empty());
     // number vs string compare branches
-    // 板上实测: number 与 string 跨类型比较按相等处理(!= 为 false)
     ASSERT_FALSE(v1 != sv);
     // string compare
     FieldValue s1("aaa"), s2("bbb");

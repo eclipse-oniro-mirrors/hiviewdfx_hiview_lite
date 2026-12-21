@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,20 +16,13 @@
 /**
  * @file directory_ex.h
  *
- * @brief small设备适配：c_utils directory_ex.h 的轻量替代实现（header-only）。
  *
- * small设备裁剪了 c_utils 依赖，但 standard hiview 的 base/utility/file_util.cpp
- * 调用 OHOS::ExtractFilePath/ForceRemoveDirectory/GetFolderSize/ChangeModeDirectory/
- * PathToRealPath 等函数。本头文件提供与 c_utils 相同语义的最小实现，
- * 仅依赖 POSIX 接口，无链接依赖。
- * include 路径经 hiview_base_config 的 $hiview_root/small 注入。
  */
 #ifndef HIVIEW_SMALL_DIRECTORY_EX_H
 #define HIVIEW_SMALL_DIRECTORY_EX_H
 
 #include <cstdint>
 #include <dirent.h>
-#include <fcntl.h>
 #include <limits.h>
 #include <string>
 #include <sys/stat.h>
@@ -83,30 +76,6 @@ inline std::string IncludeTrailingPathDelimiter(const std::string& path)
         return path + "/";
     }
     return path;
-}
-
-inline bool CreateSubDirectories(const std::string& currentPath, mode_t mode)
-{
-    std::string::size_type pos = 0;
-    while ((pos = currentPath.find("/", pos)) != std::string::npos) {
-        std::string subPath = currentPath.substr(0, pos + 1);
-        if (access(subPath.c_str(), F_OK) != 0) {
-            if (mkdir(subPath.c_str(), mode) != 0 && errno != EEXIST) {
-                return false;
-            }
-        }
-        pos++;
-    }
-    return true;
-}
-
-inline bool ForceCreateDirectory(const std::string& path, mode_t mode = S_IRWXU | S_IRGRP | S_IXGRP | S_IROTH | S_IXOTH)
-{
-    std::string currentPath = ExcludeTrailingPathDelimiter(path);
-    if (!CreateSubDirectories(currentPath, mode)) {
-        return false;
-    }
-    return (mkdir(currentPath.c_str(), mode) == 0 || errno == EEXIST);
 }
 
 bool ForceRemoveDirectory(const std::string& path);

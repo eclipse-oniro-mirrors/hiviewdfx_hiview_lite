@@ -1,4 +1,0 @@
-{
-    "name": "VONR_CALL_FAULT",
-    "import": ["CALL_FAULT"]
-}

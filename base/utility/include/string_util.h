@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -65,24 +65,6 @@ static void ConvertStringTo(const std::string &in, T &out)
     ss >> out;
 }
 
-template<class T>
-bool IsConvertable(const std::string &inValue)
-{
-    std::stringstream stream;
-    stream << inValue;
-    int64_t outValue;
-    stream >> outValue;
-    T value = (T)outValue;
-    stream.clear();
-    stream.str("");
-    stream << (value + 0);
-    std::string tempValue = stream.str();
-    if (tempValue != inValue) {
-        return false;
-    }
-    return true;
-}
-
 /**
  * The StrToInt function convert str to int.
  */
@@ -98,14 +80,6 @@ bool StrToInt64(const std::string& str, int64_t& value);
  * Append the strings in list with specific delimiter
  */
 std::string ConvertVectorToStr(const std::vector<std::string> &listStr, const std::string &split);
-
-template<typename T>
-std::string ConvertToUTF8(const std::basic_string<T, std::char_traits<T>, std::allocator<T>> &source)
-{
-    std::wstring_convert<std::codecvt_utf8_utf16<T>, T> converter;
-    std::string result = converter.to_bytes(source);
-    return result;
-}
 
 std::list<std::string> SplitStr(const std::string& str, char delimiter = ' ');
 /**

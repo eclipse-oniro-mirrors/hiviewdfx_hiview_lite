@@ -61,7 +61,7 @@ private:
     void HandleStatusStringItemParse();
     void HandleStatusValueAppend();
     void AppendValueToBuilder();
-    
+
 private:
     void BuilderAppendStringValue(const std::string& key, const std::string& value);
     void BuilderAppendIntValue(const std::string& key, const std::string& value);

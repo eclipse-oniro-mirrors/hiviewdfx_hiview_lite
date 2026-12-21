@@ -1,4 +1,0 @@
-{
-    "name": "SMS_FAULT",
-    "import": ["CALL_FAULT"]
-}

@@ -120,7 +120,6 @@ HWTEST_F(RawDataBuilderExtTest, BuilderJsonParserEscapeTest001, testing::ext::Te
     auto builder = parser->Parse();
     ASSERT_NE(builder, nullptr);
 
-    // the lite parser keeps the escape sequence in the value instead of unescaping it
     std::string escVal;
     ASSERT_TRUE(builder->ParseValueByKey<std::string>("escstr", escVal));
     ASSERT_EQ(escVal, "a\\\"b");

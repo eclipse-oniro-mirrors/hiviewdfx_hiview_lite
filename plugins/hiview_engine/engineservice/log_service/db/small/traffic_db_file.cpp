@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Description: traffic database file storage (small adaptation)
  * Author: dengchao
  * Create: 2022-06-07
@@ -15,11 +15,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
-// 裁剪说明：standard的traffic_database_helper.cpp使用NativeRdb持久化流量统计，
-// small设备裁剪native_rdb部件。本文件为small适配实现：改用JSON文件存储，
-// 语义与standard一致（date_table/traffic_table两张表映射为JSON对象数组，telemetry裁剪）。
-// 文件名保持 .db 后缀（traffic_control.db），目录由ThresholdGuard::InitDb指定（WORK_DIRECTORY/tc_db/）。
 
 #include "traffic_db_file.h"
 

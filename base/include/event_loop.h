@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -30,16 +30,11 @@
 #ifdef USE_POLL
 #include <poll.h>
 #endif
-#elif defined(_WIN32)
-#include <Windows.h>
-#include <winnt.h>
 #endif
 
 namespace OHOS {
 namespace HiviewDFX {
-constexpr int LOOP_WAKEUP_HANDLE_INDEX = 0;
 constexpr int MAX_EVENT_SIZE = 16;
-constexpr int MAX_HANDLE_ARRAY_SIZE = 1;
 constexpr int MAX_WATCHED_FDS = 64;
 
 enum LoopEventType {
@@ -88,8 +83,6 @@ public:
     virtual bool OnFileDescriptorEvent(int fd, int Type) = 0;
     virtual int32_t GetPollFd() = 0;
     virtual int32_t GetPollType() = 0;
-#elif defined(_WIN32)
-    virtual bool OnHandleEvent(std::string fileName, DWORD action) = 0;
 #endif
 };
 class DllExport EventLoop {
@@ -123,16 +116,10 @@ public:
 
     bool IsRunning() const
     {
-        return isRunning_;
+        return isRunning_.load(std::memory_order_acquire);
     };
 
 private:
-    // call from audit module
-    std::string GetHandlerInfo(const LoopEvent &)
-    {
-        return "";
-    };
-
     bool InitEventQueueNotifier();
     void InitThreadName();
     void Run();
@@ -145,8 +132,8 @@ private:
     void ResetTimerIfNeedLocked();
     uint64_t NanoSecondSinceSystemStart();
     volatile bool isWaken_ = false;
-    volatile bool needQuit_ = false;
-    volatile bool isRunning_ = false;
+    std::atomic<bool> needQuit_ = false;
+    std::atomic<bool> isRunning_ = false;
     std::string name_;
     EventPriorityQueue<LoopEvent> pendingEvents_;
     std::unique_ptr<std::thread> thread_;
@@ -165,8 +152,6 @@ private:
 #endif
     std::map<int32_t, std::shared_ptr<FileDescriptorEventCallback>> eventSourceMap_;
     std::map<std::string, int32_t> eventSourceNameMap_;
-#elif defined(_WIN32)
-    HANDLE watchHandleList_[MAX_HANDLE_ARRAY_SIZE] = {NULL};
 #endif
     uint64_t nextWakeupTime_;
     std::atomic<LoopEvent *> currentProcessingEvent_;

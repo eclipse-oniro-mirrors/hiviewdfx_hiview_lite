@@ -27,7 +27,7 @@ using namespace OHOS::HiviewDFX;
 namespace {
 const std::string TEST_DIR = "/data/test/threshold_guard_test/";
 const std::string WORK_DIR = "/data/test/threshold_guard_test/work/";
-const std::string CLOUD_CFG_DIR = "/data/system/hiview/";
+const std::string CLOUD_CFG_DIR = "/data/service/el1/public/hiview/";
 
 class ThresholdContext : public HiviewContext {
 public:
@@ -155,8 +155,6 @@ HWTEST_F(ThresholdGuardTest, ThresholdGuardAfterPackingTest001, testing::ext::Te
  */
 HWTEST_F(ThresholdGuardTest, ThresholdGuardApiTest001, testing::ext::TestSize.Level3)
 {
-    // 板上 ThresholdGuard::Init 后 ReInitConfig 段错误(资源重载链路), 跳过;
-    // NewDay/ZipName/AfterPacking/Init 用例已覆盖其余路径
     GTEST_SKIP() << "ReInitConfig segfault on board";
     auto& guard = ThresholdGuard::GetInstance();
     guard.Init();

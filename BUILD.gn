@@ -1,4 +1,4 @@
-# Copyright (c) 2020 Huawei Device Co., Ltd.
+# Copyright (c) 2020-2026 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -11,8 +11,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# test_package聚合变量（$hiview_adapter/plugin_ut_deps等）需文件级import，
-# 供文件尾部hiview_lite_test_package引用（linux分支内的import作用域不外泄）
 import("//base/hiviewdfx/hiview_lite/hiview.gni")
 import("//base/hiviewdfx/hiview_lite/build/hiview_var.gni")
 
@@ -29,16 +27,13 @@ declare_args() {
   hiview_lite_stack_prio = 24
   hiview_lite_customize_implementation = false
   hiview_lite_disable_core_init = false
+  hiview_lite_mini = false
 }
 
-# hiview_lite_config 仅含 defines/include_dirs，对所有内核类型无害；
-# hilog_lite 框架在 linux 内核小型系统上也引用它，因此必须无条件定义
 config("hiview_lite_config") {
   defines = [ "HIVIEW_FILE_DIR=\"$hiview_lite_dir\"" ]
   include_dirs = [
-    "//base/hiviewdfx/hiview_lite",
-    # mini版C头（hiview_def.h/hiview_config.h等）已移至service/include
-    "//base/hiviewdfx/hiview_lite/service/include",
+    "//base/hiviewdfx/hiview_lite/service/mini/include",
     "//foundation/systemabilitymgr/samgr_lite/interfaces/kits/samgr",
     "//base/hiviewdfx/hilog_lite/interfaces/native/kits/hilog_lite",
     "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits",
@@ -49,12 +44,18 @@ config("hiview_lite_config") {
 if (ohos_kernel_type != "linux") {
   static_library("hiview_lite_static") {
     sources = [
-      "service/src/hiview_cache.c",
-      "service/src/hiview_config.c",
-      "service/src/hiview_file.c",
-      "service/src/hiview_service_mini.c",
-      "service/src/hiview_util.c",
+      "service/mini/KAL/liteos_m/hiview_kal_irq.c",
+      "service/mini/src/hiview_config.c",
+      "service/mini/src/hiview_util.c"
     ]
+    if (!hiview_lite_mini) {
+      sources += [
+      "service/mini/src/hiview_cache.c",
+      "service/mini/src/hiview_file.c",
+      "service/mini/src/hiview_service.c"
+      ]
+    }
+    deps = [ "service/mini/KAL/liteos_m:hiview_kal_liteos_m" ]
     defines = [
       "OUTPUT_OPTION=$hiview_lite_output_option",
       "HILOG_LITE_SWITCH=$hiview_lite_hilog_lite_log_switch",
@@ -79,39 +80,16 @@ if (ohos_kernel_type != "linux") {
       ]
     }
     public_configs = [ ":hiview_lite_config" ]
-
-    external_deps = [ "bounds_checking_function:libsec_static" ]
   }
 }
 
-# ==================== small设备hiview服务（hisysevent服务端宿主） ====================
-# 设计文档4.4.3/4.5.4/4.6.2：small设备hiview采用迁移standard设备hiview能力方案，
-# 仅保留基础服务框架能力（8个构建目标）与hisysevent服务端功能，裁剪其余插件。
-# 目录结构与standard设备hiview一致，共用hiview_lite代码仓。
 if (ohos_kernel_type == "linux") {
   import("//build/lite/config/component/lite_component.gni")
   import("hiview.gni")
 
-  declare_args() {
-    # small设备特性开关（默认裁剪standard专属能力）
-    # hiview_small_appevent_publish_enable = false
-  }
-
-  # small设备：hisysevent.def事件定义生成（对齐standard处理逻辑与数据流）
-  # 仓内脚本build/gen_hisysevent_def.py按standard机制生成：
-  #   各部件bundle.json hisysevent_config标签（含本仓hisysevent/目录yaml）
-  #   -> hb preloader收集的parts_info/hisysevent_configs.json
-  #   -> ∩ 产品装配清单（${product_config_path}/config.json）
-  #   -> 装配部件yaml经build/ohos/hisysevent/gen_def_from_all_yaml.py合并校验
-  #      生成hisysevent.zip，安装到/system/etc/hiview/hisysevent.zip。
-  # 新增标签部件自动纳入（与standard效果一致）；装配清单/标签缺失
-  # （直接gn gen未跑build.sh）时回退本仓hisysevent/目录yaml。
-  # 运行时base/utility hiview_config_util优先解压zip（无zip时回退平文件直拷）。
   action("hiview_hisysevent_def_gen") {
     script = "//base/hiviewdfx/hiview_lite/build/gen_hisysevent_def.py"
     sources = [
-      # 兜底yaml（装配过滤不可用时使用）；parts_info json与vendor config.json
-      # 仅作运行时参数（与standard hisysevent.gni做法一致，不进ninja输入）
       "hisysevent/hisysevent.yaml",
       "hisysevent/hiviewdfx.yaml",
       "hisysevent/hiview_log_svc.yaml",
@@ -139,39 +117,78 @@ if (ohos_kernel_type == "linux") {
     deps = [ ":hiview_hisysevent_def_gen" ]
   }
 
-  # small设备hiview主程序可执行目标
+  copy("hiview_runtime_configs") {
+    sources = [
+      "service/config/plugin_config",
+      "core/platform_config/hiview_platform_config",
+      "plugins/event_store/config/event_store_config.json",
+    ]
+    outputs = [ "$root_out_dir/system/etc/hiview/{{source_file_part}}" ]
+  }
+
+  copy("hiview_dispatch_rule") {
+    sources = [ "service/config/dispatch_rule/SysEventPipeline" ]
+    outputs = [ "$root_out_dir/system/etc/hiview/dispatch_rule/{{source_file_part}}" ]
+  }
+
+  copy("hiview_listener_rule") {
+    sources = [ "plugins/hiview_engine/config/listener_rule/FaultLogPackPlugin" ]
+    outputs = [ "$root_out_dir/system/etc/hiview/listener_rule/{{source_file_part}}" ]
+  }
+
+  action("fault_log_pack_config_gen") {
+    script =
+        "//base/hiviewdfx/hiview_lite/plugins/hiview_engine/config/gen_fault_log_pack_config.py"
+    sources = [
+      "plugins/hiview_engine/config/fault/loglist/HIVIEWDFX/CPU_COLLECTION.json",
+      "plugins/hiview_engine/config/fault/loglist/HIVIEWDFX/EVENTS_DAILY.json",
+      "plugins/hiview_engine/config/fault/loglist/HIVIEWDFX/FAULTLOG_PACK_INFO.json",
+      "plugins/hiview_engine/config/fault/loglist/HIVIEWDFX/HILOG_DIAG.json",
+      "plugins/hiview_engine/config/fault/loglist/HIVIEWDFX/UC_API_STAT.json",
+      "plugins/hiview_engine/config/fault/loglist/RELIABILITY/CPP_CRASH.json",
+      "plugins/hiview_engine/config/fault/template/BBOX_HISTORY_LOGS.json",
+      "plugins/hiview_engine/config/fault/template/BBOX_LOGS.json",
+      "plugins/hiview_engine/config/fault/template/FP_TEE_CRASH_LOG.json",
+      "plugins/hiview_engine/config/fault/template/HMFS_TOOLS_LOGS.json",
+      "plugins/hiview_engine/config/fault/template/STABILITY_FREEZE_LOG_BETA.json",
+      "plugins/hiview_engine/config/fault/template/TEE_LOG.json",
+    ]
+    outputs = [
+      "$target_gen_dir/fault_log_pack_out/fault.tar",
+      "$target_gen_dir/fault_log_pack_out/fault.json",
+    ]
+    args = [
+      rebase_path("plugins/hiview_engine/config/fault", root_build_dir),
+      rebase_path("$target_gen_dir/fault_log_pack_out", root_build_dir),
+    ]
+  }
+  copy("fault_log_pack_config") {
+    sources = [
+      "$target_gen_dir/fault_log_pack_out/fault.tar",
+      "$target_gen_dir/fault_log_pack_out/fault.json",
+    ]
+    outputs = [ "$root_out_dir/system/etc/hiview/{{source_file_part}}" ]
+    deps = [ ":fault_log_pack_config_gen" ]
+  }
+
   lite_library("hiview_small_exe") {
     target_type = "executable"
-    # 与vendor init.cfg中"hiview"服务路径(/bin/hiview)及
-    # ExitHiviewIfNeed的进程名校验保持一致
     output_name = "hiview"
     sources = [
-      "service/src/main.cpp",
-
-      # 插件静态注册强制链接保底（见文件头注释，勿删，否则事件链插件全部失效）
-      "plugins/plugin_static_link.cpp",
+      "service/main.cpp",
     ]
     cflags_cc = [ "-D__HIVIEW_OHOS__" ]
     include_dirs = [
-      # main.cpp 引用 samgr_lite.h 执行 SAMGR_Bootstrap（宿主进程模式）
-      "//foundation/systemabilitymgr/samgr_lite/interfaces/kits/samgr",
     ]
     deps = [
       "base:hiviewbase_small",
       "core:hiview_core_small",
-
-      # 事件链5插件（small静态链接进主程序，设计文档4.5.4插件保留表）
       "plugins/event_store:sys_event_store_small",
       "plugins/event_validator:event_validator_small",
       "plugins/privacy_controller:privacy_controller_small",
       "plugins/sys_dispatcher:sys_dispatcher_small",
       "plugins/sysevent_source:sysevent_source_small",
-
-      # hiview_engine故障日志采集打包插件（系统事件故障采集，设计文档4.5.4开源迁移）
       "plugins/hiview_engine:hiview_engine_small",
-      "service:hiview_service_small",
-
-      # hisysevent服务端（samgr_lite Service + IpcIo分发，设计文档4.6.1）
       "adapter/plugins/eventservice/service:sys_event_service_small",
       "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
       "//foundation/communication/ipc/interfaces/innerkits/c/ipc:ipc_single",
@@ -181,32 +198,28 @@ if (ohos_kernel_type == "linux") {
 
   lite_component("hiview_small") {
     features = [
-      # hiview主程序
       ":hiview_small_exe",
-
-      # hisysevent.def事件定义（yaml合并生成，见上方action说明）
       ":hiview_hisysevent_def",
+      ":hiview_runtime_configs",
+      ":hiview_dispatch_rule",
+      ":hiview_listener_rule",
+      ":fault_log_pack_config",
     ]
   }
 }
 
 group("hiview_lite") {
   if (ohos_kernel_type == "linux") {
-    public_deps = [ ":hiview_small" ]
+    deps = [ ":hiview_small" ]
   } else {
     if (hiview_lite_customize_implementation) {
       public_configs = [ ":hiview_lite_config" ]
     } else {
-      public_deps = [ ":hiview_lite_static" ]
+      deps = [ ":hiview_lite_static" ]
     }
   }
 }
 
-# small设备测试聚合入口（linux内核专属）：
-# mini（liteos_m）全量构建gn gen会对根BUILD.gn内所有target求值并连带解析
-# deps引用链；测试链依赖的*_small目标均在linux分支内定义，且eventservice/
-# smart_parser等目录残留standard目标（ohos_shared_library+ffrt等external_deps）
-# 在mini部件集下无法解析，因此非linux内核下裁剪全部测试deps
 group("hiview_lite_test_package") {
   testonly = true
   if (ohos_kernel_type == "linux") {
@@ -222,8 +235,6 @@ group("hiview_lite_test_package") {
       "utility/common_utils/test:unittest",
     ]
 
-    # adapter/service:unittest -> 去掉（target已上移至adapter/，无unittest group）
-    # utility/common_utils:unittest -> 修正为utility/common_utils/test:unittest
     deps += plugin_ut_deps
     deps += plugin_mst_deps
   } else {

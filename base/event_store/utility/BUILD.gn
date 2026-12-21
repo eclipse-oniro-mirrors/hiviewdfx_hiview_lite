@@ -1,4 +1,4 @@
-# Copyright (c) 2023-2024 Huawei Device Co., Ltd.
+# Copyright (c) 2023-2026 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -29,8 +29,6 @@ config("event_store_utility_config") {
   ]
 }
 
-# small设备：事件存储工具
-# 裁剪说明：c_utils去掉，hilog/hisysevent/jsoncpp/bounds_checking映射lite目标
 static_library("event_store_utility_source_small") {
   cflags_cc = [ "-Os" ]
 
@@ -40,17 +38,13 @@ static_library("event_store_utility_source_small") {
     "base/event_db_file_util.cpp",
     "reader/content_reader.cpp",
     "reader/content_reader_factory.cpp",
-    "reader/content_reader_version_1.cpp",
-    "reader/content_reader_version_2.cpp",
-    "reader/content_reader_version_3.cpp",
-    "reader/content_reader_version_4.cpp",
+    "reader/content_reader_version.cpp",
     "reader/sys_event_doc_reader.cpp",
     "writer/sys_event_doc_writer.cpp",
   ]
 
-  deps = [ "../config:event_store_config_source_small" ]
-
-  public_deps = [
+  deps = [
+    "../config:event_store_config_source_small",
     "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits/hisysevent:libhisysevent",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
     "//third_party/bounds_checking_function:libsec_shared",

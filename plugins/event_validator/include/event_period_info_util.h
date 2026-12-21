@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -22,7 +22,6 @@
 
 namespace OHOS {
 namespace HiviewDFX {
-constexpr uint64_t DEFAULT_PERIOD_SEQ = 1; // period seq begins with 1
 
 struct EventPeriodInfo {
     // format: YYYYMMDDHH
@@ -31,11 +30,8 @@ struct EventPeriodInfo {
     // count of event which will be preserve into db file in 1 hour
     uint64_t preserveCnt = 0;
 
-    // count of event which will be exported in 1 hour
-    uint64_t exportCnt = 0;
-
-    EventPeriodInfo(const std::string& timeStamp, uint64_t preserveCnt, uint64_t exportCnt)
-        : timeStamp(timeStamp), preserveCnt(preserveCnt), exportCnt(exportCnt) {}
+    EventPeriodInfo(const std::string& timeStamp, uint64_t preserveCnt)
+        : timeStamp(timeStamp), preserveCnt(preserveCnt) {}
 };
 
 class EventPeriodInfoUtil {
@@ -48,7 +44,6 @@ private:
     void RecordEventPeriodInfo();
 
 private:
-    uint64_t periodSeq_ = DEFAULT_PERIOD_SEQ;
     std::list<std::shared_ptr<EventPeriodInfo>> periodInfoList_;
     std::unique_ptr<PeriodInfoFileOperator> periodFileOpt_;
 };

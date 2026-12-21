@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -22,8 +22,12 @@ namespace OHOS {
 namespace HiviewDFX {
 DEFINE_LOG_TAG("EventParamWatcher");
 namespace {
+constexpr char TEST_TYPE_PARAM_KEY[] = "hiviewdfx.hiview.testtype";
+constexpr size_t MAX_TEST_TYPE_LEN = 256;
+
 void ParameterWatchCallback(const char* key, const char* value, void* context)
 {
+    (void)key;
     if (context == nullptr) {
         HIVIEW_LOGE("context is null");
         return;
@@ -33,10 +37,13 @@ void ParameterWatchCallback(const char* key, const char* value, void* context)
         HIVIEW_LOGE("watcher is null");
         return;
     }
-    constexpr size_t maxLen = 256;
+    if (value == nullptr) {
+        HIVIEW_LOGE("value is null");
+        return;
+    }
     std::string testTypeStr(value);
-    if (testTypeStr.size() > maxLen) {
-        HIVIEW_LOGE("invalid length, strLen=%{public}zu, maxLen=%{public}zu", testTypeStr.size(), maxLen);
+    if (testTypeStr.size() > MAX_TEST_TYPE_LEN) {
+        HIVIEW_LOGE("invalid length, strLen=%{public}zu, maxLen=%{public}zu", testTypeStr.size(), MAX_TEST_TYPE_LEN);
         return;
     }
     watcher->UpdateTestType(testTypeStr);
@@ -44,23 +51,27 @@ void ParameterWatchCallback(const char* key, const char* value, void* context)
 }
 }
 
+EventParamWatcher::~EventParamWatcher()
+{
+    Parameter::RemoveParameterWatcherEx(TEST_TYPE_PARAM_KEY, ParameterWatchCallback, this);
+}
+
 void EventParamWatcher::Init()
 {
-    constexpr char testTypeParamKey[] = "hiviewdfx.hiview.testtype";
-    if (Parameter::WatchParamChange(testTypeParamKey, ParameterWatchCallback, this) != 0) {
-        HIVIEW_LOGW("failed to watch the change of parameter %{public}s", testTypeParamKey);
+    if (Parameter::WatchParamChange(TEST_TYPE_PARAM_KEY, ParameterWatchCallback, this) != 0) {
+        HIVIEW_LOGW("failed to watch the change of parameter %{public}s", TEST_TYPE_PARAM_KEY);
     }
 }
 
 std::string EventParamWatcher::GetTestType()
 {
-    std::lock_guard<std::mutex> lock(testTypeMutex_);
+    std::shared_lock<std::shared_mutex> lock(testTypeMutex_);
     return testType_;
 }
 
 void EventParamWatcher::UpdateTestType(const std::string& testType)
 {
-    std::unique_lock<std::mutex> lock(testTypeMutex_);
+    std::unique_lock<std::shared_mutex> lock(testTypeMutex_);
     testType_ = testType;
 }
 } // namespace HiviewDFX

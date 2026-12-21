@@ -27,37 +27,31 @@ constexpr char SECOND_TEST_NAME[] = "SECOND_TEST_NAME";
 
 void RenameDefFile(const std::string& srcFileName, const std::string& destFileName)
 {
-    std::string dir = "/data/system/hiview/";
+    std::string dir = "/data/service/el1/public/hiview/";
     FileUtil::RenameFile(dir + srcFileName, dir + destFileName);
 }
 
 void RemoveConfigVerFile()
 {
-    FileUtil::RemoveFile("/data/system/hiview/unzip_configs/sys_event_def/hiview_config_version");
+    FileUtil::RemoveFile("/data/service/el1/public/hiview/unzip_configs/sys_event_def/hiview_config_version");
 }
 
-// 恢复被测试覆盖的板上系统 def 状态：本测试将小 def rename 成
-// /data/system/hiview/hisysevent.def（cloud 位置）并删除 unzip 版本文件，
-// 会使后续消费者（EventValidator 等测试）解析到残缺 def。每用例结束必须还原。
 void RestoreDefFile()
 {
-    FileUtil::CopyFile("/system/etc/hiview/hisysevent.def", "/data/system/hiview/hisysevent.def");
-    FileUtil::RemoveFile("/data/system/hiview/unzip_configs/sys_event_def/hisysevent.def");
+    FileUtil::CopyFile("/system/etc/hiview/hisysevent.def", "/data/service/el1/public/hiview/hisysevent.def");
+    FileUtil::RemoveFile("/data/service/el1/public/hiview/unzip_configs/sys_event_def/hisysevent.def");
     RemoveConfigVerFile();
-    FileUtil::RemoveFile("/data/system/hiview/hisysevent_normal.def");
-    FileUtil::RemoveFile("/data/system/hiview/hisysevent_invalid.def");
-    FileUtil::RemoveFile("/data/system/hiview/hisysevent_update.def");
-    FileUtil::RemoveFile("/data/system/hiview/hisysevent_with_collect.def");
-    FileUtil::RemoveFile("/data/system/hiview/hiview_config_version");
+    FileUtil::RemoveFile("/data/service/el1/public/hiview/hisysevent_normal.def");
+    FileUtil::RemoveFile("/data/service/el1/public/hiview/hisysevent_invalid.def");
+    FileUtil::RemoveFile("/data/service/el1/public/hiview/hisysevent_update.def");
+    FileUtil::RemoveFile("/data/service/el1/public/hiview/hiview_config_version");
 }
 
-// 测试 def 资源（test/resource/config/hisysevent_*.def）不会被部署到板上，
-// 且 RestoreDefFile 会删除残留，测试必须自包含生成所需的小 def 文件。
 void PrepareDefFiles()
 {
-    FileUtil::ForceCreateDirectory("/data/system/hiview/");
-        FileUtil::SaveStringToFile("/data/system/hiview/hiview_config_version", "99999999.9999");
-    FileUtil::SaveStringToFile("/data/system/hiview/hisysevent_normal.def", R"({
+    FileUtil::ForceCreateDirectory("/data/service/el1/public/hiview/");
+    FileUtil::SaveStringToFile("/data/service/el1/public/hiview/hiview_config_version", "99999999.9999");
+    FileUtil::SaveStringToFile("/data/service/el1/public/hiview/hisysevent_normal.def", R"({
     "FIRST_TEST_DOMAIN": {
         "FIRST_TEST_NAME": {
             "__BASE": {
@@ -102,7 +96,6 @@ void DomainJsonParserTest::TearDownTestCase() {}
 
 void DomainJsonParserTest::SetUp()
 {
-    // 每用例重建: TearDown 的 RestoreDefFile 会删除测试小 def
     PrepareDefFiles();
 }
 
@@ -121,8 +114,8 @@ HWTEST_F(DomainJsonParserTest, DomainJsonParserTest001, testing::ext::TestSize.L
 {
     RenameDefFile("hisysevent_normal.def", "hisysevent.def");
     RemoveConfigVerFile();
-    std::unique_ptr<DomainJsonParser> domainJsonParser(new DomainJsonParser());
-    std::string defPath = "/data/system/hiview/hisysevent.def";
+    std::unique_ptr<DomainJsonParser> domainJsonParser = std::make_unique<DomainJsonParser>();
+    std::string defPath = "/data/service/el1/public/hiview/hisysevent.def";
     domainJsonParser->CacheDomainJsonLocation(defPath);
     ASSERT_EQ(domainJsonParser->GetDomainLocationMap()->size(), 2);
 

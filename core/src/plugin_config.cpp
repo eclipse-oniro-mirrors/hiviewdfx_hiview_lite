@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -14,9 +14,7 @@
  */
 #include "plugin_config.h"
 #include <fstream>
-#include <iostream>
 #include <regex>
-#include <sstream>
 #include "hiview_logger.h"
 #include "string_util.h"
 
@@ -92,7 +90,6 @@ void PluginConfig::ParsePlugin(const std::string& pluginStr)
         HIVIEW_LOGW("loadDelay is invalid.");
         return;
     }
-    info.isStatic = (result[loadTypeField] == "static");
     info.isEventSource = false;
     info.name = result[pluginNameField];
     info.workHandlerType = result[workHandlerTypeField];

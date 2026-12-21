@@ -16,14 +16,9 @@ import("//build/lite/config/component/lite_component.gni")
 config("hiview_platform_config_config") {
   visibility = [ "*" ]
   include_dirs = [ "." ]
+  cflags_cc = [ "-std=c++17" ]
 }
 
-# small设备：hiview平台配置文件
-# 说明：lite构建无ohos_prebuilt_etc，hiview_platform_config配置文件由产品侧打包安装
-# （standard下安装到 /system/etc/hiview/hiview_platform_config）
-
-# small设备：hiview平台配置（替代standard ohos_source_set hiviewplatform_config）
-# 裁剪说明：hilog映射lite hilog_static
 static_library("hiviewplatform_config_small") {
   cflags_cc = [ "-Os" ]
 
@@ -31,8 +26,8 @@ static_library("hiviewplatform_config_small") {
 
   sources = [ "hiview_platform_config.cpp" ]
 
-  deps = [ "$hiview_base:hiviewbase_small" ]
-
-  public_deps =
-      [ "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static" ]
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+  ]
 }

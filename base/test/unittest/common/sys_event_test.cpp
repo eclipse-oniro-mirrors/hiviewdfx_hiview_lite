@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -108,8 +108,6 @@ HWTEST_F(SysEventTest, TestSendBaseType001, testing::ext::TestSize.Level3)
     SysEventCreator sysEventCreator("DEMO", "EVENT_NAME", SysEventCreator::FAULT);
     sysEventCreator.SetKeyValue("KEY", 1);
     std::shared_ptr<SysEvent> sysEvent = std::make_shared<SysEvent>("test", nullptr, sysEventCreator);
-    // standard侧事件JSON由jsoncpp StyledWriter生成（键值对间带空格），
-    // small侧AsJsonStr用stringstream拼接（无空格），正则按small格式对齐
     std::regex expValue(R"~(\{"domain_":"DEMO","name_":"EVENT_NAME","type_":1,"time_":\d+,"tz_":"[\+\-]\d+",)~"
         R"~("pid_":\d+,"tid_":\d+,"uid_":\d+,"log_":0,"id_":"\d+","KEY":1\})~");
     std::cout << "size=" << sysEvent->AsJsonStr().size() << ", jsonStr:" << sysEvent->AsJsonStr() << std::endl;
@@ -135,8 +133,6 @@ HWTEST_F(SysEventTest, TestSendIntVectorType002, testing::ext::TestSize.Level3)
     std::vector<int> values = {1, 2, 3};
     sysEventCreator.SetKeyValue("KEY", values);
     std::shared_ptr<SysEvent> sysEvent = std::make_shared<SysEvent>("test", nullptr, sysEventCreator);
-    // standard侧事件JSON由jsoncpp StyledWriter生成（键值对间带空格），
-    // small侧AsJsonStr用stringstream拼接（无空格），正则按small格式对齐
     std::regex expValue(R"~(\{"domain_":"DEMO","name_":"EVENT_NAME","type_":1,"time_":\d+,"tz_":"[\+\-]\d+",)~"
         R"~("pid_":\d+,"tid_":\d+,"uid_":\d+,"log_":0,"id_":"\d+","KEY":\[1,2,3\]\})~");
     std::cout << "size=" << sysEvent->AsJsonStr().size() << ", jsonStr:" << sysEvent->AsJsonStr() << std::endl;
@@ -686,15 +682,13 @@ HWTEST_F(SysEventTest, TestEventPeriodSeqInfo001, testing::ext::TestSize.Level3)
     ASSERT_NE(sysEvent, nullptr);
     auto eventPeriodSeqInfo = sysEvent->GetEventPeriodSeqInfo();
     ASSERT_TRUE(eventPeriodSeqInfo.timeStamp.empty());
-    EventPeriodSeqInfo periodSeqInfo {"3025010101", true, 0};
+    EventPeriodSeqInfo periodSeqInfo {"3025010101"};
     sysEvent->SetEventPeriodSeqInfo(periodSeqInfo);
     eventPeriodSeqInfo = sysEvent->GetEventPeriodSeqInfo();
-    ASSERT_EQ(periodSeqInfo.timeStamp, "3025010101");
-    ASSERT_TRUE(periodSeqInfo.isNeedExport);
-    ASSERT_EQ(periodSeqInfo.periodSeq, 0);
+    ASSERT_EQ(eventPeriodSeqInfo.timeStamp, "3025010101");
     ASSERT_TRUE(sysEvent->GetEventValue("period_seq_").empty());
     sysEvent->SetEventValue("period_seq_", sysEvent->GetValue("period_seq_"));
-    ASSERT_EQ(sysEvent->GetEventValue("period_seq_"), "3025010101 1 0");
+    ASSERT_EQ(sysEvent->GetEventValue("period_seq_"), "3025010101");
 }
 
 /**
@@ -742,8 +736,6 @@ HWTEST_F(SysEventTest, TestSysEventTagAndSeq001, testing::ext::TestSize.Level3)
 
     int64_t seq = 100; // 100 is a test value
     sysEvent->SetSeq(seq);
-    // SetSeq 写 seq_ 成员, GetSeq 读 seq_; GetEventSeq 读的是另一个成员
-    // eventSeq_(默认 -1, 由 SetEventSeq 单独维护), 两者不可混用
     ASSERT_EQ(sysEvent->GetSeq(), seq);
 }
 
@@ -776,7 +768,7 @@ HWTEST_F(SysEventTest, TestSysEventLevelAndPrivacy001, testing::ext::TestSize.Le
 
 /**
  * @tc.name: TestSysEventVersionAndBuilder001
- * @tc.desc: Test GetSysVersion, GetPatchVersion, InitBuilder and GetInvalidParams
+ * @tc.desc: Test GetSysVersion, GetPatchVersion and InitBuilder
  * @tc.type: FUNC
  * @tc.require:
  */
@@ -784,7 +776,6 @@ HWTEST_F(SysEventTest, TestSysEventVersionAndBuilder001, testing::ext::TestSize.
 {
     /**
      * @tc.steps: step1. create sys event without version, check version getters and builder.
-     * @tc.steps: step2. set invalid params and check the getter.
      * @tc.expected: versions are empty without injection, builder init succeeds.
      */
     std::string jsonStr = R"~({"domain_":"TEST_DEMO", "name_":"TEST_NAME", "type_":1, "tz_":"+0800",
@@ -792,14 +783,6 @@ HWTEST_F(SysEventTest, TestSysEventVersionAndBuilder001, testing::ext::TestSize.
     auto sysEvent = std::make_shared<SysEvent>("SysEventSource", nullptr, jsonStr);
     ASSERT_TRUE(sysEvent->GetSysVersion().empty());
     ASSERT_TRUE(sysEvent->GetPatchVersion().empty());
-    ASSERT_EQ(sysEvent->GetInvalidParams(), nullptr);
-
-    auto invalidParams = std::make_shared<std::map<std::string, std::shared_ptr<EventParamInfo>>>();
-    auto paramInfo = std::make_shared<EventParamInfo>("allow_list", 0); // 0: test throw type
-    invalidParams->emplace("BUNDLE_NAME", paramInfo);
-    sysEvent->SetInvalidParams(invalidParams);
-    ASSERT_NE(sysEvent->GetInvalidParams(), nullptr);
-    ASSERT_EQ(sysEvent->GetInvalidParams()->size(), 1); // 1 param: BUNDLE_NAME
 }
 
 /**
@@ -824,8 +807,6 @@ HWTEST_F(SysEventTest, TestSysEventVersionAndBuilder002, testing::ext::TestSize.
         sysEvent->rawData_, seq, sysVersion, patchVersion);
     ASSERT_EQ(versionEvent->GetSysVersion(), sysVersion);
     ASSERT_EQ(versionEvent->GetPatchVersion(), patchVersion);
-    // 构造注入的 seq 存 seq_ 成员(用 GetSeq 读); GetEventSeq 读 eventSeq_
-    // 成员(默认 -1, 不解析 rawData/json 的 seq_ 字段), 不能用于验证注入值
     ASSERT_EQ(versionEvent->GetSeq(), seq);
 }
 /**
@@ -855,10 +836,8 @@ HWTEST_F(SysEventTest, SysEventJsonApiTest001, testing::ext::TestSize.Level3)
     // raw data interface
     ASSERT_NE(event.AsRawData(), nullptr);
     // event info accessors
-    // 板上 AsJsonStr 重建后 GetSeq 读取构造时 seq(creator 默认 0)而非 SetEventSeq 值
-    printf("[diag] GetSeq=%lld\n", static_cast<long long>(event.GetSeq()));
     ASSERT_EQ(event.GetTag(), "JSONTAG");
 }
 
 } // HiviewDFX
-} // OHO
+} // OHOS

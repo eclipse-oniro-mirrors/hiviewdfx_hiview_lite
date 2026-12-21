@@ -16,7 +16,6 @@ is_tv = false
 is_watch = false
 
 # hiview path definitions
-# small设备hiview与mini设备共用hiview_lite代码仓，目录结构与standard设备hiview一致
 hiview_root = "//base/hiviewdfx/hiview_lite"
 hiview_adapter = "//base/hiviewdfx/hiview_lite/adapter"
 hiview_base = "//base/hiviewdfx/hiview_lite/base"
@@ -26,8 +25,6 @@ hiview_service = "//base/hiviewdfx/hiview_lite/service"
 hiview_test = "//base/hiviewdfx/hiview_lite/test"
 
 # hiview plugin path definitions
-hiview_faultlogger = "//base/hiviewdfx/hiview_lite/plugins/faultlogger"
-hiview_eventlogger = "//base/hiviewdfx/hiview_lite/plugins/eventlogger"
 
 # hiview module
 hiview_module = "hiview_lite/hiview"
@@ -118,16 +115,4 @@ declare_args() {
   hiview_usage_fold_stat_enable = true
   hiview_support_local_read_diagnostic_logs = false
   hiview_support_fold_pc_count_duration_enable = false
-
-  # small设备特性开关（hiview_lite支持small，裁剪standard专属能力）
-  # small设备hiview仅保留基础服务框架能力与hisysevent服务端功能（设计文档4.5.4）
-  # 裁剪云端配置更新（param_update，已随core/param_update目录删除）
-
-  # 裁剪app事件发布（event_publish全功能退化stub），去掉storage_service/bundle_framework/samgr依赖
-  hiview_small_appevent_publish_enable = false
-
-  # small设备hisysevent服务端是否使能permission_lite权限校验
-  # 默认关闭：small_system.json未装配permission_lite（仅device_auth/huks），
-  # 开启后依赖base/security/permission_lite/services/pms:pms_target装配
-  hiview_small_permission_lite_enable = false
 }

@@ -21,8 +21,6 @@ using namespace OHOS::HiviewDFX;
 
 namespace OHOS {
 namespace HiviewDFX {
-// lite仓无i_privacy_controller.cpp（standard侧实现在此文件），基类两个非纯虚
-// 函数仅有声明，为满足测试链接的vtable/typeinfo在此提供定义
 void IPrivacyController::OnConfigUpdate()
 {
 }
@@ -36,7 +34,6 @@ bool IPrivacyController::IsUeEnabled()
 
 namespace {
 
-// 手写mock（gmock_lite与lite unittest的gtest库ABI不一致，避免混链）
 class MockPrivacyController : public IPrivacyController {
 public:
     bool IsAllowed(const std::string& domain, uint8_t type, const std::string& level,
@@ -55,11 +52,6 @@ public:
         privacyCallCnt_++;
         return allowed_;
     }
-    bool IsBundleNameInList(const std::string& bundleName, const std::string& allowListFile) override
-    {
-        listCallCnt_++;
-        return inList_;
-    }
     void OnConfigUpdate() override
     {
         updateCnt_++;
@@ -70,12 +62,10 @@ public:
     }
 
     bool allowed_ = false;
-    bool inList_ = false;
     bool ueEnabled_ = false;
     int allowedCallCnt_ = 0;
     int allowed2CallCnt_ = 0;
     int privacyCallCnt_ = 0;
-    int listCallCnt_ = 0;
     int updateCnt_ = 0;
 };
 }
@@ -108,14 +98,13 @@ HWTEST_F(PrivacyManagerTest, PrivacyManagerDefaultTest001, testing::ext::TestSiz
 {
     /**
      * @tc.steps: step1. call each interface without a registered controller.
-     * @tc.expected: allowed interfaces return true, list lookup returns false.
+     * @tc.expected: allowed interfaces return true.
      */
     PrivacyManager::SetPrivacyController(nullptr);
     ASSERT_TRUE(PrivacyManager::IsAllowed("DEMO", 1, "MINOR", 1));
     ASSERT_TRUE(PrivacyManager::IsAllowed(1, 1));
     ASSERT_TRUE(PrivacyManager::IsPrivacyAllowed(1));
     ASSERT_TRUE(PrivacyManager::IsUeEnabled());
-    ASSERT_FALSE(PrivacyManager::IsBundleNameInList("com.demo.app", "/data/test/not_exist_list"));
     // no crash on empty update
     PrivacyManager::OnConfigUpdate();
 }
@@ -136,13 +125,11 @@ HWTEST_F(PrivacyManagerTest, PrivacyManagerControllerTest001, testing::ext::Test
     auto controller = std::make_shared<MockPrivacyController>();
     PrivacyManager::SetPrivacyController(controller);
     controller->allowed_ = false;
-    controller->inList_ = true;
     controller->ueEnabled_ = false;
 
     ASSERT_FALSE(PrivacyManager::IsAllowed("DEMO", 1, "MINOR", 1));
     ASSERT_FALSE(PrivacyManager::IsAllowed(1, 1));
     ASSERT_FALSE(PrivacyManager::IsPrivacyAllowed(1));
-    ASSERT_TRUE(PrivacyManager::IsBundleNameInList("com.demo.app", "/data/test/list"));
     ASSERT_FALSE(PrivacyManager::IsUeEnabled());
 
     PrivacyManager::OnConfigUpdate();
@@ -150,7 +137,6 @@ HWTEST_F(PrivacyManagerTest, PrivacyManagerControllerTest001, testing::ext::Test
     ASSERT_EQ(controller->allowedCallCnt_, 1);
     ASSERT_EQ(controller->allowed2CallCnt_, 1);
     ASSERT_EQ(controller->privacyCallCnt_, 1);
-    ASSERT_EQ(controller->listCallCnt_, 1);
 }
 
 /**
@@ -172,7 +158,6 @@ HWTEST_F(PrivacyManagerTest, PrivacyManagerControllerTest002, testing::ext::Test
 
     PrivacyManager::SetPrivacyController(nullptr);
     ASSERT_TRUE(PrivacyManager::IsUeEnabled());
-    ASSERT_FALSE(PrivacyManager::IsBundleNameInList("com.demo.app", "/data/test/list"));
     // controller is no longer invoked after reset
     ASSERT_EQ(controller->updateCnt_, 0);
 }

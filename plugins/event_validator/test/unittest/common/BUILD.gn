@@ -1,4 +1,4 @@
-# Copyright (c) 2025 Huawei Device Co., Ltd.
+# Copyright (c) 2025-2026 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -13,20 +13,7 @@
 import("//base/hiviewdfx/hiview_lite/hiview.gni")
 import("//build/lite/config/test.gni")
 
-# small设备：event_validator插件单测（standard ohos_unittest映射lite unittest模板）
-# 裁剪说明：
-#   - googletest:gtest_main -> 去掉（lite unittest模板linux内核自动链接gtest_main）
-#   - c_utils:utils / ffrt:libffrt -> 去掉（源码已改用std::mutex/std::thread内联适配）
-#   - hilog:libhilog -> 映射lite hilog_static
-#   - cJSON:cjson / jsoncpp:jsoncpp -> 映射lite cjson_static/jsoncpp_static
-#   - relational_store:native_rdb -> 去掉（small无rdb，改用JSON文件存储适配层）
 #   - hiviewbase_static_lib_for_tdd/hiviewbase/hiview_core/hiview_utility/event_validator
-#     -> 映射small静态库目标
-#   - DailyDbHelperTest -> 去掉（测的是standard rdb行为（建表/查询/升级断言），
-#     small侧daily_db_helper改用JSON文件存储（small/rdb_helper.h仅为头解析shim，
-#     不实例化RDB），rdb行为测试不适用，待按small实现重写）
-#   - DailyControllerTest -> 去掉（用例以NativeRdb直查db文件验证计数结果，
-#     small侧存储改JSON文件，rdb直查验证手段不适用，待按small实现重写）
 config("unittest_config") {
   visibility = [ ":*" ]
 
@@ -48,16 +35,13 @@ unittest("EventValidatorTest") {
 
   deps = [
     "$hiview_base:hiviewbase_small",
-    "$hiview_core:hiview_core_small",
     "$hiview_plugin/event_validator:event_validator_small",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
     "//build/lite/config/component/cJSON:cjson_static",
     "//third_party/jsoncpp:jsoncpp_static",
-    "//third_party/bounds_checking_function:libsec_shared",
   ]
 }
 
-# 补充未覆盖cpp用例（event_delayed_util.cpp全分支：时跳/超阈值/未延迟/状态翻转）
 unittest("EventDelayedUtilTest") {
   configs = [ ":unittest_config" ]
 
@@ -68,7 +52,6 @@ unittest("EventDelayedUtilTest") {
     "$hiview_base/event_raw:hiview_event_raw_base_small",
     "$hiview_core:hiview_core_small",
     "$hiview_plugin/event_validator:event_validator_small",
-    "//base/hiviewdfx/hiview_lite/test:event_raw_status_defs",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
   ]
 }

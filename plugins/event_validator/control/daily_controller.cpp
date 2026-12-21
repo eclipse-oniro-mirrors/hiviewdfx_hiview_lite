@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -29,8 +29,8 @@ constexpr int32_t COUNT_OF_INIT = 1;
 
 DailyController::DailyController(const std::string& workPath, const std::string& configPath)
 {
-    dbHelper_.reset(new DailyDbHelper(workPath));
-    config_.reset(new DailyConfig(configPath));
+    dbHelper_ = std::make_unique<DailyDbHelper>(workPath);
+    config_ = std::make_unique<DailyConfig>(configPath);
 }
 
 bool DailyController::CheckThreshold(std::shared_ptr<SysEvent> event)
@@ -179,7 +179,7 @@ void DailyController::UpdateDb(const CacheKey& cachekey, int32_t count, int64_t 
 void DailyController::OnConfigUpdate(const std::string& configPath)
 {
     UpdateCacheToDb();
-    config_.reset(new DailyConfig(configPath));
+    config_ = std::make_unique<DailyConfig>(configPath);
 }
 } // namespace HiviewDFX
 } // namespace OHOS

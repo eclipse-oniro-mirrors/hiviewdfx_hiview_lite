@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -22,7 +22,6 @@
 #include <vector>
 
 #include "defines.h"
-#include "dynamic_module.h"
 #include "event.h"
 #include "event_loop.h"
 
@@ -34,11 +33,10 @@ class DllExport Plugin : public EventHandler, public std::enable_shared_from_thi
 public:
     enum class PluginType {
         STATIC,
-        DYNAMIC,
         PROXY,
     };
 public:
-    Plugin() : handle_(DynamicModuleDefault), context_(nullptr), useCount_(0) {};
+    Plugin() : context_(nullptr), useCount_(0) {};
     virtual ~Plugin();
     // do not store the event in the callback
     // create a new one through copy constructor is preferred
@@ -125,14 +123,6 @@ public:
         std::call_once(contextSetFlag_, [&]() { context_ = context; });
     };
 
-    void SetHandle(DynamicModule handle)
-    {
-        handle_ = handle;
-        if (handle_ != nullptr) {
-            type_ = PluginType::DYNAMIC;
-        }
-    };
-
     void SetBundleName(const std::string& bundle)
     {
         bundle_ = bundle;
@@ -141,11 +131,6 @@ public:
     bool IsBundlePlugin()
     {
         return !bundle_.empty();
-    }
-
-    bool HasLoaded()
-    {
-        return loaded_;
     }
 
     void SetType(PluginType type)
@@ -186,12 +171,10 @@ protected:
     std::atomic<time_t> lastActiveTime_;
 
 private:
-    DynamicModule handle_;
     // the reference of the plugin platform
     // always available in framework callbacks
     HiviewContext* context_;
     std::once_flag contextSetFlag_;
-    std::atomic<bool> loaded_;
     std::atomic<int64_t> useCount_;
 };
 class HiviewContext {
@@ -266,10 +249,6 @@ public:
 
     virtual void AppendPluginToPipeline(const std::string& pluginName __UNUSED,
                                         const std::string& pipelineName __UNUSED) {};
-    virtual void RequestLoadBundle(const std::string& bundleName __UNUSED) {};
-
-    // request plugin platform to release plugin bundle
-    virtual void RequestUnloadBundle(const std::string& bundleName, uint64_t delay = 0) {};
 
     virtual std::shared_ptr<Plugin> InstancePluginByProxy(std::shared_ptr<Plugin> proxy __UNUSED)
     {

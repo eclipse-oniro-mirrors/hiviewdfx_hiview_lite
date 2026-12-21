@@ -4,24 +4,26 @@
 插件代码见 `../fault_log_pack_plugin.cpp`（主插件，对应闭源根 `hiview_engine.cpp`），构建目标 `hiview_engine_small`（静态链接进 `hiview_small_exe`）。
 目录结构镜像闭源 hiview_engine 插件代码仓结构：`utils/`、`engineservice/{common,event_report,log_service}/`、`config/`（后续整体开源时保持一致）。
 
-hiview_lite 采用 lite 构建（无 `ohos_prebuilt_etc`），以下配置均由**产品侧打包安装**到目标设备
-（参考 `service/BUILD.gn` 注释"配置文件由产品侧打包安装"），本目录仅提供配置源与装配说明。
+hiview_lite 采用 lite 构建（无 `ohos_prebuilt_etc`），运行时配置由**仓内根 BUILD.gn 的
+copy 目标安装**到目标设备（`hiview_listener_rule`/`fault_log_pack_config` 等，对齐
+standard"配置随仓走"架构；曾由产品侧打包，已迁回本仓，见根 BUILD.gn 注释）。
 
 ## 1. 运行时配置路径总览
 
 | 配置 | 安装路径 | 读取方 | 说明 |
 |------|----------|--------|------|
-| plugin_config 片段 | `/system/etc/hiview/plugin_config` | `core/hiview_platform.cpp:57` | 插件装配清单（追加 FaultLogPackPlugin 行） |
-| listener_rule | `/system/etc/hiview/listener_rule/FaultLogPackPlugin` | `core/hiview_platform.cpp:458 InitPlugin` | SYS_EVENT FAULT 事件分发规则（DispatchRuleParser 解析） |
-| fault.tar + fault.json | `/system/etc/hiview/fault.tar` `/system/etc/hiview/fault.json` | `LogFileManager::GetLogItems` | 故障采集模板配置（TarFileParser 解析） |
-| 云配置版本 | `/data/system/hiview/hiview_config_version` | `LogFileManager::InitConfigPath` | 可选，云端配置更新后版本更大则用 `/data/system/hiview/` |
+| plugin_config | `/system/etc/hiview/plugin_config` | `core/hiview_platform.cpp:57` | 插件装配清单（仓内 `service/config/plugin_config`，已含 FaultLogPackPlugin 行） |
+| listener_rule | `/system/etc/hiview/listener_rule/FaultLogPackPlugin` | `core/hiview_platform.cpp:458 InitPlugin` | SYS_EVENT FAULT 事件分发规则（DispatchRuleParser 解析），仓内 copy 直装本目录源文件 |
+| fault.tar + fault.json | `/system/etc/hiview/fault.tar` `/system/etc/hiview/fault.json` | `LogFileManager::GetLogItems` | 故障采集模板配置（TarFileParser 解析），根 BUILD.gn action 一键生成 |
+| 云配置版本 | `/data/service/el1/public/hiview/hiview_config_version` | `LogFileManager::InitConfigPath` | 可选，云端配置更新后版本更大则用 `/data/service/el1/public/hiview/` |
 | 打包目录 | `/data/log/logpack/temp/` | `EngineUtils::GetLogPackTempDir` | 由产品 init cfg 创建（见 §5） |
 | 打包记录库 | `/data/log/hiview/log_service/fault_log_pack_*.json` | `FaultLogPackDatabaseHelper` | JSON 文件存储（RDB→JSON 适配） |
 
 ## 2. plugin_config 装配
 
-`plugin_config_fragment.txt` 提供装配参考片段。产品侧主 plugin_config
-（`/system/etc/hiview/plugin_config`）中追加：
+主 plugin_config 已由仓内 `service/config/plugin_config` 统一维护（随
+`hiview_runtime_configs` copy 安装），其中已含 `FaultLogPackPlugin[]:0 static` 行——
+`plugin_config_fragment.txt` 仅作格式参考，无需再向产品侧合并：
 
 ```
 plugins:1
@@ -34,8 +36,8 @@ pipelinegroups:0
   也是 listener_rule 文件名。
 - `static` 表示静态链接插件：`CreatePlugin` 直接从 `PluginFactory::GetGlobalPluginInfo` 取
   REGISTER 注册对象，无需 .so。
-- 若已有 plugins 段，将 `plugins:N` 改为 `plugins:N+1` 并追加本行。
-- 插件优先级 `:0` 与默认工作线程 `[]` 可调整（格式见文件内注释）。
+- 若需增删插件，直接改 `service/config/plugin_config`（须与 `hiview_small_exe` 的插件
+  deps 同步），格式见 fragment 文件内注释。
 
 ## 3. listener_rule 装配
 
@@ -78,15 +80,17 @@ CHR/POWERTHERMAL 域引用的手机硬件模板（MODEM_LOGS/CALL_FAULT/*_FOR_PO
 ### 生成 fault.tar + fault.json
 
 ```bash
-python3 config/gen_fault_log_pack_config.py config/fault
+python3 config/gen_fault_log_pack_config.py config/fault [out_dir]
 ```
 
 - 输入：`config/fault/loglist/<domain>/<eventName>.json`（模板，126 个）+ `config/fault/template/`（共享，6 个）
-- 输出：`config/fault.tar` + `config/fault.json`（索引，key = `domain/eventName`，value = [block_pos, block_count]）
+- 输出：`fault.tar` + `fault.json`（索引，key = `domain/eventName`，value = [block_pos, block_count]）；
+  给 `out_dir` 时输出到该目录（根 BUILD.gn 的 `fault_log_pack_config_gen` action 即此用法），
+  缺省输出在源目录旁
 - 由 `TarFileParser`（`engineservice/log_service/src/tar_file_parser.cpp`）运行时解析，`LogFileManager::GetLogItems(FAULT,
   domain, eventName)` 按 `domain/eventName` 查索引读 tar 块。
-- 安装：`fault.tar` + `fault.json` 到 `/system/etc/hiview/`（`LogFileManager::InitConfigPath` 的
-  `SYSTEM_ETC_DIR_NAME`）。
+- 安装：根 BUILD.gn `fault_log_pack_config` copy 安装到 `/system/etc/hiview/`
+  （`LogFileManager::InitConfigPath` 的 `SYSTEM_ETC_DIR_NAME`），随 `hiview_small` 构建自动进镜像。
 
 ## 5. 目录/目录权限（init cfg）
 
@@ -100,8 +104,8 @@ mkdir /data/log/hiview/log_service 0770 hiview system
 
 ## 6. 验证清单
 
-- [ ] plugin_config 片段并入产品主 plugin_config，`FaultLogPackPlugin` 静态加载成功
-- [ ] listener_rule 文件存在，FAULT 事件能投递到 `OnEventListeningCallback`
-- [ ] `gen_fault_log_pack_config.py config/fault` 生成 fault.tar/fault.json 成功
+- [x] plugin_config（仓内 `service/config/plugin_config`）含 `FaultLogPackPlugin` 行，静态加载成功
+- [x] listener_rule 文件存在（仓内 copy 直装），FAULT 事件能投递到 `OnEventListeningCallback`
+- [x] `fault_log_pack_config_gen` action 生成 fault.tar/fault.json 成功（fault.json 索引 132 条）
 - [ ] fault.json 中每个随包域模板可被 TarFileParser 解析
 - [ ] 触发一个 FAULT 事件（如 HIVIEWDFX 域）→ 按配置采集 → 生成 zip + maintain_info → 打包记录入库

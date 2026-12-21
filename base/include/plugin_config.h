@@ -23,7 +23,6 @@ namespace HiviewDFX {
 class PluginConfig {
 public:
     struct PluginInfo {
-        bool isStatic = false;
         bool isEventSource = false;
         int32_t loadDelay = 0;
         std::string name;

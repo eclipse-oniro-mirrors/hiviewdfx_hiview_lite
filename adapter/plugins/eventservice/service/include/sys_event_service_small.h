@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -40,15 +40,12 @@ struct SysEventServiceDefaultApi {
     INHERIT_SERVER_IPROXY;
 };
 
-/* small设备事件服务端（samgr_lite Service），替代standard SysEventServiceOhos（SA）。
-   设计文档4.6.1：SA -> samgr_lite 注册 + IpcIo分发 3 funcId + SvcIdentity回调 + permission_lite */
 struct SysEventServiceSmall {
     INHERIT_SERVICE;
     INHERIT_IUNKNOWNENTRY(SysEventServiceDefaultApi);
     Identity identity;
 };
 
-/* 监听者：客户端注册的 SvcIdentity 回调（WriteRemoteObject 传入）+ 订阅规则 */
 struct SysEventListener {
     SvcIdentity callback;
     int32_t uid = 0;
@@ -60,12 +57,8 @@ public:
     static SysEventServiceSmallImpl& GetInstance();
     ~SysEventServiceSmallImpl() = default;
 
-    /* 由 sys_event_service_adapter 调用（事件链） */
-    void StartService();
     void OnSysEvent(std::shared_ptr<SysEvent>& event);
-    void SetWorkLoop(std::shared_ptr<EventLoop> looper);
 
-    /* samgr_lite IServerProxy::Invoke 分发入口 */
     int32_t Invoke(int funcId, void* origin, IpcIo* req, IpcIo* reply);
 
 private:
@@ -75,7 +68,6 @@ private:
     int32_t HandleRemoveListener(IpcIo* req, IpcIo* reply);
     int32_t HandleQuery(IpcIo* req, IpcIo* reply);
 
-    /* HandleAddListener/HandleQuery 的参数解析与业务子步骤 */
     int32_t ReadListenerRules(IpcIo* req, std::vector<SysEventRule>& rules);
     int32_t SaveListener(const SvcIdentity& callback, std::vector<SysEventRule> rules, int32_t uid);
     int32_t ReadQueryRules(IpcIo* req, std::vector<SysEventQueryRule>& rules);
@@ -96,7 +88,6 @@ private:
     std::vector<SysEventListener> listeners_;
 };
 
-/* small设备服务名（与hievent_lite/small客户端一致） */
 extern const char* SYS_EVENT_SERVICE_NAME;
 
 } // namespace HiviewDFX

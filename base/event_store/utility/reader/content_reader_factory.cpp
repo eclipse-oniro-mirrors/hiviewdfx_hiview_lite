@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,10 +16,7 @@
 #include "content_reader_factory.h"
 
 #include "base_def.h"
-#include "content_reader_version_1.h"
-#include "content_reader_version_2.h"
-#include "content_reader_version_3.h"
-#include "content_reader_version_4.h"
+#include "content_reader_version.h"
 
 namespace OHOS {
 namespace HiviewDFX {
@@ -37,21 +34,9 @@ std::shared_ptr<ContentReader> ContentReaderFactory::Get(int8_t version)
     return nullptr;
 }
 
-/* small系统为静态链接：content_reader_version_*.cpp仅靠文件内REGISTER_CONTENT_READER
- * 宏的静态对象自注册，无显式符号引用，链接时会丢弃这些.o导致版本注册缺失、
- * 查询历史事件时ContentReaderFactory::Get返回空。故将注册收敛到本文件
- * （本.o因Get被引用必然链接），并通过make_shared显式引用各版本类，
- * 强制链接器拉入content_reader_version_*.cpp的实现代码。
- */
 namespace EventStore {
-const ReaderRegister g_contentReaderVersion1Register(EVENT_DATA_FORMATE_VERSION::VERSION1,
-    std::make_shared<ContentReaderVersion1>());
-const ReaderRegister g_contentReaderVersion2Register(EVENT_DATA_FORMATE_VERSION::VERSION2,
-    std::make_shared<ContentReaderVersion2>());
-const ReaderRegister g_contentReaderVersion3Register(EVENT_DATA_FORMATE_VERSION::VERSION3,
-    std::make_shared<ContentReaderVersion3>());
 const ReaderRegister g_contentReaderVersion4Register(EVENT_DATA_FORMATE_VERSION::VERSION4,
-    std::make_shared<ContentReaderVersion4>());
+    std::make_shared<ContentReaderVersion>());
 } // namespace EventStore
 } // HiviewDFX
 } // namespace OHOS

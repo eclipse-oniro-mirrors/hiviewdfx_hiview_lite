@@ -41,7 +41,6 @@ struct FaultLogPackData {
 // fault log pack error code
 constexpr int32_t INVALID_ZIP_PATH = 1;
 constexpr int32_t ZIP_CREATE_FAILED = 2;
-constexpr int32_t AFTER_PACKING_CHECK_FAILED = 3;
 constexpr int32_t EXCEEDED_MAX_FILE_SIZE  = 4;
 constexpr int32_t RENAME_FILE_FAILED  = 5;
 constexpr int32_t TRAFFIC_OVER_FLOW  = 6;

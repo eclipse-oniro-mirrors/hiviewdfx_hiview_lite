@@ -23,34 +23,23 @@ config("sysevent_source_config") {
   cflags_cc = [ "-D__HIVIEW_OHOS__" ]
 }
 
-# small设备：系统事件源插件（事件链入口，收hisysevent客户端上报）
-# 裁剪说明：
-#   - 配置文件 hiview.para.dac/monitor.cfg 由产品侧打包安装（lite无ohos_prebuilt_etc）
-#   - c_utils/ffrt -> 去掉（源码已改用std::mutex/std::thread内联适配）
-#   - init:libbegetutil -> 去掉（TODO：参数服务small适配层替代）
-#   - relational_store/safwk/zlib -> 去掉
-#   - hilog/hisysevent/ipc/jsoncpp/bounds_checking/cJSON -> 映射lite目标
-static_library("sysevent_source_small") {
+source_set("sysevent_source_small") {
   cflags_cc = [ "-Os" ]
 
   configs += [ ":sysevent_source_config" ]
 
   sources = [
-    "event_server.cpp",
-    "monitor_config.cpp",
-    "platform_monitor.cpp",
-    "sysevent_source.cpp",
+    "src/event_server.cpp",
+    "src/monitor_config.cpp",
+    "src/platform_monitor.cpp",
+    "src/sysevent_source.cpp",
   ]
 
   deps = [
     "$hiview_base:hiviewbase_small",
     "$hiview_core:hiview_core_small",
-  ]
-
-  public_deps = [
     "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits/hisysevent:libhisysevent",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
-    "//base/startup/init/interfaces/innerkits:libbegetutil_static",
     "//build/lite/config/component/cJSON:cjson_static",
     "//foundation/communication/ipc/interfaces/innerkits/c/ipc:ipc_single",
     "//third_party/bounds_checking_function:libsec_shared",

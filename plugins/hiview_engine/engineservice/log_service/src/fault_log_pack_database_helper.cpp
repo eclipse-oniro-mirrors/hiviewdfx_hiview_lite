@@ -15,10 +15,6 @@
  * limitations under the License.
  */
 
-// 裁剪说明：standard的fault_log_pack_database_helper.cpp使用NativeRdb持久化打包记录，
-// small设备裁剪native_rdb部件。本文件保留对外接口语义（Replace/CloseDbAndMoveToUploadPath），
-// 存储实现委托给db/small/fault_log_pack_db_file.cpp的JSON文件存储。
-
 #include "fault_log_pack_database_helper.h"
 
 #include "file_util.h"
@@ -41,7 +37,6 @@ std::string GetDbFilePath()
 
 void FaultLogPackDatabaseHelper::ExecuteDelayAction()
 {
-    // 文件存储无数据库连接，无需关闭动作
 }
 
 void FaultLogPackDatabaseHelper::Replace(const FaultLogPack::FaultLogPackData& logPackData)

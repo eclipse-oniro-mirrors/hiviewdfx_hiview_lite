@@ -46,7 +46,6 @@ HWTEST_F(MemoryUtilTest, MemoryUtilDisableTest001, testing::ext::TestSize.Level3
      * @tc.steps: step1. disable thread cache and delay free for current thread.
      * @tc.expected: both calls succeed without jemalloc dfx interface.
      */
-    // small侧未定义USE_JEMALLOC_DFX_INTF，两个开关恒返回E_MEM_OK（见memory_util.cpp）
     ASSERT_EQ(MemoryUtil::DisableThreadCache(), MemoryUtil::E_MEM_OK);
     ASSERT_EQ(MemoryUtil::DisableDelayFree(), MemoryUtil::E_MEM_OK);
 }

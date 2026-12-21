@@ -13,8 +13,6 @@
 import("//base/hiviewdfx/hiview_lite/hiview.gni")
 import("//build/lite/config/test.gni")
 
-# 补充未覆盖cpp用例（tar_file_parser.cpp：合法/非法index解析、
-# 缺失tar文件分支，经由GetSwitchItemsByIndex等三个公开接口触发内部解析链）
 config("tar_file_parser_config_test") {
   visibility = [ ":*" ]
 
@@ -39,8 +37,6 @@ unittest("TarFileParserTest") {
   ]
 }
 
-# 补充未覆盖cpp用例（engine_utils/command_executor/directory_file_search：
-# 参数切分/命令执行/目录搜索，并覆盖log_item/log_file_manager/threshold链分支）
 unittest("EngineUtilsExtTest") {
   configs = [ ":tar_file_parser_config_test" ]
 
@@ -54,8 +50,6 @@ unittest("EngineUtilsExtTest") {
   ]
 }
 
-# 补充未覆盖cpp用例（log_item.cpp：三类LogItem子类的CheckExtra/CollectLogFile
-# 采集链，含faultTime/fileNumber/fileTime/hilog按fileId采集分支）
 unittest("LogItemTest") {
   configs = [ ":tar_file_parser_config_test" ]
 
@@ -69,8 +63,6 @@ unittest("LogItemTest") {
   ]
 }
 
-# 补充未覆盖cpp用例（threshold_guard.cpp/threshold_config_helper.cpp：
-# 流量阈值检查/打包后处理/zip文件名生成，经云端config注入阈值配置）
 unittest("ThresholdGuardTest") {
   configs = [ ":tar_file_parser_config_test" ]
 
@@ -84,8 +76,6 @@ unittest("ThresholdGuardTest") {
   ]
 }
 
-# 补充未覆盖cpp用例（log_file_manager.cpp：配置路径选择/配额与开关查询/
-# 采集列表构建/删除与重名过滤链）
 unittest("LogFileManagerTest") {
   configs = [ ":tar_file_parser_config_test" ]
 
@@ -99,8 +89,6 @@ unittest("LogFileManagerTest") {
   ]
 }
 
-# 补充未覆盖cpp用例（db/small/fault_log_pack_db_file.cpp：JSON文件存储的
-# Init建库/坏文件重建/Replace upsert链，含Load解析失败与非数组records重置分支）
 config("fault_log_pack_db_file_test_config") {
   visibility = [ ":*" ]
 

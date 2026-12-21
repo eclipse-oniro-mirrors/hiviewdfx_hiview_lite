@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Copyright (c) 2026-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -22,19 +22,16 @@
 
 namespace OHOS {
 namespace HiviewDFX {
-static constexpr uint8_t BETA_COLLECT = 0b0001;
-static constexpr uint8_t COMM_COLLECT = 0b0010;
 static constexpr uint8_t BETA_PRESERVE = 0b0100;
 static constexpr uint8_t COMM_PRESERVE = 0b1000;
 
-// Define constants for preserve and collect
+// Define constants for preserve
 static constexpr char PRESERVE[] = "preserve";
-static constexpr char COLLECT[] = "collect";
 
 uint8_t GetDefaultConfig(const std::string& key, const uint8_t betaCfg, const uint8_t commCfg)
 {
     uint8_t controlTag = DO_NOTHING;
-    if ((key == PRESERVE && DEFAULT_PRESERVE_VAL) || (key == COLLECT && DEFAULT_COLLECT_VAL)) {
+    if (key == PRESERVE && DEFAULT_PRESERVE_VAL) {
         controlTag |= betaCfg | commCfg;
     }
     return controlTag;
@@ -79,7 +76,6 @@ uint8_t VersionConfigParser::ParseConfig(const Json::Value& jsonValue)
 {
     uint8_t controlTag = DO_NOTHING;
     if (jsonValue.isObject()) {
-        controlTag |= ParseConfig(jsonValue, COLLECT, BETA_COLLECT, COMM_COLLECT);
         controlTag |= ParseConfig(jsonValue, PRESERVE, BETA_PRESERVE, COMM_PRESERVE);
     }
     return controlTag;
@@ -98,15 +94,6 @@ uint8_t VersionConfigParser::ParseConfig(const Json::Value& jsonValue, const std
         return GetNumConfig(static_cast<uint8_t>(cfgJson.asUInt()), key, betaCfg, commCfg);
     } else {
         return GetDefaultConfig(key, betaCfg, commCfg);
-    }
-}
-
-bool VersionConfigParser::ShouldCollect() const
-{
-    if (Parameter::IsBetaVersion()) {
-        return controlTag_ & BETA_COLLECT;
-    } else {
-        return controlTag_ & COMM_COLLECT;
     }
 }
 

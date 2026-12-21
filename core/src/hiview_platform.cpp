@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,23 +13,17 @@
  * limitations under the License.
  */
 #include "hiview_platform.h"
-#ifndef _WIN32
-#include <dlfcn.h>
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <unistd.h>
-#endif
 #include <cinttypes>
 #include <csignal>
 #include <fstream>
 #include <functional>
 
-#include "app_event_publisher.h"
-#include "app_event_publisher_factory.h"
 #include "common_utils.h"
 #include "defines.h"
 #include "dispatch_rule_parser.h"
-#include "dynamic_module.h"
 #include "file_util.h"
 #include "hiview_event_report.h"
 #include "hiview_global.h"
@@ -37,7 +31,6 @@
 #include "hiview_logger.h"
 #include "parameter_ex.h"
 
-#include "plugin_bundle_config.h"
 #include "plugin_config.h"
 #include "plugin_factory.h"
 #include "running_status_logger.h"
@@ -56,8 +49,6 @@ static const char DISPATCH_RULE_CONFIG_DIR[] = "/system/etc/hiview/listener_rule
 static const char DEFAULT_WORK_DIR[] = "/data/log/hiview/";
 static const char DEFAULT_COMMERCIAL_WORK_DIR[] = "/log/LogService/";
 static const char DEFAULT_PERSIST_DIR[] = "/log/hiview/";
-static const char LIB_SEARCH_DIR[] = "/system/lib/";
-static const char LIB64_SEARCH_DIR[] = "/system/lib64/";
 
 void LogHiviewBootInfo(bool isStart)
 {
@@ -77,10 +68,7 @@ HiviewPlatform::HiviewPlatform()
       defaultConfigName_(PLUGIN_CONFIG_NAME),
       unorderQueue_(nullptr),
       sharedWorkLoop_(nullptr)
-{
-    dynamicLibSearchDir_.push_back(LIB_SEARCH_DIR);
-    dynamicLibSearchDir_.push_back(LIB64_SEARCH_DIR);
-}
+{}
 
 HiviewPlatform::~HiviewPlatform()
 {
@@ -108,9 +96,6 @@ bool HiviewPlatform::InitEnvironment(const std::string& platformConfigDir)
 {
     LogHiviewBootInfo(true);
     // wait util the samgr is ready
-    // 小系统没有 bootevent.samgr.ready 的设置方（标准系统由 sa_main 设置），
-    // 等待超时不应致命：main 里 SAMGR_Bootstrap 的 boss 线程自带 15s 注册
-    // 重试窗口，可容忍 samgr server（foundation 进程）晚就绪。
     if (auto res = Parameter::WaitParamSync("bootevent.samgr.ready", "true", 5); res != 0) { // timeout is 5s
         HIVIEW_LOGW("Fail to wait the samgr, err=%{public}d", res);
     }
@@ -133,9 +118,6 @@ bool HiviewPlatform::InitEnvironment(const std::string& platformConfigDir)
     // init global context helper, remove in the future
     HiviewGlobal::CreateInstance(static_cast<HiviewContext&>(*this));
     LoadBusinessPlugin(config);
-
-    // start load plugin bundles
-    LoadPluginBundles();
 
     // maple delay start eventsource
     for (const auto& plugin : eventSourceList_) {
@@ -165,20 +147,10 @@ void HiviewPlatform::CreateWorkingDirectories(const std::string& platformConfigD
     bool state = platformConfig.ParsesConfig(platformConfigInfo);
     if (state) {
         if (platformConfigInfo.defaultPluginConfigName != "") {
-        defaultConfigName_ = platformConfigInfo.defaultPluginConfigName;
+            defaultConfigName_ = platformConfigInfo.defaultPluginConfigName;
         }
         if (FileUtil::IsDirectory(platformConfigInfo.commercialWorkDir)) {
             defaultCommercialWorkDir_ = platformConfigInfo.commercialWorkDir;
-        }
-        if (platformConfigInfo.dynamicLib64SearchDir != ""
-            || platformConfigInfo.dynamicLibSearchDir != "") {
-            dynamicLibSearchDir_.clear();
-        }
-        if (platformConfigInfo.dynamicLib64SearchDir != "") {
-            dynamicLibSearchDir_.push_back(platformConfigInfo.dynamicLib64SearchDir);
-        }
-        if (platformConfigInfo.dynamicLibSearchDir != "") {
-            dynamicLibSearchDir_.push_back(platformConfigInfo.dynamicLibSearchDir);
         }
         ValidateAndCreateDirectories(platformConfigInfo.pluginConfigFileDir,
                                      platformConfigInfo.workDir,
@@ -235,117 +207,6 @@ void HiviewPlatform::LoadBusinessPlugin(const PluginConfig& config)
     CleanupUnusedResources();
 }
 
-std::string HiviewPlatform::SplitBundleNameFromPath(const std::string& filePath)
-{
-        // the path should be like /system/etc/hiview/bundleName_plugin_config
-        auto pos = filePath.find_last_of("/\\");
-        if (pos == std::string::npos) {
-            return "";
-        }
-
-        std::string fileName = filePath.substr(pos + 1);
-        pos = fileName.find(defaultConfigName_);
-        if (pos == std::string::npos || pos == 0) {
-            return "";
-        }
-
-        pos = fileName.find_first_of("_");
-        if (pos == std::string::npos) {
-            return "";
-        }
-
-        return fileName.substr(0, pos);
-}
-
-std::string HiviewPlatform::SearchPluginBundle(const std::string& name) const
-{
-    for (const auto& pathPrefix : dynamicLibSearchDir_) {
-        std::string bundlePath = pathPrefix  + GetDynamicLibName(name, true);
-        printf("bundlePath is %s\n", bundlePath.c_str());
-        if (FileUtil::FileExists(bundlePath)) {
-            return bundlePath;
-        }
-    }
-    return "";
-}
-
-void HiviewPlatform::LoadPluginBundle(const std::string& bundleName, const std::string& filePath)
-{
-    PluginConfig config(filePath);
-    if (!config.StartParse()) {
-        HIVIEW_LOGE("Fail to parse plugin config %{public}s, filePath is %{public}s",
-            bundleName.c_str(), filePath.c_str());
-        return;
-    }
-
-    std::string bundlePath = SearchPluginBundle(bundleName);
-    if (bundlePath == "") {
-        HIVIEW_LOGE("bundleName: %{public}s doesn't exist", bundleName.c_str());
-        return;
-    }
-    auto handle = LoadModule(bundlePath);
-    if (handle == DynamicModuleDefault) {
-        return;
-    }
-
-    LoadBusinessPlugin(config);
-    std::shared_ptr<PluginBundle> bundle = std::make_shared<PluginBundle>(bundleName, config, handle);
-    pluginBundleInfos_.insert(std::pair<std::string, std::shared_ptr<PluginBundle>>(bundleName, bundle));
-}
-
-void HiviewPlatform::LoadPluginBundles()
-{
-    std::string bundlePath = defaultConfigDir_ + "bundle/plugin_bundle.json";
-    std::string extBundlePath = defaultConfigDir_ + "bundle/plugin_bundle_ext.json";
-    std::string realBundlepath = FileUtil::FileExists(extBundlePath) ? extBundlePath : bundlePath;
-    PluginBundleConfig bundleConfig(realBundlepath);
-    std::vector<std::string> bundleNames = bundleConfig.GetBundleNames();
-    for (const auto& bundleName : bundleNames) {
-        std::string configPath = defaultConfigDir_ + bundleName + "_plugin_config";
-        LoadPluginBundle(bundleName, configPath);
-    }
-}
-
-DynamicModule HiviewPlatform::LoadDynamicPlugin(const std::string& name) const
-{
-    // if the plugin Class is AbcPlugin, the so name should be libabcplugin.z.so
-    std::string dynamicPluginName = GetDynamicLibName(name, true);
-    auto handle = LoadModule(dynamicPluginName.c_str());
-    if (handle == nullptr) {
-        // retry load library
-        dynamicPluginName = GetDynamicLibName(name, false);
-        handle = LoadModule(dynamicPluginName.c_str());
-    }
-    return handle;
-}
-
-std::string HiviewPlatform::GetDynamicLibName(const std::string& name, bool hasOhosSuffix) const
-{
-#ifdef __HIVIEW_OHOS__
-    std::string tmp = "lib" + name;
-    if (hasOhosSuffix) {
-        tmp.append(".z.so");
-    } else {
-        tmp.append(".so");
-    }
-
-    for (unsigned i = 0; i < tmp.length(); i++) {
-        tmp[i] = std::tolower(tmp[i]);
-    }
-    return tmp;
-#elif defined(_WIN32)
-    std::string dynamicLibName = "";
-    dynamicLibName.append(name);
-    dynamicLibName.append(".dll");
-    return dynamicLibName;
-#else
-    // dynamic plugins feature is only enabled in double framework version
-    (void)hasOhosSuffix;
-    HIVIEW_LOGI("could not load dynamic lib %s, not supported yet.", name.c_str());
-    return "";
-#endif
-}
-
 void HiviewPlatform::CreatePlugin(const PluginConfig::PluginInfo& pluginInfo)
 {
     if (pluginInfo.name.empty()) {
@@ -356,19 +217,9 @@ void HiviewPlatform::CreatePlugin(const PluginConfig::PluginInfo& pluginInfo)
         HIVIEW_LOGW("plugin %{public}s already exists! create plugin failed", pluginInfo.name.c_str());
         return;
     }
-    // the dynamic plugin will register it's constructor to factory automatically after opening the binary
-    // if we get null in factory, it means something must go wrong.
-    DynamicModule handle = DynamicModuleDefault;
-    if (!pluginInfo.isStatic) {
-        handle = LoadDynamicPlugin(pluginInfo.name);
-    }
-
     std::shared_ptr<PluginRegistInfo> registInfo = PluginFactory::GetGlobalPluginInfo(pluginInfo.name);
     if (registInfo == nullptr) {
         HiviewEventReport::ReportPluginLoad(pluginInfo.name, PluginEventSpace::LOAD_UNREGISTERED);
-        if (handle != DynamicModuleDefault) {
-            UnloadModule(handle);
-        }
         return;
     }
 
@@ -381,15 +232,8 @@ void HiviewPlatform::CreatePlugin(const PluginConfig::PluginInfo& pluginInfo)
         plugin = registInfo->getPluginObject();
     }
 
-    // app event publisher
-    if (AppEventPublisherFactory::IsPublisher(pluginInfo.name)) {
-        auto appEventHandler = std::make_shared<AppEventHandler>();
-        (std::static_pointer_cast<AppEventPublisher>(plugin))->AddAppEventHandler(appEventHandler);
-    }
-
     // Initialize plugin parameters
     plugin->SetName(pluginInfo.name);
-    plugin->SetHandle(handle);
     plugin->SetHiviewContext(this);
 
     // call preload, check whether we should release at once
@@ -563,7 +407,7 @@ void HiviewPlatform::StartLoop()
 void HiviewPlatform::StartPlatformDispatchQueue()
 {
     if (unorderQueue_ == nullptr) {
-        unorderQueue_ = std::make_shared<EventDispatchQueue>("plat_unorder", Event::ManageType::UNORDERED, this);
+        unorderQueue_ = std::make_shared<EventDispatchQueue>("plat_unorder", this);
         unorderQueue_->Start();
     }
 
@@ -597,7 +441,6 @@ void HiviewPlatform::PostUnorderedEvent(std::shared_ptr<Plugin> plugin, std::sha
     }
 
     if (unorderQueue_ != nullptr && event != nullptr) {
-        event->processType_ = Event::ManageType::UNORDERED;
         unorderQueue_->Enqueue(event);
     }
 }
@@ -775,7 +618,6 @@ void HiviewPlatform::ValidateAndCreateDirectories(const std::string& localPath, 
     ValidateAndCreateDirectory(defaultPersistDir_, persistPath);
 }
 
-#ifndef _WIN32
 void HiviewPlatform::ExitHiviewIfNeed()
 {
     int selfPid = getpid();
@@ -803,11 +645,6 @@ void HiviewPlatform::ExitHiviewIfNeed()
     }
     FileUtil::SaveStringToFile(pidFile, std::to_string(selfPid));
 }
-#else
-void HiviewPlatform::ExitHiviewIfNeed()
-{
-}
-#endif
 
 std::string HiviewPlatform::GetPluginConfigPath()
 {
@@ -828,28 +665,6 @@ void HiviewPlatform::AppendPluginToPipeline(const std::string& pluginName, const
     }
     it->second->AppendProcessor(ptr);
     HIVIEW_LOGI("plugin %{public}s add to pipeline %{public}s succeed.", pluginName.c_str(), pipelineName.c_str());
-}
-
-void HiviewPlatform::RequestLoadBundle(const std::string& bundleName)
-{
-    if (pluginBundleInfos_.find(bundleName) != pluginBundleInfos_.end()) {
-        HIVIEW_LOGW("Bundle already loaded.");
-        return;
-    }
-
-    std::string configPath = defaultConfigDir_ + bundleName + "_plugin_config";
-    LoadPluginBundle(bundleName, configPath);
-}
-
-void HiviewPlatform::RequestUnloadBundle(const std::string& bundleName, uint64_t delay)
-{
-    auto task = [this, bundleName]() {
-        HIVIEW_LOGI("start to unload the bundle %{public}s.", bundleName.c_str());
-        if (pluginBundleInfos_.find(bundleName) != pluginBundleInfos_.end()) {
-            pluginBundleInfos_.erase(bundleName);
-        }
-    };
-    sharedWorkLoop_->AddTimerEvent(nullptr, nullptr, task, delay, false);
 }
 
 std::shared_ptr<Plugin> HiviewPlatform::InstancePluginByProxy(std::shared_ptr<Plugin> proxy)

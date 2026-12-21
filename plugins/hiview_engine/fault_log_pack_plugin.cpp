@@ -132,7 +132,6 @@ void RenameLogWithTmpSuffix(const std::vector<std::string>& files)
 void RenameTempCaptureLog()
 {
     std::vector<std::string> remoteLogFiles;
-    // 裁剪说明：闭源同时处理betaclub日志目录（BETACLUB_LOG_DIR），betaclub功能不在本次开源范围，仅处理remotelog。
     FileUtil::GetDirFiles(FilePathConstants::REMOTE_LOG_DIR, remoteLogFiles);
     RenameLogWithTmpSuffix(remoteLogFiles);
 }
@@ -152,11 +151,8 @@ void FaultLogPackPlugin::OnLoad()
     ThresholdGuard::GetInstance().Init();
     FileUtil::ForceRemoveDirectory(EngineUtils::GetLogPackTempDir(), false);
     RenameTempCaptureLog();
-    {
-        std::lock_guard<std::mutex> lock(queueMtx_);
-        queueStopped_ = false;
-        worker_ = std::thread([this] { WorkerLoop(); });
-    }
+    workerLoop_ = std::make_shared<EventLoop>("FaultLogPackPlugin");
+    workerLoop_->StartLoop();
     auto context = GetHiviewContext();
     if (context != nullptr) {
         context->RegisterUnorderedEventListener(std::static_pointer_cast<FaultLogPackPlugin>(shared_from_this()));
@@ -168,35 +164,9 @@ void FaultLogPackPlugin::OnUnload()
 {
     HIVIEW_LOGI("unload fault log pack plugin");
     hasLoaded_ = false;
-    std::thread workerToJoin;
-    {
-        std::lock_guard<std::mutex> lock(queueMtx_);
-        if (!queueStopped_) {
-            // 排水语义：worker将剩余任务执行完毕后退出（与原串行队列Stop行为一致）
-            queueStopped_ = true;
-            queueCv_.notify_all();
-            workerToJoin = std::move(worker_);
-        }
-    }
-    if (workerToJoin.joinable()) {
-        workerToJoin.join();
-    }
-}
-
-void FaultLogPackPlugin::WorkerLoop()
-{
-    std::function<void()> task;
-    while (true) {
-        {
-            std::unique_lock<std::mutex> lock(queueMtx_);
-            queueCv_.wait(lock, [this] { return queueStopped_ || !queueTasks_.empty(); });
-            if (queueTasks_.empty()) {
-                return;
-            }
-            task = std::move(queueTasks_.front());
-            queueTasks_.pop_front();
-        }
-        task();
+    if (workerLoop_ != nullptr) {
+        workerLoop_->StopLoop();
+        workerLoop_ = nullptr;
     }
 }
 
@@ -254,17 +224,17 @@ void FaultLogPackPlugin::PackAndRecordFaultLogs(SysEvent& sysEvent)
     faultLogPackData->eventId = (paramMap.find("id_") != paramMap.end()) ? paramMap["id_"] : "";
     faultLogPackData->uid = sysEvent.GetUid();
     faultLogPackData->startTime = TimeUtil::GetMilliseconds();
-    {
-        std::lock_guard<std::mutex> lock(queueMtx_);
-        queueTasks_.push_back([faultLogPackData, logItems, paramMap, manager] {
-            FaultLogPackDatabaseHelper::GetInstance().Replace(*faultLogPackData); // record start time
-            std::list<LogPackUnit> logPackList;
-            manager->GetFaultLogListFromItems(logItems, paramMap, logPackList);
-            PackFaultLogs(*faultLogPackData, logPackList, *manager);
-            FaultLogPackDatabaseHelper::GetInstance().Replace(*faultLogPackData);
-        });
+    if (workerLoop_ == nullptr) {
+        HIVIEW_LOGW("worker loop is stopped");
+        return;
     }
-    queueCv_.notify_one();
+    workerLoop_->AddEvent(nullptr, nullptr, [faultLogPackData, logItems, paramMap, manager] {
+        FaultLogPackDatabaseHelper::GetInstance().Replace(*faultLogPackData); // record start time
+        std::list<LogPackUnit> logPackList;
+        manager->GetFaultLogListFromItems(logItems, paramMap, logPackList);
+        PackFaultLogs(*faultLogPackData, logPackList, *manager);
+        FaultLogPackDatabaseHelper::GetInstance().Replace(*faultLogPackData);
+    });
 }
 } // namespace HiviewDFX
 } // namespace OHOS

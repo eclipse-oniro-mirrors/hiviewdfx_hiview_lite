@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -71,16 +71,12 @@ HWTEST_F(UtilityCommonUtilsTest, CommonUtilsProcApiTest001, testing::ext::TestSi
     // proc name / pid interfaces
     auto myPid = static_cast<int32_t>(getpid());
     std::string myName = CommonUtils::GetProcNameByPid(myPid);
-    // 板上 procfs 的进程名读取与插桩环境不同(返回空), 弱化为打印
-    printf("[diag] self proc name=[%s]\n", myName.c_str());
     std::string fullName = CommonUtils::GetProcFullNameByPid(myPid);
     ASSERT_FALSE(fullName.empty());
     ASSERT_TRUE(CommonUtils::GetProcNameByPid(-1).empty());
     ASSERT_TRUE(CommonUtils::GetProcFullNameByPid(-1).empty());
     ASSERT_TRUE(CommonUtils::IsPidExist(myPid));
     ASSERT_FALSE(CommonUtils::IsPidExist(-1));
-    // reverse lookup by name: 板上 GetProcNameByPid 返回空(见上方 diag),
-    // 空名反向查 pid 无意义, 仅在拿到名字时验证
     if (!myName.empty()) {
         ASSERT_TRUE(CommonUtils::GetPidByProcessName(myName) > 0);
     }
@@ -179,12 +175,42 @@ HWTEST_F(UtilityCommonUtilsTest, CJsonUtilApiTest001, testing::ext::TestSize.Lev
     ASSERT_DOUBLE_EQ(numMember, 12.5);
     ASSERT_FALSE(CJsonUtil::GetNumberMemberValue(root, "strKey", numMember)); // type mismatch
     ASSERT_FALSE(CJsonUtil::GetNumberMemberValue(root, "notExist", numMember));
-    // number array (template)
+    cJSON_Delete(root);
+}
+
+/**
+ * @tc.name: CJsonUtilApiTest002
+ * @tc.desc: Test array, object and build interfaces of CJsonUtil
+ * @tc.type: FUNC
+ */
+HWTEST_F(UtilityCommonUtilsTest, CJsonUtilApiTest002, testing::ext::TestSize.Level3)
+{
+    // build a json object with all kinds of values
+    cJSON* root = cJSON_CreateObject();
+    ASSERT_NE(root, nullptr);
+    cJSON_AddStringToObject(root, "strKey", "strValue");
+    cJSON_AddBoolToObject(root, "boolKey", 1);
+    cJSON_AddNumberToObject(root, "numKey", 12.5);
+    cJSON* arr = cJSON_CreateArray();
+    cJSON_AddItemToArray(arr, cJSON_CreateNumber(1));
+    cJSON_AddItemToArray(arr, cJSON_CreateNumber(2));
+    cJSON_AddItemToObject(root, "numArrKey", arr);
+    cJSON* child = cJSON_CreateObject();
+    cJSON_AddStringToObject(child, "innerKey", "innerVal");
+    cJSON_AddItemToObject(root, "objKey", child);
+
+    // number array via GetArrayValue (lite CJsonUtil trims GetNumberArray)
+    cJSON* numArrObj = CJsonUtil::GetArrayValue(root, "numArrKey");
+    ASSERT_NE(numArrObj, nullptr);
     std::vector<double> numArr;
-    ASSERT_TRUE(CJsonUtil::GetNumberArray(root, "numArrKey", numArr));
+    cJSON* arrItem = nullptr;
+    cJSON_ArrayForEach(arrItem, numArrObj) {
+        ASSERT_TRUE(cJSON_IsNumber(arrItem));
+        numArr.emplace_back(cJSON_GetNumberValue(arrItem));
+    }
     ASSERT_EQ(numArr.size(), 2u);
-    ASSERT_FALSE(CJsonUtil::GetNumberArray(root, "numKey", numArr)); // not array
-    ASSERT_FALSE(CJsonUtil::GetNumberArray(root, "notExist", numArr));
+    ASSERT_EQ(CJsonUtil::GetArrayValue(root, "numKey"), nullptr); // not array
+    ASSERT_EQ(CJsonUtil::GetArrayValue(root, "notExist"), nullptr);
     // object value
     cJSON* objVal = CJsonUtil::GetObjectValue(root, "objKey");
     ASSERT_NE(objVal, nullptr);
@@ -206,4 +232,3 @@ HWTEST_F(UtilityCommonUtilsTest, CJsonUtilApiTest001, testing::ext::TestSize.Lev
 
 }
 }
-

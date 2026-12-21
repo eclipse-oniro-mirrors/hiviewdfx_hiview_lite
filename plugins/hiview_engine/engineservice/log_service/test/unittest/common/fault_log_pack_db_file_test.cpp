@@ -31,7 +31,6 @@ constexpr char NON_EXIST_DIR[] = "/data/test/flp_db_nonexist/";
 constexpr char DB_FILE_NAME_PRE[] = "fault_log_pack_";
 constexpr char OTHER_DB_FILE[] = "/data/test/flp_db/other_pack.db";
 
-// 与 FaultLogPackDbFile::Init 内部拼接规则一致, 用于预先构造坏文件
 std::string GetDbPath()
 {
     return FileUtil::IncludeTrailingPathDelimiter(TEST_DIR) +
@@ -171,7 +170,7 @@ HWTEST_F(FaultLogPackDbFileTest, FaultLogPackDbFileTest005, TestSize.Level3)
     FaultLogPackDbFile::Replace(dbPath, dataB);
     // same event id: record is updated in place
     FaultLogPack::FaultLogPackData dataA2 = BuildPackData("event_005_a", 120); // 120: updated file size
-    dataA2.reason = 3; // 3: AFTER_PACKING_CHECK_FAILED
+    dataA2.reason = 3;
     FaultLogPackDbFile::Replace(dbPath, dataA2);
 
     auto root = ReadDbRoot(dbPath);
@@ -182,7 +181,7 @@ HWTEST_F(FaultLogPackDbFileTest, FaultLogPackDbFileTest005, TestSize.Level3)
         if (root["records"][i]["event_id"].asString() == "event_005_a") {
             foundUpdated = true;
             ASSERT_EQ(root["records"][i]["file_size"].asInt64(), 120); // 120: updated file size
-            ASSERT_EQ(root["records"][i]["reason"].asInt(), 3); // 3: AFTER_PACKING_CHECK_FAILED
+            ASSERT_EQ(root["records"][i]["reason"].asInt(), 3);
         }
     }
     ASSERT_TRUE(foundUpdated);

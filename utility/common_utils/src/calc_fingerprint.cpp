@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -14,22 +14,11 @@
  */
 #include "calc_fingerprint.h"
 
-#include <dlfcn.h>
 #include <securec.h>
 
 using namespace std;
 namespace OHOS {
 namespace HiviewDFX {
-namespace {
-struct DlCloseDeleter {
-    void operator()(void* handle)
-    {
-        if (handle) {
-            dlclose(handle);
-        }
-    }
-};
-}
 int CalcFingerprint::ConvertToString(const unsigned char hash[SHA256_DIGEST_LENGTH], char *outstr, size_t len)
 {
     uint32_t i;

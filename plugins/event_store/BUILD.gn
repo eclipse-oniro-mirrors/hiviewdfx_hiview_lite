@@ -22,13 +22,7 @@ config("sys_event_store_config") {
   ]
 }
 
-# small设备：系统事件存储插件（事件落盘与去重）
-# 裁剪说明：
-#   - relational_store:native_rdb -> 去掉（sys_event_db_mgr.cpp改用small文件存储适配层，TODO）
-#   - c_utils/ffrt -> 去掉（源码已改用std::mutex/std::thread内联适配）
-#   - safwk/samgr -> 去掉（small服务注册走samgr_lite，专门任务）
-#   - hilog/hisysevent/ipc/jsoncpp/cJSON -> 映射lite目标
-static_library("sys_event_store_small") {
+source_set("sys_event_store_small") {
   cflags_cc = [ "-Os" ]
 
   public_configs = [ ":sys_event_store_config" ]
@@ -41,10 +35,6 @@ static_library("sys_event_store_small") {
   deps = [
     "$hiview_base:hiviewbase_small",
     "$hiview_core:hiview_core_small",
-    "event_export:event_export_engine_small",
-  ]
-
-  public_deps = [
     "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits/hisysevent:libhisysevent",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
     "//foundation/communication/ipc/interfaces/innerkits/c/ipc:ipc_single",

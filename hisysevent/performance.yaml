@@ -11,9 +11,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# small设备事件定义（比对hiview仓实现差异裁剪：仅保留small编译链打点事件
-# 与faultloggerd（small装配）上报事件，依据见hiview_lite源码grep分析）
-
 domain: PERFORMANCE
 
 CPU_SCENE_ENTRY:

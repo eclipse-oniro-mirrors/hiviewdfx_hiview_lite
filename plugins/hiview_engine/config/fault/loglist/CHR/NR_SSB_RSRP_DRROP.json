@@ -1,4 +1,0 @@
-{
-    "name": "NR_SSB_RSRP_DRROP",
-    "import": ["MODEM_LOGS"]
-}

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -19,7 +19,6 @@
 #include <string>
 #include <vector>
 
-#include <fcntl.h>
 #include <sys/stat.h>
 #include <sys/types.h>
 
@@ -32,7 +31,6 @@ namespace HiviewDFX {
 DEFINE_LOG_TAG("HiView-LogStoreEx");
 constexpr int32_t DEFAULT_LOGSTORE_SIZE = 1024 * 1024 * 10;
 constexpr int32_t DEFAULT_LOGSTORE_MIN_KEEP_FILE_COUNT = 100;
-constexpr mode_t DEFAULT_LOG_FILE_MODE = 0664;
 constexpr mode_t DEFAULT_LOG_DIR_MODE = 0770;
 LogStoreEx::LogStoreEx(const std::string& path, bool autoDeleteFiles)
     : autoDeleteFiles_(autoDeleteFiles),
@@ -55,21 +53,6 @@ bool LogStoreEx::Init(bool createDir)
         HIVIEW_LOGW("%{public}s does not exist. plsace check.", path_.c_str());
     }
     return true;
-}
-
-void LogStoreEx::SetLogFileComparator(LogFileComparator comparator)
-{
-    comparator_ = comparator;
-}
-
-void LogStoreEx::SetMaxSize(uint32_t size)
-{
-    maxSize_ = size;
-}
-
-void LogStoreEx::SetMinKeepingFileNumber(uint32_t number)
-{
-    minKeepingNumberOfFiles_ = number;
 }
 
 const std::string& LogStoreEx::GetPath() const
@@ -159,20 +142,6 @@ void LogStoreEx::ClearSameLogFilesIfNeeded(LogFileFilter filter, uint32_t maxCou
         removeFileNumber = fileList.size() - maxCount;
     }
     DoDeleteLogFiles(fileList, removeFileNumber);
-}
-
-LogStoreEx::FileHandle LogStoreEx::CreateLogFile(const std::string& name)
-{
-    if (autoDeleteFiles_) {
-        ClearOldestFilesIfNeeded();
-    }
-
-    auto path = path_ + "/" + name;
-    auto fd = open(path.c_str(), O_CREAT | O_WRONLY | O_TRUNC, DEFAULT_LOG_FILE_MODE);
-    if (fd < 0) {
-        HIVIEW_LOGI("Fail to create %s.", name.c_str());
-    }
-    return fd;
 }
 
 bool LogStoreEx::RemoveLogFile(const std::string& name)

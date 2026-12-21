@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -26,10 +26,6 @@ namespace OHOS {
 namespace HiviewDFX {
 Plugin::~Plugin()
 {
-    if (handle_ != DynamicModuleDefault) {
-        UnloadModule(handle_);
-        handle_ = DynamicModuleDefault;
-    }
 }
 
 bool Plugin::OnEvent(std::shared_ptr<Event>& event __UNUSED)
@@ -62,13 +58,13 @@ bool Plugin::OnEventProxy(std::shared_ptr<Event> event)
     auto processorSize = dupEvent->GetPendingProcessorSize();
     dupEvent->ResetPendingStatus();
     bool ret = false;
-    auto timePtr = std::make_shared<uint64_t>(0);
+    uint64_t time = 0;
     {
-        TimeUtil::TimeCalculator tc(timePtr);
+        TimeUtil::TimeCalculator tc(time);
         ret = OnEvent(dupEvent);
     }
-    HiviewEventReport::UpdatePluginStats(this->name_, event->eventName_, *timePtr);
-    event->realtime_ +=  *timePtr;
+    HiviewEventReport::UpdatePluginStats(this->name_, event->eventName_, time);
+    event->realtime_ += time;
 
     if (!dupEvent->IsPipelineEvent()) {
         return ret;

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Description: traffic database definition
  * Author: dengchao
  * Create: 2022-06-07
@@ -29,7 +29,6 @@
 
 namespace OHOS {
 namespace HiviewDFX {
-constexpr int DEFAULT_VALUE_INT = -1;
 
 struct TrafficUsed {
     std::string domain;

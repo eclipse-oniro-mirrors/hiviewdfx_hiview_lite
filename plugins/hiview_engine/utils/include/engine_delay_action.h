@@ -18,11 +18,13 @@
 #ifndef HIVIEW_ENGINE_DELAY_ACTION_H
 #define HIVIEW_ENGINE_DELAY_ACTION_H
 
-#include <atomic>
+#include <cstdint>
 #include <memory>
 #include <mutex>
 
 namespace OHOS::HiviewDFX {
+class EventLoop;
+
 class EngineDelayAction {
 protected:
     virtual void ExecuteDelayAction() = 0;
@@ -30,10 +32,11 @@ protected:
 
 private:
     void TimeOut();
+    void EnsureLoopStarted();
 
 private:
-    // 延迟任务取消标志：重置定时器时置true，旧任务到期后不再执行
-    std::shared_ptr<std::atomic<bool>> delayTaskCancelFlag_;
+    std::shared_ptr<EventLoop> delayLoop_;
+    uint64_t delayTaskSeq_ = 0;
     std::mutex mutex_;
 };
 } // OHOS::HiviewDFX

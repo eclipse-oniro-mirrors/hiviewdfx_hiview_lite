@@ -1,4 +1,4 @@
-# Copyright (c) 2022-2025 Huawei Device Co., Ltd.
+# Copyright (c) 2022-2026 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -14,13 +14,6 @@
 import("//base/hiviewdfx/hiview_lite/hiview.gni")
 import("//build/lite/config/test.gni")
 
-# small设备：可靠性公共工具测试（standard ohos_unittest映射lite unittest模板）
-# 裁剪说明：
-#   - googletest:gtest_main -> 去掉（lite unittest模板linux内核自动链接gtest_main）
-#   - c_utils:utils / openssl:libcrypto_shared -> 去掉（small裁剪）
-#   - hilog:libhilog -> 映射lite hilog_static
-#   - sources/include_dirs改用本仓路径（原引用standard hiview仓测试文件）
-#   - logger/hiview_utility/hiview_reliability_common_utils -> 映射small静态库目标
 group("unittest") {
   testonly = true
   deps = [ ":UtilityCommonUtilsTest" ]
@@ -42,7 +35,6 @@ unittest("UtilityCommonUtilsTest") {
 
   sources = [ "unittest/utility_common_utils_test.cpp" ]
 
-  # lite unittest模板不消费cflags_cc，统一改用cflags
   cflags = [
     "-DTEST_LOCAL_SRC",
     "-Dprivate=public",
@@ -53,5 +45,7 @@ unittest("UtilityCommonUtilsTest") {
     "$hiview_base/utility:hiview_utility_small",
     "$hiview_root/utility/common_utils:hiview_reliability_common_utils_small",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//third_party/mbedtls:mbedtls_static",
+    "//build/lite/config/component/cJSON:cjson_static",
   ]
 }

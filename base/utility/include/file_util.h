@@ -16,31 +16,8 @@
 #ifndef UTILITY_FILE_UTIL_H
 #define UTILITY_FILE_UTIL_H
 
-#ifdef _WIN32
-using mode_t = unsigned short;
-using pid_t = int;
-using tid_t = int;
-using uid_t = int;
-#define S_IRWXU 00700
-#define S_IXGRP 00010
-#define S_IXOTH 00001
-#define S_IRWXG 00070
-
-#define S_IRUSR 00400
-#define S_IWUSR 00200
-#define S_IRGRP 00040
-#define S_IWGRP 00020
-#define S_IROTH 00004
-#define F_OK    0
-#ifndef S_ISDIR
-# define S_ISDIR(a) (((a) & S_IFMT) == S_IFDIR)
-#include <io.h>
-# define access _access
-#endif
-#else
 #include <dirent.h>
 #include <sys/stat.h>
-#endif
 
 #include <sstream>
 #include <string>
@@ -64,8 +41,6 @@ bool LoadLinesFromFile(const std::string& filePath, std::vector<std::string>& li
 bool LoadStringFromFd(int fd, std::string& content);
 bool SaveStringToFile(const std::string& filePath, const std::string& content, bool truncated = true);
 bool SaveStringToFd(int fd, const std::string& content);
-bool LoadBufferFromFile(const std::string& filePath, std::vector<char>& content);
-bool SaveBufferToFile(const std::string& filePath, const std::vector<char>& content, bool truncated = true);
 bool FileExists(const std::string& fileName);
 int32_t CreateFile(const std::string &path, mode_t mode = DEFAULT_FILE_MODE);
 
@@ -102,6 +77,7 @@ bool GetDirXattr(const std::string& dir, const std::string& name, std::string& v
 int64_t GetLastModifiedTimeStamp(const std::string& filePath);
 bool IsSymlink(const std::string& path);
 std::string ReadSymlink(const std::string& path);
+std::string RealPath(const std::string &path);
 } // namespace FileUtil
 } // namespace HiviewDFX
 } // namespace OHOS

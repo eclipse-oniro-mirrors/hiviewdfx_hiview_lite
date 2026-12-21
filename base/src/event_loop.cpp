@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -24,12 +24,6 @@
 #include <sys/epoll.h>
 #include <sys/eventfd.h>
 #include <sys/prctl.h>
-#elif defined(_WIN32)
-#include <processthreadsapi.h>
-#include <sstream>
-#include <Synchapi.h>
-#include <tchar.h>
-#include <windows.h>
 #endif
 
 #include "file_util.h"
@@ -94,8 +88,6 @@ bool EventLoop::InitEventQueueNotifier()
         return false;
     }
 #endif
-#elif defined(_WIN32)
-    watchHandleList_[LOOP_WAKEUP_HANDLE_INDEX] = CreateEventA(NULL, FALSE, FALSE, NULL);
 #endif
     return true;
 }
@@ -114,8 +106,6 @@ void EventLoop::WakeUp()
         write(pendingEventQueueFd_.Get(), &count, sizeof(count));
     }
 #endif
-#elif defined(_WIN32)
-    SetEvent(watchHandleList_[LOOP_WAKEUP_HANDLE_INDEX]);
 #endif
 }
 
@@ -129,11 +119,11 @@ void EventLoop::StartLoop(bool createNewThread)
         if (!InitEventQueueNotifier()) {
             return;
         }
-        isRunning_ = true;
+        isRunning_.store(true, std::memory_order_release);
     }
 
     if (createNewThread) {
-        thread_.reset(new std::thread(&EventLoop::Run, this));
+        thread_ = std::make_unique<std::thread>(&EventLoop::Run, this);
         return;
     }
     // handle loop in current thread cases
@@ -142,7 +132,7 @@ void EventLoop::StartLoop(bool createNewThread)
 
 void EventLoop::StopLoop()
 {
-    needQuit_ = true;
+    needQuit_.store(true, std::memory_order_release);
     if (!IsRunning()) {
         return;
     }
@@ -152,7 +142,7 @@ void EventLoop::StopLoop()
         while (!pendingEvents_.empty()) {
             pendingEvents_.pop();
         }
-        isRunning_ = false;
+        isRunning_.store(false, std::memory_order_release);
     }
 
     WakeUp();
@@ -163,7 +153,7 @@ void EventLoop::StopLoop()
 
 uint64_t EventLoop::AddEvent(std::shared_ptr<EventHandler> handler, std::shared_ptr<Event> event, const Task task)
 {
-    if (needQuit_) {
+    if (needQuit_.load(std::memory_order_acquire)) {
         return 0;
     }
 
@@ -180,7 +170,7 @@ uint64_t EventLoop::AddEvent(std::shared_ptr<EventHandler> handler, std::shared_
 
 std::future<bool> EventLoop::AddEventForResult(std::shared_ptr<EventHandler> handler, std::shared_ptr<Event> event)
 {
-    if (needQuit_) {
+    if (needQuit_.load(std::memory_order_acquire)) {
         return GetFalseFuture();
     }
 
@@ -206,7 +196,7 @@ std::future<bool> EventLoop::AddEventForResult(std::shared_ptr<EventHandler> han
 uint64_t EventLoop::AddTimerEvent(std::shared_ptr<EventHandler> handler, std::shared_ptr<Event> event,
     const Task &task, uint64_t interval, bool repeat)
 {
-    if (needQuit_) {
+    if (needQuit_.load(std::memory_order_acquire)) {
         return 0;
     }
 
@@ -264,7 +254,7 @@ void EventLoop::ResetTimerIfNeedLocked()
 bool EventLoop::AddFileDescriptorEventCallback(
     const std::string &name, std::shared_ptr<FileDescriptorEventCallback> source)
 {
-    if (needQuit_) {
+    if (needQuit_.load(std::memory_order_acquire)) {
         return false;
     }
 
@@ -304,8 +294,6 @@ bool EventLoop::AddFileDescriptorEventCallback(
     eventSourceNameMap_[name] = fd;
     eventSourceMap_[fd] = source;
 #endif
-#elif defined(_WIN32)
-    // not supported yet
 #endif
     return true;
 }
@@ -331,8 +319,6 @@ bool EventLoop::RemoveFileDescriptorEventCallback(const std::string &name)
         HIVIEW_LOGW("fail to remove watched fd.");
     }
 #endif
-#elif defined(_WIN32)
-    // not supported yet
 #endif
     return true;
 }
@@ -407,7 +393,7 @@ void EventLoop::Run()
             leftTimeMill = (leftTimeNanosecond / static_cast<uint64_t>(TimeUtil::MILLISEC_TO_NANOSEC));
         }
         WaitNextEvent(leftTimeMill);
-        if (needQuit_) {
+        if (needQuit_.load(std::memory_order_acquire)) {
             break;
         }
     }
@@ -460,7 +446,7 @@ uint64_t EventLoop::ProcessQueuedEvent()
 
 bool EventLoop::FetchNextEvent(uint64_t now, uint64_t& leftTimeNanosecond, LoopEvent& out)
 {
-    if (needQuit_) {
+    if (needQuit_.load(std::memory_order_acquire)) {
         return false;
     }
 
@@ -555,9 +541,6 @@ void EventLoop::WaitNextEvent(uint64_t leftTimeMill)
         }
     }
 #endif
-#elif defined(_WIN32)
-    DWORD dWaitTime = (leftTimeMill >= INFINITE) ? INFINITE : static_cast<DWORD>(leftTimeMill);
-    DWORD result = WaitForMultipleObjects(MAX_HANDLE_ARRAY_SIZE, watchHandleList_, TRUE, dWaitTime);
 #endif
 }
 
