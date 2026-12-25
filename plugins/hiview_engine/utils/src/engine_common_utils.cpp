@@ -28,7 +28,8 @@
 namespace OHOS::HiviewDFX {
 DEFINE_LOG_TAG("Engine-Common-Utils");
 namespace {
-constexpr int DEFAULT_USERID = 0; }
+constexpr int DEFAULT_USERID = 0;
+}
 
 bool EngineCommonUtils::GetCurrentUserId(int &userId)
 {

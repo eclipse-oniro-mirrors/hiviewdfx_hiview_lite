@@ -14,7 +14,7 @@
  */
 #include "sys_event_service_small_test.h"
 
-#include <signal.h>
+#include <csignal>
 #include <ucontext.h>
 #include "hiview_global.h"
 #include "ipc_process_skeleton.h"
@@ -157,7 +157,7 @@ void SysEventServiceSmallTest::SetUpTestCase()
             reinterpret_cast<void*>(uc->uc_mcontext.arm_pc),
             reinterpret_cast<void*>(uc->uc_mcontext.arm_lr));
         fflush(stdout);
-        _exit(99);
+        _exit(-1);
     };
     sa.sa_flags = SA_SIGINFO;
     sigaction(SIGSEGV, &sa, nullptr);

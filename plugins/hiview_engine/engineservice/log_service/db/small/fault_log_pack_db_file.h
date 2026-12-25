@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2026 Huawei Device Co., Ltd.
- * Description: fault log pack database file storage (small adaptation)
+ * Description: fault log pack database file stub (storage temporarily disabled)
  * Create: 2024-10-31
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,23 +21,13 @@
 #include <string>
 
 #include "fault_log_pack_common_define.h"
-#include "json/json.h"
 
 namespace OHOS {
 namespace HiviewDFX {
-// {
-//   "records": [{"domain":"RELIABILITY","name":"MEMORY_LEAK","event_id":"xxx",
-//                "start_time":1730342638540,"end_time":1730342638540,
-//                "file_name":"xxx_NORMAL.zip","file_size":15124,"reason":0}]
-// }
 class FaultLogPackDbFile {
 public:
-        static std::string Init(const std::string& dirPath);
+    static std::string Init(const std::string& dirPath);
     static void Replace(const std::string& dbFilePath, const FaultLogPack::FaultLogPackData& logPackData);
-
-private:
-    static bool Load(const std::string& dbFilePath, Json::Value& root);
-    static bool Save(const std::string& dbFilePath, const Json::Value& root);
 };
 } // HiviewDFX
 } // OHOS

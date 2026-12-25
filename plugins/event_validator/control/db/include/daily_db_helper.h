@@ -44,18 +44,7 @@ public:
     void Report();
 
 private:
-    void InitDb();
-    bool InitDbPath();
-    void InitDbStore();
-    void CloseDbStore();
-    void PrepareOldDbFilesBeforeReport();
-    void ReportDailyEvent();
-    void PrepareNewDbFilesAfterReport();
-
-private:
     std::string workPath_;
-    std::string dbPath_;
-    std::string uploadPath_;
 };
 } // namespace HiviewDFX
 } // namespace OHOS

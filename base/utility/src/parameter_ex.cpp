@@ -41,7 +41,8 @@ struct ParamWatchItem {
     std::string lastValue;
 };
 
-// The lite parameter client does not provide a watch interface, so use polling to simulate parameter change notifications.
+// The lite parameter client does not provide a watch interface, so use polling to simulate parameter change
+// notifications.
 class ParamWatcher {
 public:
     static ParamWatcher& GetInstance()

@@ -93,7 +93,6 @@ HWTEST_F(PluginTest, PluginTest004, testing::ext::TestSize.Level0)
      * @tc.steps: step1. create Plugin and bind work loop.
      * @tc.steps: step2. delay event and check pending status.
      */
-    printf("PluginTest004 start\n");
     Plugin plugin;
     plugin.OnLoad();
     auto event = plugin.GetEvent(Event::SYS_EVENT);
@@ -109,7 +108,6 @@ HWTEST_F(PluginTest, PluginTest004, testing::ext::TestSize.Level0)
     ASSERT_TRUE(pipelineEvent->hasPending_);
     sleep(3);
     plugin.OnUnload();
-    printf("PluginTest004 end\n");
 }
 
 /**
@@ -124,7 +122,6 @@ HWTEST_F(PluginTest, PluginTest005, testing::ext::TestSize.Level0)
      * @tc.steps: step1. create Plugin and load it.
      * @tc.steps: step2. update active time by delay and check.
      */
-    printf("PluginTest005 start\n");
     Plugin plugin;
     plugin.OnLoad();
     // lite Plugin::OnLoad does not touch the active time; update it explicitly
@@ -142,7 +139,6 @@ HWTEST_F(PluginTest, PluginTest005, testing::ext::TestSize.Level0)
     }
     ASSERT_GE(lastActiveTime2, lastActiveTime1);
     plugin.OnUnload();
-    printf("PluginTest005 end\n");
 }
 
 /**
@@ -157,7 +153,6 @@ HWTEST_F(PluginTest, PluginTest006, testing::ext::TestSize.Level0)
      * @tc.steps: step1. create Plugin and load it.
      * @tc.steps: step2. invoke set/get and bundle interface.
      */
-    printf("PluginTest006 start\n");
     Plugin plugin;
     plugin.OnLoad();
 
@@ -178,7 +173,6 @@ HWTEST_F(PluginTest, PluginTest006, testing::ext::TestSize.Level0)
     plugin.SubUseCount();
     ASSERT_EQ(plugin.GetUseCount(), 0);
     plugin.OnUnload();
-    printf("PluginTest006 end\n");
 }
 
 /**

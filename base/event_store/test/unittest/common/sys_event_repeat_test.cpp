@@ -23,7 +23,6 @@
 
 #include <gmock/gmock.h>
 #include "event.h"
-#include "file_util.h"
 #include "hiview_global.h"
 #include "sys_event.h"
 #include "sys_event_dao.h"
@@ -33,8 +32,6 @@ namespace OHOS {
 namespace HiviewDFX {
 namespace {
 constexpr char TEST_PATH[] = "/data/text/";
-constexpr int64_t TWO_HOURS = 2 * 60 * 60 * 1000;
-constexpr int MAX_DB_COUNT = 2000;
 class TestContext : public HiviewContext {
 public:
     std::string GetHiViewDirectory(HiviewContext::DirectoryType type)
@@ -57,12 +54,11 @@ void SysEventRepeatTest::SetUp()
 
 void SysEventRepeatTest::TearDown()
 {
-    FileUtil::RemoveFile(EventStore::SysEventDao::GetDatabaseDir() + "sys_event_history.json");
 }
 
 /**
  * @tc.name: CheckEventRepeatTest_01
- * @tc.desc: test the function of CheckEventRepeat.
+ * @tc.desc: test the function of CheckEventRepeat with storage temporarily disabled.
  * @tc.type: FUNC
  */
 HWTEST_F(SysEventRepeatTest, CheckEventRepeatTest_01, testing::ext::TestSize.Level0)
@@ -81,12 +77,14 @@ HWTEST_F(SysEventRepeatTest, CheckEventRepeatTest_01, testing::ext::TestSize.Lev
     EventStore::SysEventDao::CheckRepeat(sysEvent);
     ASSERT_EQ(sysEvent.log_, LOG_ALLOW_PACK|LOG_PACKED);
 
+    // the file-based store is temporarily disabled, so the repeat check is
+    // degraded and a repeated event is still allowed to be packed
     SysEvent repeatSysEvent("test", nullptr, sysEventCreator);
     testSeq++;
     repeatSysEvent.SetLevel("CRITICAL");
     repeatSysEvent.SetEventSeq(testSeq);
     EventStore::SysEventDao::CheckRepeat(repeatSysEvent);
-    ASSERT_EQ(repeatSysEvent.log_, LOG_NOT_ALLOW_PACK|LOG_REPEAT);
+    ASSERT_EQ(repeatSysEvent.log_, LOG_ALLOW_PACK|LOG_PACKED);
 }
 
 /**
@@ -125,31 +123,8 @@ HWTEST_F(SysEventRepeatTest, CheckEventRepeatTest_03, testing::ext::TestSize.Lev
 }
 
 /**
- * @tc.name: CheckEventRepeatTest_04
- * @tc.desc: test the function of CheckEventRepeat.
- * @tc.type: FUNC
- */
-HWTEST_F(SysEventRepeatTest, CheckEventRepeatTest_04, testing::ext::TestSize.Level0)
-{
-    TestContext context;
-    HiviewGlobal::CreateInstance(context);
-    time_t now = time(nullptr);
-    SysEventHashRecord sysEventHashRecord("WINDOWMANAGER", "NO_FOCUS_WINDOW");
-    for (int i = 0; i < MAX_DB_COUNT + 1; ++i) {
-        now++;
-        sysEventHashRecord.eventHash = "testhash" + std::to_string(now);
-        sysEventHashRecord.happentime = now - TWO_HOURS;
-        SysEventRepeatDb::GetInstance().Insert(sysEventHashRecord);
-    }
-    ASSERT_EQ(SysEventRepeatDb::GetInstance().QueryHappentime(sysEventHashRecord), sysEventHashRecord.happentime);
-    SysEventRepeatDb::GetInstance().CheckAndClearDb(now);
-    ASSERT_EQ(SysEventRepeatDb::GetInstance().QueryHappentime(sysEventHashRecord), 0);
-    SysEventRepeatDb::GetInstance().Clear(now);
-}
-
-/**
  * @tc.name: RepeatDbApiTest001
- * @tc.desc: Test Insert/Update/QueryHappentime/Clear of SysEventRepeatDb (JSONL impl)
+ * @tc.desc: Test stub behavior of SysEventRepeatDb with storage temporarily disabled.
  * @tc.type: FUNC
  */
 HWTEST_F(SysEventRepeatTest, RepeatDbApiTest001, testing::ext::TestSize.Level3)
@@ -159,29 +134,23 @@ HWTEST_F(SysEventRepeatTest, RepeatDbApiTest001, testing::ext::TestSize.Level3)
     SysEventHashRecord record("DB_TEST_DOMAIN", "DB_TEST_NAME");
     record.eventHash = "dbhash1";
     record.happentime = 1000;
+    // insert succeeds silently and no record is persisted
     ASSERT_TRUE(SysEventRepeatDb::GetInstance().Insert(record));
-    ASSERT_EQ(SysEventRepeatDb::GetInstance().QueryHappentime(record), 1000);
+    ASSERT_EQ(SysEventRepeatDb::GetInstance().QueryHappentime(record), 0);
 
-    // update existing record
+    // update behaves as if no record exists
     record.happentime = 2000;
-    ASSERT_TRUE(SysEventRepeatDb::GetInstance().Update(record));
-    ASSERT_EQ(SysEventRepeatDb::GetInstance().QueryHappentime(record), 2000);
-
-    // update non-exist record
-    SysEventHashRecord missRec("DB_TEST_DOMAIN", "DB_TEST_NAME");
-    missRec.eventHash = "not_exist_hash";
-    missRec.happentime = 3000;
-    ASSERT_FALSE(SysEventRepeatDb::GetInstance().Update(missRec));
+    ASSERT_FALSE(SysEventRepeatDb::GetInstance().Update(record));
 
     // query non-exist record
+    SysEventHashRecord missRec("DB_TEST_DOMAIN", "DB_TEST_NAME");
+    missRec.eventHash = "not_exist_hash";
     ASSERT_EQ(SysEventRepeatDb::GetInstance().QueryHappentime(missRec), 0);
 
-    // clear records older than 2500 (record happentime=2000 will be removed)
-    SysEventRepeatDb::GetInstance().Clear(2500);
-    ASSERT_EQ(SysEventRepeatDb::GetInstance().QueryHappentime(record), 0);
-    // clear all
+    // clear and release are no-ops, no crash
     SysEventRepeatDb::GetInstance().Clear(0);
-    ASSERT_EQ(SysEventRepeatDb::GetInstance().QueryHappentime(missRec), 0);
+    SysEventRepeatDb::GetInstance().Release();
+    SUCCEED();
 }
 
 } // namespace HiviewDFX

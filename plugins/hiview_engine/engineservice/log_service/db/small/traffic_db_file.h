@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2026 Huawei Device Co., Ltd.
- * Description: traffic database file storage (small adaptation)
+ * Description: traffic database file stub (storage temporarily disabled)
  * Author: dengchao
  * Create: 2022-06-07
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -22,19 +22,13 @@
 #include <string>
 #include <vector>
 
-#include "json/json.h"
-
 #include "traffic_database_helper.h"
 
 namespace OHOS {
 namespace HiviewDFX {
-// {
-//   "date": 2022010101,
-//   "traffic": [{"domain":"common","daily_traffic":1000,"weekly_traffic":2000,"count":1,"today_used":1200}]
-// }
 class TrafficDbFile {
 public:
-        static std::string Init(const std::string& dirPath);
+    static std::string Init(const std::string& dirPath);
     static bool GetDate(const std::string& dbFilePath, int64_t& date);
     static bool UpdateDate(const std::string& dbFilePath, int64_t date);
     static bool GetUsedTraffic(const std::string& dbFilePath, const std::string& domain, TrafficUsed& used);
@@ -43,10 +37,6 @@ public:
     static void RemoveDailyDomainRecords(const std::string& dbFilePath);
     static void RemoveWeeklyDomainRecords(const std::string& dbFilePath);
     static bool GetDataEntries(const std::string& dbFilePath, std::vector<TrafficUsed>& entries);
-
-private:
-    static bool Load(const std::string& dbFilePath, Json::Value& root);
-    static bool Save(const std::string& dbFilePath, const Json::Value& root);
 };
 } // HiviewDFX
 } // OHOS

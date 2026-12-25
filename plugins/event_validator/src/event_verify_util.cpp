@@ -117,7 +117,8 @@ void EventVerifyUtil::DecorateSysEvent(const std::shared_ptr<SysEvent> event, co
     if (!testType.empty()) {
         event->SetEventValue(TEST_TYPE_KEY, testType);
     }
-    event->preserve_ = baseInfo.keyConfig.preserve;    event->SetId(id); // add hashcode id
+    event->preserve_ = baseInfo.keyConfig.preserve;
+    event->SetId(id); // add hashcode id
     event->SetReportInterval(baseInfo.reportInterval);
 }
 } // namespace HiviewDFX

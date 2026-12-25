@@ -455,7 +455,6 @@ void SysEventServiceSmallImpl::RemoveDeadListener(const SvcIdentity& callback)
 
 bool SysEventServiceSmallImpl::HasAccessPermission() const
 {
-
     int32_t uid = static_cast<int32_t>(GetCallingUid());
     if (uid <= HID_OHOS || uid == HID_SHELL) {
         return true;

@@ -16,7 +16,6 @@
 #ifndef SYS_EVENT_REPEAT_DB_H
 #define SYS_EVENT_REPEAT_DB_H
 
-#include <mutex>
 #include <string>
 
 #include "singleton.h"
@@ -42,14 +41,6 @@ public:
     void CheckAndClearDb(const int64_t happentime);
     void Clear(const int64_t happentime);
     void Release();
-
-private:
-    void ClearHistory(const int64_t happentime);
-    void RefreshDbCount();
-
-private:
-    int64_t dbCount_ = 0;
-    std::mutex dbMutex_;
 };
 } // HiviewDFX
 } // OHOS
