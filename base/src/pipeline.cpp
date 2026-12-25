@@ -110,10 +110,9 @@ void PipelineEvent::FillPipelineInfo(std::shared_ptr<Plugin> caller, const std::
     if (deliverFromCurrent) {
         while (!seq.empty()) {
             auto& plugin = seq.front();
-            if (auto pluginPtr = plugin.lock()) {
-                if (pluginPtr->GetName() == caller->GetName()) {
-                    break;
-                }
+            if (auto pluginPtr = plugin.lock(); pluginPtr != nullptr &&
+                pluginPtr->GetName() == caller->GetName()) {
+                break;
             }
             seq.pop_front();
         }

@@ -1,8 +1,5 @@
 /*
  * Copyright (c) 2026 Huawei Device Co., Ltd.
- * Description: utility function
- * Author: zongquan
- * Create: 2022-06-09
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -26,8 +23,6 @@
 
 #include "file_util.h"
 #include "hiview_logger.h"
-
-extern char** environ;
 
 namespace OHOS::HiviewDFX {
 DEFINE_LOG_TAG("HIVIEW_COMMAND_EXECUTOR");
@@ -99,8 +94,8 @@ void CommandExecotor::ExecuteChildProcess(const std::string& cmd, const std::vec
         argv.push_back(const_cast<char *>(arg.c_str()));
     }
     argv.push_back(nullptr); // run exec command need argv to end with nullptr.
-    // pass the caller environment so that the command can be found through PATH
-    if (execvpe(argv[0], &argv[0], environ) < 0) {
+    // execvp searches the command through PATH and inherits the caller environment
+    if (execvp(argv[0], &argv[0]) < 0) {
         HIVIEW_LOGE("run command %{public}s execvp error.", cmd.c_str());
         dprintf(STDERR_FILENO, "EXEC_FAIL cmd=%s errno=%d\n", cmd.c_str(), errno);
     }

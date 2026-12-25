@@ -1,7 +1,5 @@
 /*
  * Copyright (c) 2026 Huawei Device Co., Ltd.
- * Description: parse tar file
- * Create: 2022-05-06
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -83,8 +81,8 @@ void GetTagNumberRangeValue(const std::string &tagStr,
     std::regex regexPattern("^" + tagStr + "(\\d+)_(\\d+)$");
     std::smatch matchResult;
     if (std::regex_match(optionValue, matchResult, regexPattern)) {
-        lValue = static_cast<uint16_t>(ConvertStringToNumber(std::string(matchResult[1]), 0)); // first number
-        rValue = static_cast<uint16_t>(ConvertStringToNumber(std::string(matchResult[2]), 0)); // second number
+        lValue = static_cast<uint16_t>(ConvertStringToNumber(std::string(matchResult[1]), 0)); // 1, first number
+        rValue = static_cast<uint16_t>(ConvertStringToNumber(std::string(matchResult[2]), 0)); // 2, second number
     }
 }
 

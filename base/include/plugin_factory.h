@@ -35,6 +35,8 @@ struct DllExport PluginRegistInfo {
     bool needStartupLoading;
 };
 
+using PluginRegistInfoMap = std::unordered_map<std::string, std::shared_ptr<PluginRegistInfo>>;
+
 class DllExport PluginFactory {
 public:
     static void RegisterPlugin(const std::string& name, std::shared_ptr<PluginRegistInfo> func);
@@ -43,8 +45,7 @@ public:
     static std::shared_ptr<PluginRegistInfo> GetGlobalPluginInfo(const std::string& name);
 
 private:
-    static std::shared_ptr<std::unordered_map<std::string, std::shared_ptr<PluginRegistInfo>>>
-        GetGlobalPluginRegistryMap();
+    static std::shared_ptr<PluginRegistInfoMap> GetGlobalPluginRegistryMap();
 };
 
 class PluginRegister {

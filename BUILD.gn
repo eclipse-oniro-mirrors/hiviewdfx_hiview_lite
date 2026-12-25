@@ -126,11 +126,6 @@ if (ohos_kernel_type == "linux") {
     outputs = [ "$root_out_dir/system/etc/hiview/{{source_file_part}}" ]
   }
 
-  copy("hiview_dispatch_rule") {
-    sources = [ "service/config/dispatch_rule/SysEventPipeline" ]
-    outputs = [ "$root_out_dir/system/etc/hiview/dispatch_rule/{{source_file_part}}" ]
-  }
-
   copy("hiview_listener_rule") {
     sources = [ "plugins/hiview_engine/config/listener_rule/FaultLogPackPlugin" ]
     outputs = [ "$root_out_dir/system/etc/hiview/listener_rule/{{source_file_part}}" ]
@@ -201,7 +196,6 @@ if (ohos_kernel_type == "linux") {
       ":hiview_small_exe",
       ":hiview_hisysevent_def",
       ":hiview_runtime_configs",
-      ":hiview_dispatch_rule",
       ":hiview_listener_rule",
       ":fault_log_pack_config",
     ]

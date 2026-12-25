@@ -1,7 +1,5 @@
 /*
  * Copyright (c) 2026 Huawei Device Co., Ltd.
- * Description: hiview engine database helper
- * Create: 2025-06-23
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at

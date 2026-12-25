@@ -69,8 +69,10 @@ std::shared_ptr<T> DelayedSingleton<T>::GetInstance()
 
     std::lock_guard<std::mutex> lock(mutex_);
     if (atomic_load(&instance_) == nullptr) {
-        std::shared_ptr<T> temp(new (std::nothrow) T);
-        atomic_store(&instance_, temp);
+        auto temp = std::shared_ptr<T>(new (std::nothrow) T);
+        if (temp != nullptr) {
+            atomic_store(&instance_, temp);
+        }
     }
 
     return atomic_load(&instance_);
