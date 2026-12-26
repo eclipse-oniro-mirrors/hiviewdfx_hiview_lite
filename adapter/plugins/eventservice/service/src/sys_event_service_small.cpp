@@ -23,7 +23,6 @@
 #include "event_json_parser.h"
 #include "hiview_logger.h"
 #include "query_argument.h"
-#include "ohos_errno.h"
 #include "ohos_init.h"
 #include "ipc_skeleton.h"
 #include "ret_code.h"

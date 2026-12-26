@@ -37,8 +37,7 @@
         "hisysevent_config": [
             "//base/hiviewdfx/hiview_lite/hisysevent/hisysevent.yaml",
             "//base/hiviewdfx/hiview_lite/hisysevent/hiviewdfx.yaml",
-            "//base/hiviewdfx/hiview_lite/hisysevent/hiview_log_svc.yaml",
-            "//base/hiviewdfx/hiview_lite/hisysevent/performance.yaml"
+            "//base/hiviewdfx/hiview_lite/hisysevent/hiview_log_svc.yaml"
         ],
         "deps": {
             "components": [
@@ -52,8 +51,7 @@
                 "jsoncpp",
                 "cJSON",
                 "init",
-                "hievent_lite",
-                "faultloggerd"
+                "hievent_lite"
             ],
             "third_party": [
                 "bounds_checking_function"

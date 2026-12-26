@@ -93,7 +93,6 @@ if (ohos_kernel_type == "linux") {
       "hisysevent/hisysevent.yaml",
       "hisysevent/hiviewdfx.yaml",
       "hisysevent/hiview_log_svc.yaml",
-      "hisysevent/performance.yaml",
     ]
     outputs = [ "$target_gen_dir/hisysevent_def_out/hisysevent.zip" ]
     args = [
@@ -129,6 +128,13 @@ if (ohos_kernel_type == "linux") {
   copy("hiview_listener_rule") {
     sources = [ "plugins/hiview_engine/config/listener_rule/FaultLogPackPlugin" ]
     outputs = [ "$root_out_dir/system/etc/hiview/listener_rule/{{source_file_part}}" ]
+  }
+
+  # init(lite) scans /system/etc/init/*.cfg at boot (services/init/lite/init.c
+  # ParseCfgByPriority, OTHER_CFG_PATH); same pattern as standard hiview.cfg.
+  copy("hiview_init_cfg") {
+    sources = [ "service/config/hiview.cfg" ]
+    outputs = [ "$root_out_dir/system/etc/init/{{source_file_part}}" ]
   }
 
   action("fault_log_pack_config_gen") {
@@ -197,6 +203,7 @@ if (ohos_kernel_type == "linux") {
       ":hiview_hisysevent_def",
       ":hiview_runtime_configs",
       ":hiview_listener_rule",
+      ":hiview_init_cfg",
       ":fault_log_pack_config",
     ]
   }
