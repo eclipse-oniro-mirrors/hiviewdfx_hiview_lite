@@ -35,9 +35,7 @@ config("event_raw_base_config_test") {
 unittest("EventRawBaseTest") {
   configs = [ ":event_raw_base_config_test" ]
 
-  sources = [
-    "unittest/common/event_raw_base_test.cpp",
-  ]
+  sources = [ "unittest/common/event_raw_base_test.cpp" ]
 
   deps = [
     "$hiview_base:hiviewbase_small",
@@ -60,9 +58,7 @@ config("event_raw_encoded_and_decoded_config_test") {
 unittest("EventRawEncodedAndDecodedTest") {
   configs = [ ":event_raw_encoded_and_decoded_config_test" ]
 
-  sources = [
-    "unittest/common/event_raw_encoded_and_decoded_test.cpp",
-  ]
+  sources = [ "unittest/common/event_raw_encoded_and_decoded_test.cpp" ]
 
   deps = [
     "$hiview_base:hiviewbase_small",
@@ -77,9 +73,7 @@ unittest("EventRawEncodedAndDecodedTest") {
 unittest("DecodedEventExtTest") {
   configs = [ ":event_raw_encoded_and_decoded_config_test" ]
 
-  sources = [
-    "unittest/common/decoded_event_ext_test.cpp",
-  ]
+  sources = [ "unittest/common/decoded_event_ext_test.cpp" ]
 
   deps = [
     "$hiview_base:hiviewbase_small",
@@ -94,9 +88,7 @@ unittest("DecodedEventExtTest") {
 unittest("RawDataBuilderExtTest") {
   configs = [ ":event_raw_encoded_and_decoded_config_test" ]
 
-  sources = [
-    "unittest/common/raw_data_builder_ext_test.cpp",
-  ]
+  sources = [ "unittest/common/raw_data_builder_ext_test.cpp" ]
 
   deps = [
     "$hiview_base:hiviewbase_small",

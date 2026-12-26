@@ -37,8 +37,8 @@ source_set("sys_event_store_small") {
     "$hiview_core:hiview_core_small",
     "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits/hisysevent:libhisysevent",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
-    "//foundation/communication/ipc/interfaces/innerkits/c/ipc:ipc_single",
     "//build/lite/config/component/cJSON:cjson_static",
+    "//foundation/communication/ipc/interfaces/innerkits/c/ipc:ipc_single",
     "//third_party/jsoncpp:jsoncpp_static",
   ]
 }

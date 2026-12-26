@@ -46,12 +46,11 @@ static_library("event_store_source_small") {
     "dao/sys_event_query.cpp",
     "dao/sys_event_query_wrapper.cpp",
     "sequence/sys_event_sequence_mgr.cpp",
-
-    "store/src/sys_event_repeat_db.cpp",
     "store/src/sys_event_backup.cpp",
     "store/src/sys_event_database.cpp",
     "store/src/sys_event_doc.cpp",
     "store/src/sys_event_doc_lru_cache.cpp",
+    "store/src/sys_event_repeat_db.cpp",
     "store/src/sys_event_repeat_guard.cpp",
   ]
 
@@ -61,11 +60,11 @@ static_library("event_store_source_small") {
     "$hiview_root/utility/common_utils:hiview_reliability_common_utils_small",
     "config:event_store_config_source_small",
     "utility:event_store_utility_source_small",
-    "//build/lite/config/component/zlib:zlib_static",
     "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits/hisysevent:libhisysevent",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//build/lite/config/component/zlib:zlib_static",
     "//foundation/communication/ipc/interfaces/innerkits/c/ipc:ipc_single",
-    "//third_party/mbedtls:mbedtls_static",
     "//third_party/jsoncpp:jsoncpp_static",
+    "//third_party/mbedtls:mbedtls_static",
   ]
 }

@@ -45,7 +45,7 @@ unittest("UtilityCommonUtilsTest") {
     "$hiview_base/utility:hiview_utility_small",
     "$hiview_root/utility/common_utils:hiview_reliability_common_utils_small",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
-    "//third_party/mbedtls:mbedtls_static",
     "//build/lite/config/component/cJSON:cjson_static",
+    "//third_party/mbedtls:mbedtls_static",
   ]
 }

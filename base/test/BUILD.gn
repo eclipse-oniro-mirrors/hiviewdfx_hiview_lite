@@ -96,8 +96,6 @@ unittest("PluginPipelineTest") {
   configs = [ ":unittest_config" ]
 
   sources = [
-    "unittest/common/pipeline_test.cpp",
-    "unittest/common/plugin_example.cpp",
     # compile example plugins directly: LTO/linker GC drops their static
     # registration objects when only pulled in as static lib deps, which
     # makes PluginFactory::GetPlugin return null and crash the tests
@@ -106,6 +104,8 @@ unittest("PluginPipelineTest") {
     "$hiview_test/plugins/examples/event_processor_example3/event_processor_example3.cpp",
     "$hiview_test/plugins/examples/event_processor_example4/event_processor_example4.cpp",
     "$hiview_test/plugins/examples/event_source_example/event_source_example.cpp",
+    "unittest/common/pipeline_test.cpp",
+    "unittest/common/plugin_example.cpp",
   ]
 
   include_dirs = [

@@ -42,28 +42,26 @@ static_library("hiview_utility_small") {
     "src/hiview_zip_util.cpp",
     "src/memory_util.cpp",
     "src/parameter_ex.cpp",
-
     "src/string_util.cpp",
     "src/thread_util.cpp",
     "src/time_util.cpp",
   ]
 
   defines = []
+
   #if (use_musl && musl_use_jemalloc && musl_use_jemalloc_dfx_intf) {
   #  defines += [ "USE_JEMALLOC_DFX_INTF" ]
   #}
 
   deps = [
     "$hiview_base:logger_small",
-
-    "//build/lite/config/component/zlib:zlib_static",
     "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits/hisysevent:libhisysevent",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
-
     "//base/startup/init/interfaces/innerkits:libbegetutil",
+    "//build/lite/config/component/cJSON:cjson_static",
+    "//build/lite/config/component/zlib:zlib_static",
     "//foundation/communication/ipc/interfaces/innerkits/c/ipc:ipc_single",
     "//third_party/bounds_checking_function:libsec_shared",
-    "//build/lite/config/component/cJSON:cjson_static",
     "//third_party/jsoncpp:jsoncpp_static",
   ]
 }

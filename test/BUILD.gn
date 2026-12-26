@@ -69,12 +69,12 @@ unittest("HolisticPlatformTest") {
   deps = [
     "$hiview_base:hiviewbase_small",
     "$hiview_core:hiview_core_small",
-    "$hiview_root/test/plugins/examples/event_processor_example1:event_processor_example1",
-    "$hiview_root/test/plugins/examples/event_processor_example2:event_processor_example2",
-    "$hiview_root/test/plugins/examples/event_processor_example3:event_processor_example3",
-    "$hiview_root/test/plugins/examples/event_processor_example4:event_processor_example4",
-    "$hiview_root/test/plugins/examples/event_processor_example5:event_processor_example5",
-    "$hiview_root/test/plugins/examples/event_source_example:event_source_example",
+    "$hiview_root/test/plugins/examples/event_processor_example1",
+    "$hiview_root/test/plugins/examples/event_processor_example2",
+    "$hiview_root/test/plugins/examples/event_processor_example3",
+    "$hiview_root/test/plugins/examples/event_processor_example4",
+    "$hiview_root/test/plugins/examples/event_processor_example5",
+    "$hiview_root/test/plugins/examples/event_source_example",
     "$hiview_test/plugins/examples_bundle:bundleplugintest",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
   ]

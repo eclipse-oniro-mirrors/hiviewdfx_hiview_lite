@@ -31,7 +31,6 @@ source_set("event_validator_small") {
   sources = [
     "control/config/daily_config.cpp",
     "control/daily_controller.cpp",
-
     "control/db/small/daily_db_helper.cpp",
     "src/event_delayed_util.cpp",
     "src/event_param_watcher.cpp",
@@ -45,8 +44,8 @@ source_set("event_validator_small") {
     "$hiview_core:hiview_core_small",
     "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits/hisysevent:libhisysevent",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
-    "//third_party/bounds_checking_function:libsec_shared",
     "//build/lite/config/component/cJSON:cjson_static",
+    "//third_party/bounds_checking_function:libsec_shared",
     "//third_party/jsoncpp:jsoncpp_static",
   ]
 }

@@ -31,11 +31,11 @@ unittest("EventServerTest") {
   sources = [ "event_server_test.cpp" ]
 
   deps = [
+    "$hiview_adapter/plugins/eventservice/service:sys_event_service_small",
     "$hiview_base:hiviewbase_small",
     "$hiview_base/utility:hiview_utility_small",
     "$hiview_core:hiview_core_small",
     "$hiview_plugin/sysevent_source:sysevent_source_small",
-    "$hiview_adapter/plugins/eventservice/service:sys_event_service_small",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
     "//third_party/jsoncpp:jsoncpp_static",
   ]

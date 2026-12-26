@@ -24,12 +24,13 @@ declare_args() {
 }
 
 input_build_file =
-  rebase_path("//base/hiviewdfx/hiview_lite/build/plugin_build.json")
+    rebase_path("//base/hiviewdfx/hiview_lite/build/plugin_build.json")
 
 plugin_static_deps = []
 plugin_ut_deps = []
 plugin_mst_deps = []
 plugin_config_json = read_file(input_build_file, "json")
+
 # must be the same as in plugin_build.json
 plugin_keys = []
 
@@ -47,6 +48,8 @@ foreach(plugin_key, plugin_keys) {
   plugin_ut_deps += [ plugin_ut_source ]
   plugin_mst_deps += [ plugin_mst_source ]
 
-  plugins_info = {}
-  plugin_info = {}
+  plugins_info = {
+  }
+  plugin_info = {
+  }
 }

@@ -45,8 +45,8 @@ unittest("EventReportUnitTest") {
 
   deps = [
     "$hiview_base:hiviewbase_small",
-    "$hiview_core:hiview_core_small",
     "$hiview_base/event_report:hiview_event_report_small",
+    "$hiview_core:hiview_core_small",
     "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits/hisysevent:libhisysevent",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
   ]

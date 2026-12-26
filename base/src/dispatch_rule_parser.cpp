@@ -134,7 +134,7 @@ void DispatchRuleParser::ParseDomainRule(const Json::Value& root)
         if (!jsonDomainArray[i]["domain"].isString()) {
             continue;
         }
-        DomainRule domainRule;
+        DomainRule domainRule{};
         std::string domainName = jsonDomainArray[i]["domain"].asString();
         ParseDomains(jsonDomainArray[i], domainRule);
         dispatchRule_->domainRuleMap[domainName] = domainRule;

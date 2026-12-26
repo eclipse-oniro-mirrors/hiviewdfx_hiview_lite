@@ -37,8 +37,8 @@ unittest("LogStoreUnitTest") {
 
   deps = [
     "$hiview_base:hiviewbase_small",
-    "$hiview_core:hiview_core_small",
     "$hiview_base/logstore:log_store_small",
+    "$hiview_core:hiview_core_small",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
   ]
 }

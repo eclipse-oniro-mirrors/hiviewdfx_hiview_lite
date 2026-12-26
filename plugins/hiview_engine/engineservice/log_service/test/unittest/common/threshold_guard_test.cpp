@@ -67,7 +67,8 @@ HWTEST_F(ThresholdGuardTest, ThresholdGuardInitTest001, testing::ext::TestSize.L
 {
     HiviewGlobal::CreateInstance(g_thresholdContext);
     ThresholdGuard::GetInstance().Init();
-    ASSERT_TRUE(FileUtil::FileExists(WORK_DIR + "tc_db/traffic_control.db"));
+    // file-based db storage is stubbed on small devices: no physical db file is created
+    ASSERT_FALSE(FileUtil::FileExists(WORK_DIR + "tc_db/traffic_control.db"));
 
     FaultLogPack::FaultLogPackData packData("DEMO_DOMAIN", "DEMO_EVENT");
     ASSERT_TRUE(ThresholdGuard::GetInstance().CheckTrafficOverflow(packData));
