@@ -62,14 +62,27 @@ unittest("PluginPlatformTest") {
     "unittest/common/plugin_platform_test.cpp",
   ]
 
+  # compile example plugins directly: the linker drops their static
+  # registration objects when they are only pulled from archives
+  sources += [
+    "$hiview_test/plugins/examples/event_processor_example1/event_processor_example1.cpp",
+    "$hiview_test/plugins/examples/event_processor_example2/event_processor_example2.cpp",
+    "$hiview_test/plugins/examples/event_processor_example3/event_processor_example3.cpp",
+    "$hiview_test/plugins/examples/event_processor_example4/event_processor_example4.cpp",
+    "$hiview_test/plugins/examples/event_source_example/event_source_example.cpp",
+  ]
+
+  include_dirs = [
+    "$hiview_test/plugins/examples/event_processor_example1",
+    "$hiview_test/plugins/examples/event_processor_example2",
+    "$hiview_test/plugins/examples/event_processor_example3",
+    "$hiview_test/plugins/examples/event_processor_example4",
+    "$hiview_test/plugins/examples/event_source_example",
+  ]
+
   deps = [
     "$hiview_base:hiviewbase_small",
     "$hiview_core:hiview_core_small",
-    "$hiview_root/test/plugins/examples/event_processor_example1",
-    "$hiview_root/test/plugins/examples/event_processor_example2",
-    "$hiview_root/test/plugins/examples/event_processor_example3",
-    "$hiview_root/test/plugins/examples/event_processor_example4",
-    "$hiview_root/test/plugins/examples/event_source_example",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
   ]
 

@@ -178,7 +178,10 @@ unittest("SysEventSequenceMgrTest") {
 
 config("sys_event_backup_test_config") {
   visibility = [ ":*" ]
-  include_dirs = [ "$hiview_base/event_store/store/include" ]
+  include_dirs = [
+    "$hiview_base/event_store/store/include",
+    "//third_party/zlib",
+  ]
   cflags = []
 }
 

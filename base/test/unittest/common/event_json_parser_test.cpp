@@ -50,6 +50,7 @@ void RestoreDefFile()
     FileUtil::RemoveFile("/data/service/el1/public/hiview/hisysevent_normal.def");
     FileUtil::RemoveFile("/data/service/el1/public/hiview/hisysevent_invalid.def");
     FileUtil::RemoveFile("/data/service/el1/public/hiview/hisysevent_update.def");
+    FileUtil::RemoveFile("/data/service/el1/public/hiview/hisysevent_more.def");
     FileUtil::RemoveFile("/data/service/el1/public/hiview/hiview_config_version");
 }
 
@@ -192,6 +193,45 @@ void PrepareUpdateDefFile()
 })");
 }
 
+void PrepareMoreDefFile()
+{
+    std::string longTag(110, 'T'); // 110: longer than the max tag length
+    std::string defStr = R"({
+    "MORE_DOMAIN": {
+        "NOTAG_NAME": {
+            "__BASE": {
+                "type": "SECURITY",
+                "level": "MINOR"
+            }
+        },
+        "EMPTYTAG_NAME": {
+            "__BASE": {
+                "type": "STATISTIC",
+                "level": "MINOR",
+                "tag": ""
+            }
+        },
+        "INTERVAL_NAME": {
+            "__BASE": {
+                "type": "STATISTIC",
+                "level": "MINOR",
+                "reportInterval": 30,
+                "privacy": 2
+            }
+        },
+        "LONGTAG_NAME": {
+            "__BASE": {
+                "type": "FAULT",
+                "level": "MINOR",
+                "tag": ")";
+    defStr.append(longTag).append(R"("
+            }
+        }
+    }
+})");
+    FileUtil::SaveStringToFile("/data/service/el1/public/hiview/hisysevent_more.def", defStr);
+}
+
 void PrepareDefFiles()
 {
     FileUtil::ForceCreateDirectory("/data/service/el1/public/hiview/");
@@ -199,6 +239,7 @@ void PrepareDefFiles()
     PrepareNormalDefFile();
     PrepareInvalidDefFile();
     PrepareUpdateDefFile();
+    PrepareMoreDefFile();
 }
 }
 
@@ -343,6 +384,44 @@ HWTEST_F(EventJsonParserTest, EventJsonParserQueryApiTest001, testing::ext::Test
         "NOT_DEF_NAME"), true);
     ASSERT_FALSE(EventJsonParser::GetInstance()->GetDefinedBaseInfoByDomainName("NOT_DEF_DOMAIN",
         "NOT_DEF_NAME").has_value());
+}
+
+/**
+ * @tc.name: EventJsonParserTagBranchTest001
+ * @tc.desc: Test tag, report interval and privacy branches of the def file parser
+ * @tc.type: FUNC
+ */
+HWTEST_F(EventJsonParserTest, EventJsonParserTagBranchTest001, testing::ext::TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. load a def file whose events miss, empty or overflow the tag.
+     * @tc.steps: step2. load an event with report interval and privacy values.
+     * @tc.expected: missing, empty and overflow tags all fall back to empty, interval is read.
+     */
+    FileUtil::RemoveFile("/data/service/el1/public/hiview/hisysevent.def");
+    FileUtil::RenameFile("/data/service/el1/public/hiview/hisysevent_more.def",
+        "/data/service/el1/public/hiview/hisysevent.def");
+    RemoveConfigVerFile();
+    EventJsonParser::GetInstance()->ReadDefFile();
+
+    auto parser = EventJsonParser::GetInstance();
+    // event without a tag keeps a null tag
+    ASSERT_EQ(parser->GetTagByDomainAndName("MORE_DOMAIN", "NOTAG_NAME"), "");
+    // event with an empty tag
+    ASSERT_EQ(parser->GetTagByDomainAndName("MORE_DOMAIN", "EMPTYTAG_NAME"), "");
+    // event with an overlong tag
+    ASSERT_EQ(parser->GetTagByDomainAndName("MORE_DOMAIN", "LONGTAG_NAME"), "");
+    // valid name in an existing domain but not defined
+    ASSERT_FALSE(parser->GetDefinedBaseInfoByDomainName("MORE_DOMAIN", "NO_SUCH_NAME").has_value());
+
+    // event with report interval and privacy
+    auto baseInfo = parser->GetDefinedBaseInfoByDomainName("MORE_DOMAIN", "INTERVAL_NAME");
+    ASSERT_TRUE(baseInfo.has_value());
+    ASSERT_EQ(baseInfo->reportInterval, 30);
+    ASSERT_EQ(baseInfo->keyConfig.privacy, 2);
+    ASSERT_EQ(parser->GetTypeByDomainAndName("MORE_DOMAIN", "INTERVAL_NAME"), 2); // 2: STATISTIC
+    ASSERT_EQ(parser->GetTagByDomainAndName("MORE_DOMAIN", "INTERVAL_NAME"), "");
+    ASSERT_TRUE(parser->GetPreserveByDomainAndName("MORE_DOMAIN", "NOTAG_NAME"));
 }
 } // namespace HiviewDFX
 } // namespace OHOS

@@ -18,6 +18,7 @@ config("tar_file_parser_config_test") {
 
   include_dirs = [
     ".",
+    "$hiview_plugin/hiview_engine",
     "$hiview_plugin/hiview_engine/engineservice/common/include",
     "$hiview_plugin/hiview_engine/engineservice/log_service/include",
     "$hiview_plugin/hiview_engine/utils/include",

@@ -14,6 +14,8 @@
  */
 #include "log_file_manager_test.h"
 
+#include <cstdio>
+
 #include "file_util.h"
 #include "log_file_manager.h"
 #include "log_item.h"
@@ -23,6 +25,23 @@ using namespace OHOS::HiviewDFX;
 
 namespace {
 const std::string TEST_DIR = "/data/test/log_file_manager_test/";
+constexpr int TAR_BLOCK_SIZE = 512;
+
+bool WriteTarBlock(const std::string& path, const std::string& json, int blockNum)
+{
+    std::string content = json;
+    if (static_cast<int>(json.size()) > blockNum * TAR_BLOCK_SIZE) {
+        return false;
+    }
+    content.append(blockNum * TAR_BLOCK_SIZE - static_cast<int>(json.size()), ' ');
+    FILE* file = fopen(path.c_str(), "wb");
+    if (file == nullptr) {
+        return false;
+    }
+    size_t written = fwrite(content.c_str(), sizeof(char), content.size(), file);
+    fclose(file);
+    return written == content.size();
+}
 }
 
 void LogFileManagerTest::SetUpTestCase()
@@ -214,5 +233,149 @@ HWTEST_F(LogFileManagerTest, LogFileManagerApiTest002, testing::ext::TestSize.Le
     manager.FilterLogFileList(emptyPackMap);
     // maintain record and clean
     manager.RecordMaintainInfo("api-test-desc", {"content1", "content2"});
+    SUCCEED();
+}
+
+/**
+ * @tc.name: LogFileManagerConfigVersionTest003
+ * @tc.desc: Test config version comparison between local and cloud version files
+ * @tc.type: FUNC
+ */
+HWTEST_F(LogFileManagerTest, LogFileManagerConfigVersionTest003, testing::ext::TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. write local and cloud version files with different versions.
+     * @tc.steps: step2. construct the manager for each version combination.
+     * @tc.expected: cloud dir is used only when cloud version is strictly newer.
+     */
+    // covers all comparison arms of InitConfigPath: newer main, newer sub,
+    // equal version, zero cloud main and missing local version file
+    const std::string localFile = "/system/etc/hiview/hiview_config_version";
+    const std::string cloudFile = "/data/service/el1/public/hiview/hiview_config_version";
+    const std::string cloudDir = "/data/service/el1/public/hiview/";
+    FileUtil::ForceCreateDirectory(cloudDir);
+    ASSERT_TRUE(FileUtil::SaveStringToFile(localFile, "1.0"));
+    ASSERT_TRUE(FileUtil::SaveStringToFile(cloudFile, "2.0"));
+    LogFileManager newerMain(true);
+    ASSERT_EQ(newerMain.GetConfigDir(), cloudDir);
+    ASSERT_TRUE(FileUtil::SaveStringToFile(cloudFile, "1.1"));
+    LogFileManager newerSub(true);
+    ASSERT_EQ(newerSub.GetConfigDir(), cloudDir);
+    ASSERT_TRUE(FileUtil::SaveStringToFile(cloudFile, "1.0"));
+    LogFileManager sameVer(true);
+    ASSERT_EQ(sameVer.GetConfigDir(), "/system/etc/hiview/");
+    ASSERT_TRUE(FileUtil::SaveStringToFile(cloudFile, "0.9"));
+    LogFileManager olderVer(true);
+    ASSERT_EQ(olderVer.GetConfigDir(), "/system/etc/hiview/");
+    ASSERT_TRUE(FileUtil::RemoveFile(localFile));
+    ASSERT_TRUE(FileUtil::SaveStringToFile(cloudFile, "2.0"));
+    LogFileManager noLocal(true);
+    ASSERT_EQ(noLocal.GetConfigDir(), "/system/etc/hiview/");
+    FileUtil::RemoveFile(cloudFile);
+}
+
+/**
+ * @tc.name: LogFileManagerDeepChainTest004
+ * @tc.desc: Test full log pack chain with fault and betaclub configs in cloud config dir
+ * @tc.type: FUNC
+ */
+HWTEST_F(LogFileManagerTest, LogFileManagerDeepChainTest004, testing::ext::TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. write fault and betaclub index/tar files into the cloud config dir.
+     * @tc.steps: step2. query log items by domain and build pack lists of both types.
+     * @tc.expected: items are parsed, cmd item is extracted and duplicate is dropped.
+     */
+    // covers domain/event query, ExtractCmdItem hash/extra/cmd branches and
+    // GetLogListFromItems collect/drop branches with a non empty items map
+    const std::string localFile = "/system/etc/hiview/hiview_config_version";
+    const std::string cloudDir = "/data/service/el1/public/hiview/";
+    ASSERT_TRUE(FileUtil::SaveStringToFile(localFile, "1.0"));
+    ASSERT_TRUE(FileUtil::SaveStringToFile(cloudDir + "hiview_config_version", "2.0"));
+    std::string faultCfg = R"~({"logs": [{"path": "/data/test/log_file_manager_test/fault_chain.log"}]})~";
+    ASSERT_TRUE(WriteTarBlock(cloudDir + "fault.tar", faultCfg, 1));
+    ASSERT_TRUE(FileUtil::SaveStringToFile(cloudDir + "fault.json",
+        R"~({"COVDOM/COVEVT": [0, 1], "covf": [0, 1]})~"));
+    std::string betaCfg = R"~({"logs": [
+        {"run": "cat /proc/version", "output": "covcmd"},
+        {"path": "/data/test/log_file_manager_test/dup.log"},
+        {"path": "/data/test/log_file_manager_test/dup.log"},
+        {"path": "/data/test/log_file_manager_test/dup.log", "extrakey": "KEY_[0-9]+"},
+        {"path": "/data/test/log_file_manager_test/missing.log"}]})~";
+    ASSERT_TRUE(WriteTarBlock(cloudDir + "betaclub.tar", betaCfg, 1));
+    ASSERT_TRUE(FileUtil::SaveStringToFile(cloudDir + "betaclub.json", R"~({"covb": [0, 1]})~"));
+    ASSERT_TRUE(FileUtil::SaveStringToFile(TEST_DIR + "dup.log", "x"));
+    ASSERT_TRUE(FileUtil::SaveStringToFile(TEST_DIR + "fault_chain.log", "y"));
+
+    LogFileManager manager(true);
+    std::list<LogItemPtr> logItems;
+    manager.GetLogItems(LOG_BUSINESS_TYPE_FAULT, "COVDOM", "COVEVT", logItems);
+    ASSERT_EQ(logItems.size(), 1UL);
+
+    std::unordered_map<std::string, std::list<LogPackUnit>> logPackList;
+    std::list<LogItemPtr> cmdList;
+    std::unordered_map<std::string, std::string> paramMap = {{"covb", ""}, {"covf", ""}};
+    manager.GetLogPackList(LOG_BUSINESS_TYPE_BETACLUB, {"covb"}, paramMap, logPackList, cmdList);
+    ASSERT_EQ(cmdList.size(), 1UL);
+    ASSERT_EQ(logPackList["covb"].size(), 1UL);
+    ASSERT_EQ(logPackList["covb"].front().logSrcPath_, TEST_DIR + "dup.log");
+
+    std::unordered_map<std::string, std::list<LogPackUnit>> faultPackList;
+    std::list<LogItemPtr> faultCmdList;
+    manager.GetLogPackList(LOG_BUSINESS_TYPE_FAULT, {"covf"}, paramMap, faultPackList, faultCmdList);
+    ASSERT_EQ(faultPackList["covf"].size(), 1UL);
+
+    FileUtil::RemoveFile(cloudDir + "fault.tar");
+    FileUtil::RemoveFile(cloudDir + "fault.json");
+    FileUtil::RemoveFile(cloudDir + "betaclub.tar");
+    FileUtil::RemoveFile(cloudDir + "betaclub.json");
+    FileUtil::RemoveFile(cloudDir + "hiview_config_version");
+    FileUtil::RemoveFile(localFile);
+}
+
+/**
+ * @tc.name: LogFileManagerKmsgAndCleanTest005
+ * @tc.desc: Test hilog_kmsg filter, non-empty directory delete failure and destructor clean
+ * @tc.type: FUNC
+ */
+HWTEST_F(LogFileManagerTest, LogFileManagerKmsgAndCleanTest005, testing::ext::TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. collect a hilog_kmsg file item through the fault list interface.
+     * @tc.steps: step2. delete a non-empty directory and destruct with a directory maintain path.
+     * @tc.expected: kmsg file is filtered out and the directory is kept after delete.
+     */
+    // covers the hilog_kmsg filter arm, the remove failure arm of DeleteFiles
+    // and the remove failure arm of the destructor
+    FileUtil::ForceCreateDirectory("/data/log/hilog/");
+    ASSERT_TRUE(FileUtil::SaveStringToFile("/data/log/hilog/hilog_kmsg.7", "kmsg"));
+    LogPathAttributes kmsgAttrs;
+    kmsgAttrs.dirPath = "/data/log/hilog/";
+    kmsgAttrs.pattern = "hilog_kmsg.*";
+    kmsgAttrs.latestNum = 1;
+    auto kmsgItem = std::make_shared<RegularMatchedLogItem>(kmsgAttrs, 0);
+    std::list<LogItemPtr> logItems = {kmsgItem};
+    std::unordered_map<std::string, std::string> paramMap;
+    std::list<LogPackUnit> logPackList;
+    LogFileManager manager(true);
+    manager.GetFaultLogListFromItems(logItems, paramMap, logPackList);
+    ASSERT_TRUE(logPackList.empty());
+    FileUtil::RemoveFile("/data/log/hilog/hilog_kmsg.7");
+
+    std::string nestedDir = TEST_DIR + "nested_dir";
+    FileUtil::ForceCreateDirectory(nestedDir);
+    ASSERT_TRUE(FileUtil::SaveStringToFile(nestedDir + "/inner.log", "x"));
+    std::list<LogPackUnit> delList = {LogPackUnit(nestedDir, true)};
+    manager.DeleteFiles(delList);
+    ASSERT_TRUE(FileUtil::IsDirectory(nestedDir));
+    FileUtil::RemoveFile(nestedDir + "/inner.log");
+    FileUtil::ForceRemoveDirectory(nestedDir);
+
+    {
+        LogFileManager silentManager(true);
+        std::string maintainPath = silentManager.GetMaintainFilePath();
+        FileUtil::ForceCreateDirectory(maintainPath);
+        ASSERT_TRUE(FileUtil::SaveStringToFile(maintainPath + "/keep.log", "x"));
+    }
     SUCCEED();
 }

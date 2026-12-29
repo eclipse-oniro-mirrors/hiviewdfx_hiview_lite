@@ -142,3 +142,61 @@ HWTEST_F(ParameterExTest, ParameterVersionStrTest001, testing::ext::TestSize.Lev
         << ", productModel=" << productModel << std::endl;
     ASSERT_FALSE(displayVersion.empty());
 }
+
+namespace {
+void OnParamChange(const char *key, const char *value, void *context)
+{
+    if (context != nullptr) {
+        auto* counter = static_cast<int*>(context);
+        (*counter)++;
+    }
+}
+}
+
+/**
+ * @tc.name: ParameterWatchTest001
+ * @tc.desc: Test registering and removing parameter watchers with invalid params
+ * @tc.type: FUNC
+ */
+HWTEST_F(ParameterExTest, ParameterWatchTest001, testing::ext::TestSize.Level3)
+{
+    std::string firstKey = TEST_KEY_PREFIX + "watch_first";
+    std::string secondKey = TEST_KEY_PREFIX + "watch_second";
+    int counter = 0;
+    ASSERT_EQ(Parameter::WatchParamChange(nullptr, OnParamChange, &counter), -1);
+    ASSERT_EQ(Parameter::WatchParamChange(firstKey.c_str(), nullptr, &counter), -1);
+    ASSERT_EQ(Parameter::WatchParamChange(firstKey.c_str(), OnParamChange, &counter), 0);
+    // the same watcher is registered only once
+    ASSERT_EQ(Parameter::WatchParamChange(firstKey.c_str(), OnParamChange, &counter), 0);
+    ASSERT_EQ(Parameter::WatchParamChange(secondKey.c_str(), OnParamChange, &counter), 0);
+    // another context is treated as a different watcher
+    ASSERT_EQ(Parameter::WatchParamChange(firstKey.c_str(), OnParamChange, nullptr), 0);
+
+    ASSERT_EQ(Parameter::RemoveParameterWatcherEx(nullptr, OnParamChange, &counter), -1);
+    ASSERT_EQ(Parameter::RemoveParameterWatcherEx(firstKey.c_str(), nullptr, &counter), -1);
+    ASSERT_EQ(Parameter::RemoveParameterWatcherEx(firstKey.c_str(), OnParamChange, &counter), 0);
+    ASSERT_EQ(Parameter::RemoveParameterWatcherEx(firstKey.c_str(), OnParamChange, nullptr), 0);
+    ASSERT_EQ(Parameter::RemoveParameterWatcherEx(secondKey.c_str(), OnParamChange, &counter), 0);
+}
+
+/**
+ * @tc.name: ParameterUserTypeTest001
+ * @tc.desc: Test GetUserType, WaitParamSync and the patch version string
+ * @tc.type: FUNC
+ */
+HWTEST_F(ParameterExTest, ParameterUserTypeTest001, testing::ext::TestSize.Level3)
+{
+    Parameter::UserType userType = Parameter::GetUserType();
+    ASSERT_TRUE(userType == Parameter::USER_TYPE_CHINA_COMMERCIAL ||
+        userType == Parameter::USER_TYPE_CHINA_BETA ||
+        userType == Parameter::USER_TYPE_OVERSEA_BETA ||
+        userType == Parameter::USER_TYPE_OVERSEA_COMMERCIAL);
+
+    std::string key = TEST_KEY_PREFIX + "sync_key";
+    ASSERT_EQ(Parameter::SetProperty(key, "sync_value"), true);
+    ASSERT_TRUE(Parameter::WaitParamSync(nullptr, "sync_value", 0) != 0);
+    ASSERT_EQ(Parameter::WaitParamSync(key.c_str(), "sync_value", 100), 0);
+    std::string sysVersion = Parameter::GetSysVersionStr();
+    ASSERT_EQ(sysVersion.empty(), Parameter::GetDisplayVersionStr().empty());
+    ASSERT_FALSE(Parameter::GetVersionTypeStr().empty());
+}

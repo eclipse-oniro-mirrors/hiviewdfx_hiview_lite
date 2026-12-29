@@ -17,6 +17,8 @@
 #include <cstdio>
 
 #include "file_util.h"
+#include "i_privacy_controller.h"
+#include "privacy_manager.h"
 #include "tar_file_parser.h"
 
 using namespace testing::ext;
@@ -218,4 +220,173 @@ HWTEST_F(TarFileParserTest, TarFileParserFullChainTest002, testing::ext::TestSiz
     std::unordered_map<std::string, uint32_t> maxQuotaMap;
     parser.GetMaxQuotaByIndex(index, maxQuotaMap);
     ASSERT_EQ(maxQuotaMap["logid2"], 4294967295UL);
+}
+
+namespace OHOS {
+namespace HiviewDFX {
+void IPrivacyController::OnConfigUpdate() {}
+bool IPrivacyController::IsUeEnabled()
+{
+    return true;
+}
+}
+}
+
+namespace {
+class DenyAllController : public IPrivacyController {
+public:
+    bool IsAllowed(const std::string& domain, uint8_t type, const std::string& level, uint8_t privacy)
+    {
+        return false;
+    }
+    bool IsAllowed(uint8_t level, uint8_t privacy) override
+    {
+        return false;
+    }
+    bool IsPrivacyAllowed(uint8_t privacy) override
+    {
+        return false;
+    }
+};
+}
+
+/**
+ * @tc.name: TarFileParserIndexErrorTest003
+ * @tc.desc: Test index parse error branches with an existing tar file
+ * @tc.type: FUNC
+ */
+HWTEST_F(TarFileParserTest, TarFileParserIndexErrorTest003, testing::ext::TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. create a one block tar with non-json content.
+     * @tc.steps: step2. parse with invalid json index and malformed block range entries.
+     * @tc.expected: all error branches are skipped and quota falls back to max value.
+     */
+    // covers jsonRoot null, short array, non-array value, non-number start/block,
+    // block num overflow, negative start position and short read branches
+    std::string tarPath = TEST_DIR + "err_chain.tar";
+    ASSERT_TRUE(WriteTarBlock(tarPath, "not_json_content", 1));
+
+    std::string indexPath = TEST_DIR + "err_index.json";
+    ASSERT_TRUE(FileUtil::SaveStringToFile(indexPath, "not_a_json"));
+    TarFileParser parser(indexPath, tarPath);
+    std::unordered_map<std::string, uint32_t> quotaMap;
+    parser.GetMaxQuotaByIndex({"logid1"}, quotaMap);
+    ASSERT_EQ(quotaMap["logid1"], 4294967295UL);
+
+    std::string indexPath2 = TEST_DIR + "err_index2.json";
+    std::string indexContent2 =
+        R"~({"a1": [1], "a2": "str", "a3": ["x", 1], "a4": [1, "y"], "a5": [0, 101],
+        "a6": [-5, 1], "a7": [0, 2]})~";
+    ASSERT_TRUE(FileUtil::SaveStringToFile(indexPath2, indexContent2));
+    TarFileParser parser2(indexPath2, tarPath);
+    std::vector<std::string> index2 = {"a1", "a2", "a3", "a4", "a5", "a6", "a7"};
+    std::unordered_map<std::string, uint32_t> quotaMap2;
+    parser2.GetMaxQuotaByIndex(index2, quotaMap2);
+    ASSERT_EQ(quotaMap2.size(), 7UL); // 7: all ids fall back to the max quota
+
+    // the tar content is not valid json, covering parse failure of log info
+    std::string indexPath3 = TEST_DIR + "err_index3.json";
+    ASSERT_TRUE(FileUtil::SaveStringToFile(indexPath3, R"~({"a7": [0, 1]})~"));
+    TarFileParser parser3(indexPath3, tarPath);
+    std::unordered_map<std::string, std::list<SwitchAttributes>> switchItemsMap;
+    parser3.GetSwitchItemsByIndex({"a7"}, switchItemsMap);
+    ASSERT_EQ(switchItemsMap["a7"].size(), 0UL);
+    std::unordered_map<std::string, std::list<LogItemPtr>> logItemsMap;
+    parser3.GetLogItemsByIndex({"a7"}, logItemsMap);
+    ASSERT_TRUE(logItemsMap.empty());
+}
+
+/**
+ * @tc.name: TarFileParserJsonBranchTest004
+ * @tc.desc: Test json content branches with privacy controller denied
+ * @tc.type: FUNC
+ */
+HWTEST_F(TarFileParserTest, TarFileParserJsonBranchTest004, testing::ext::TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. create a tar with path/dir/option/switch/import edge entries.
+     * @tc.steps: step2. parse with a denied privacy controller then without it.
+     * @tc.expected: denied parse returns no items, normal parse returns five items.
+     */
+    // covers UnifyDirPath empty/trailing-slash/placeholder branches, ParsingOption empty value,
+    // latest without digit, latest overflow, fileNumber without range, unknown option,
+    // switch missing-on and param-type switch, import non-string and missing template
+    std::string logConfig = R"~({"logs": [
+        {"path": "", "option": ""},
+        {"path": "/data/test/tar_parser_test/opt.log", "option": "latest="},
+        {"path": "/data/test/tar_parser_test/opt.log", "option": "latest=9999999999|fileNumber=1|unknownopt"},
+        {"dir": "/data/test/tar_parser_test/trail/"},
+        {"dir": "#placeholder", "pattern": "p"}],
+        "switch": [{"off": "0", "path": "/data/node"},
+        {"on": "1", "off": "0", "path": "persist.sys.flag"}],
+        "import": [42, "tpl_missing"]})~";
+    std::string tarPath = TEST_DIR + "json_branch.tar";
+    ASSERT_TRUE(WriteTarBlock(tarPath, logConfig, 2));
+    std::string indexPath = TEST_DIR + "json_branch_index.json";
+    ASSERT_TRUE(FileUtil::SaveStringToFile(indexPath, R"~({"logid1": [0, 2]})~"));
+    std::vector<std::string> index = {"logid1"};
+
+    PrivacyManager::SetPrivacyController(std::make_shared<DenyAllController>());
+    TarFileParser denyParser(indexPath, tarPath, true);
+    std::unordered_map<std::string, std::list<LogItemPtr>> denyItemsMap;
+    denyParser.GetLogItemsByIndex(index, denyItemsMap);
+    ASSERT_EQ(denyItemsMap["logid1"].size(), 0UL);
+    PrivacyManager::SetPrivacyController(nullptr);
+
+    TarFileParser parser(indexPath, tarPath, false);
+    std::unordered_map<std::string, std::list<LogItemPtr>> logItemsMap;
+    parser.GetLogItemsByIndex(index, logItemsMap);
+    ASSERT_EQ(logItemsMap["logid1"].size(), 5UL);
+
+    std::unordered_map<std::string, std::list<SwitchAttributes>> switchItemsMap;
+    parser.GetSwitchItemsByIndex(index, switchItemsMap);
+    ASSERT_EQ(switchItemsMap["logid1"].size(), 1UL);
+    ASSERT_EQ(switchItemsMap["logid1"].front().switchType, PARAM_TYPE_SWITCH);
+
+    std::unordered_map<std::string, uint32_t> maxQuotaMap;
+    parser.GetMaxQuotaByIndex(index, maxQuotaMap);
+    ASSERT_EQ(maxQuotaMap["logid1"], 4294967295UL);
+}
+
+/**
+ * @tc.name: TarFileParserEmptyArrayTest005
+ * @tc.desc: Test empty logs/import arrays and missing logs key in tar content
+ * @tc.type: FUNC
+ */
+HWTEST_F(TarFileParserTest, TarFileParserEmptyArrayTest005, testing::ext::TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. create a tar with empty logs and import arrays.
+     * @tc.steps: step2. create a tar without the logs key but with one switch.
+     * @tc.expected: empty logs return no items, missing logs key returns no items.
+     */
+    // covers empty logs/import loop branches and the missing logs key branch
+    std::string emptyCfg = R"~({"logs": [], "import": []})~";
+    std::string emptyTar = TEST_DIR + "empty_array.tar";
+    ASSERT_TRUE(WriteTarBlock(emptyTar, emptyCfg, 1));
+    std::string emptyIndex = TEST_DIR + "empty_array_index.json";
+    ASSERT_TRUE(FileUtil::SaveStringToFile(emptyIndex, R"~({"logid2": [0, 1]})~"));
+    TarFileParser emptyParser(emptyIndex, emptyTar);
+    std::vector<std::string> index = {"logid2"};
+    std::unordered_map<std::string, std::list<LogItemPtr>> emptyItemsMap;
+    emptyParser.GetLogItemsByIndex(index, emptyItemsMap);
+    ASSERT_EQ(emptyItemsMap["logid2"].size(), 0UL);
+    std::unordered_map<std::string, std::list<SwitchAttributes>> emptySwitchMap;
+    emptyParser.GetSwitchItemsByIndex(index, emptySwitchMap);
+    ASSERT_EQ(emptySwitchMap["logid2"].size(), 0UL);
+
+    std::string noLogsCfg = R"~({"switch": [{"on": "1", "off": "0", "path": "/data/node"}]})~";
+    std::string noLogsTar = TEST_DIR + "no_logs.tar";
+    ASSERT_TRUE(WriteTarBlock(noLogsTar, noLogsCfg, 1));
+    std::string noLogsIndex = TEST_DIR + "no_logs_index.json";
+    ASSERT_TRUE(FileUtil::SaveStringToFile(noLogsIndex, R"~({"logid3": [0, 1]})~"));
+    TarFileParser noLogsParser(noLogsIndex, noLogsTar);
+    std::unordered_map<std::string, std::list<LogItemPtr>> noLogsItemsMap;
+    noLogsParser.GetLogItemsByIndex({"logid3"}, noLogsItemsMap);
+    ASSERT_EQ(noLogsItemsMap["logid3"].size(), 0UL);
+    std::unordered_map<std::string, std::list<SwitchAttributes>> noLogsSwitchMap;
+    noLogsParser.GetSwitchItemsByIndex({"logid3"}, noLogsSwitchMap);
+    ASSERT_EQ(noLogsSwitchMap["logid3"].size(), 1UL);
+    ASSERT_EQ(noLogsSwitchMap["logid3"].front().switchType, NODE_TYPE_SWITCH);
 }

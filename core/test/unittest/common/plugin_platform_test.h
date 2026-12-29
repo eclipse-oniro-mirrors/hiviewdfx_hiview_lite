@@ -22,7 +22,7 @@ public:
     void SetUp();
     void TearDown() {};
 
-private:
+protected:
     OHOS::HiviewDFX::HiviewPlatform platform;
 };
 #endif // HIVIEW_PLUGIN_PLATFORM_TEST_H

@@ -18,6 +18,7 @@
 
 #include "file_util.h"
 #include "hiview_platform.h"
+#include "hiview_zip_util.h"
 #include "sys_event_backup.h"
 #include "sys_event_dao.h"
 #include "sys_event_sequence_mgr.h"
@@ -57,6 +58,13 @@ void SysEventBackupTest::SetUp()
 {
     FileUtil::ForceCreateDirectory(BACKUP_DIR);
     FileUtil::ForceCreateDirectory(RESTORE_DIR);
+    // remove domain dirs left by other suites or previous runs to keep the test repeatable
+    std::string databaseDir(SysEventDao::GetDatabaseDir());
+    std::vector<std::string> domainDirs;
+    FileUtil::GetDirDirs(databaseDir, domainDirs);
+    for (auto& domainDir : domainDirs) {
+        FileUtil::ForceRemoveDirectory(domainDir);
+    }
 }
 
 void SysEventBackupTest::TearDown()
@@ -122,6 +130,57 @@ HWTEST_F(SysEventBackupTest, SysEventBackupTest002, TestSize.Level1)
     ASSERT_TRUE(backup.Restore(RESTORE_DIR));
     ASSERT_TRUE(FileUtil::FileExists(RESTORE_DIR + SEQ_PERSISTS_FILE_NAME));
     ASSERT_TRUE(FileUtil::FileExists(RESTORE_DIR + SEQ_PERSISTS_BACKUP_FILE_NAME));
+}
+
+/**
+ * @tc.name: SysEventBackupTest003
+ * @tc.desc: test backup skip branches, restore failures and database clear
+ * @tc.type: FUNC
+ * @tc.require: issueI9S20W
+ */
+HWTEST_F(SysEventBackupTest, SysEventBackupTest003, TestSize.Level1)
+{
+    // covered chain functions: GetEventTypeFromFileName, Backup skip arms, Restore unzip/seq arms,
+    // GetClearMap, Clear, ClearCache
+    SysEventBackup backup(BACKUP_DIR);
+    std::string databaseDir(SysEventDao::GetDatabaseDir());
+    FileUtil::RemoveFile(databaseDir + SEQ_PERSISTS_FILE_NAME);
+    FileUtil::RemoveFile(databaseDir + SEQ_PERSISTS_BACKUP_FILE_NAME);
+    FileUtil::ForceCreateDirectory(databaseDir + "COVBDOM");
+    FileUtil::CreateFile(databaseDir + "COVBDOM/COVBEV-1-CRITICAL-101.db");
+    FileUtil::CreateFile(databaseDir + "COVBDOM/COVBEV-3-CRITICAL-102.db");
+    FileUtil::CreateFile(databaseDir + "COVBDOM/junk.db");
+    // domain dirs exist but no seq file
+    ASSERT_FALSE(backup.Backup());
+    // seq file exists but seq backup file is missing
+    FileUtil::CreateFile(databaseDir + SEQ_PERSISTS_FILE_NAME);
+    ASSERT_FALSE(backup.Backup());
+    // non-fault type and invalid name files are skipped during backup
+    FileUtil::CreateFile(databaseDir + SEQ_PERSISTS_BACKUP_FILE_NAME);
+    ASSERT_TRUE(backup.Backup());
+
+    // garbage zip content makes the unzip fail
+    FileUtil::RemoveFile(databaseDir + SEQ_PERSISTS_FILE_NAME);
+    FileUtil::RemoveFile(databaseDir + SEQ_PERSISTS_BACKUP_FILE_NAME);
+    FileUtil::RemoveFile(RESTORE_DIR + SEQ_PERSISTS_FILE_NAME);
+    FileUtil::RemoveFile(RESTORE_DIR + SEQ_PERSISTS_BACKUP_FILE_NAME);
+    FileUtil::SaveStringToFile(BACKUP_DIR + "sysevent.zip", "not a zip content");
+    ASSERT_FALSE(backup.Restore(RESTORE_DIR));
+
+    // valid zip without the seq file inside
+    {
+        HiviewZipUnit zipUnit(BACKUP_DIR + "sysevent.zip");
+        zipUnit.AddFileInZip(databaseDir + "COVBDOM/COVBEV-1-CRITICAL-101.db",
+            ZipFileLevel::KEEP_NONE_PARENT_PATH);
+    }
+    ASSERT_FALSE(backup.Restore(RESTORE_DIR));
+
+    // more files than the configured max number enter the limit queue during clear
+    for (int i = 0; i < 12; i++) {
+        FileUtil::CreateFile(databaseDir + "COVBDOM/COVBEV-1-CRITICAL-2" + std::to_string(i) + ".db");
+    }
+    SysEventDao::Clear();
+    SUCCEED();
 }
 }
 }

@@ -143,4 +143,134 @@ HWTEST_F(StringUtilTest, StringUtilHideTest001, testing::ext::TestSize.Level3)
     std::string hidden = StringUtil::HideSnInfo(snStr);
     ASSERT_NE(hidden, snStr);
     ASSERT_TRUE(hidden.find("****") != std::string::npos);
+    ASSERT_EQ(StringUtil::HideSnInfo(""), "");
+}
+
+/**
+ * @tc.name: StringUtilSplitStrTest001
+ * @tc.desc: Test SplitStr with empty parts, trim and empty separator
+ * @tc.type: FUNC
+ */
+HWTEST_F(StringUtilTest, StringUtilSplitStrTest001, testing::ext::TestSize.Level3)
+{
+    std::vector<std::string> strs;
+    StringUtil::SplitStr("  a , b ,, c ", ",", strs, false, true);
+    ASSERT_EQ(strs.size(), static_cast<size_t>(3));
+    ASSERT_EQ(strs[0], "a");
+    ASSERT_EQ(strs[1], "b");
+    ASSERT_EQ(strs[2], "c");
+
+    StringUtil::SplitStr("a,,b,", ",", strs, true, false);
+    ASSERT_EQ(strs.size(), static_cast<size_t>(4));
+    ASSERT_EQ(strs[1], "");
+    ASSERT_EQ(strs[3], "");
+
+    // empty separator keeps the whole string as one part
+    StringUtil::SplitStr("abc", "", strs, false, false);
+    ASSERT_EQ(strs.size(), static_cast<size_t>(1));
+    ASSERT_EQ(strs[0], "abc");
+}
+
+/**
+ * @tc.name: StringUtilSplitStrTest002
+ * @tc.desc: Test SplitStr with a char delimiter on a long string
+ * @tc.type: FUNC
+ */
+HWTEST_F(StringUtilTest, StringUtilSplitStrTest002, testing::ext::TestSize.Level3)
+{
+    std::string origin = "a,b,c,d,e,f,g,h,i,j,";
+    auto tokens = StringUtil::SplitStr(origin, ',');
+    ASSERT_EQ(tokens.size(), static_cast<size_t>(10));
+    ASSERT_EQ(tokens.front(), "a");
+    ASSERT_EQ(tokens.back(), "j");
+
+    auto emptyTokens = StringUtil::SplitStr("", ',');
+    ASSERT_TRUE(emptyTokens.empty());
+}
+
+/**
+ * @tc.name: StringUtilStrToIntErrorTest001
+ * @tc.desc: Test error branches of StrToInt and StrToInt64
+ * @tc.type: FUNC
+ */
+HWTEST_F(StringUtilTest, StringUtilStrToIntErrorTest001, testing::ext::TestSize.Level3)
+{
+    int intValue = 7;
+    ASSERT_FALSE(StringUtil::StrToInt("", intValue));
+    ASSERT_FALSE(StringUtil::StrToInt("abc", intValue));
+    ASSERT_FALSE(StringUtil::StrToInt("12a", intValue));
+    ASSERT_FALSE(StringUtil::StrToInt("-", intValue));
+    ASSERT_FALSE(StringUtil::StrToInt("99999999999999999999", intValue));
+    ASSERT_EQ(intValue, 7);
+    ASSERT_EQ(StringUtil::StrToInt(""), -1);
+
+    int64_t int64Value = 7;
+    ASSERT_FALSE(StringUtil::StrToInt64("", int64Value));
+    ASSERT_FALSE(StringUtil::StrToInt64("abc", int64Value));
+    ASSERT_FALSE(StringUtil::StrToInt64("12a", int64Value));
+    ASSERT_FALSE(StringUtil::StrToInt64("-", int64Value));
+    ASSERT_FALSE(StringUtil::StrToInt64("999999999999999999999999", int64Value));
+    ASSERT_EQ(int64Value, 7);
+}
+
+/**
+ * @tc.name: StringUtilUnescapeTest001
+ * @tc.desc: Test UnescapeJsonStringValue for every escape character
+ * @tc.type: FUNC
+ */
+HWTEST_F(StringUtilTest, StringUtilUnescapeTest001, testing::ext::TestSize.Level3)
+{
+    std::string escaped = "\\n\\r\\t\\b\\f\\/\\\\\\q";
+    std::string unescaped = StringUtil::UnescapeJsonStringValue(escaped);
+    ASSERT_EQ(unescaped.size(), static_cast<size_t>(8));
+    ASSERT_EQ(unescaped[0], '\n');
+    ASSERT_EQ(unescaped[1], '\r');
+    ASSERT_EQ(unescaped[2], '\t');
+    ASSERT_EQ(unescaped[3], '\b');
+    ASSERT_EQ(unescaped[4], '\f');
+    ASSERT_EQ(unescaped[5], '/');
+    ASSERT_EQ(unescaped[6], '\\');
+    ASSERT_EQ(unescaped[7], 'q');
+
+    // a trailing backslash is kept as an escape start
+    ASSERT_EQ(StringUtil::UnescapeJsonStringValue("tail\\"), "tail");
+}
+
+/**
+ * @tc.name: StringUtilFormatCmdLineTest001
+ * @tc.desc: Test FormatCmdLine with an embedded zero byte and legal characters
+ * @tc.type: FUNC
+ */
+HWTEST_F(StringUtilTest, StringUtilFormatCmdLineTest001, testing::ext::TestSize.Level3)
+{
+    std::string cmdLine("/a/proc\0rest", 12);
+    ASSERT_EQ(StringUtil::FormatCmdLine(cmdLine), "proc");
+
+    std::string processName = "/vendor/bin/hiview.1-2_3";
+    StringUtil::FormatProcessName(processName);
+    ASSERT_EQ(processName, "hiview.1-2_3");
+}
+
+/**
+ * @tc.name: StringUtilIsValidRegexTest001
+ * @tc.desc: Test IsValidRegex with empty, valid and invalid expressions
+ * @tc.type: FUNC
+ */
+HWTEST_F(StringUtilTest, StringUtilIsValidRegexTest001, testing::ext::TestSize.Level3)
+{
+    ASSERT_TRUE(StringUtil::IsValidRegex(""));
+    ASSERT_TRUE(StringUtil::IsValidRegex("[a-z]+"));
+    ASSERT_FALSE(StringUtil::IsValidRegex("[a-z]+("));
+}
+
+/**
+ * @tc.name: StringUtilPathTraversalTailTest001
+ * @tc.desc: Test ContainsPathTraversal when the path ends with two dots
+ * @tc.type: FUNC
+ */
+HWTEST_F(StringUtilTest, StringUtilPathTraversalTailTest001, testing::ext::TestSize.Level3)
+{
+    ASSERT_TRUE(StringUtil::ContainsPathTraversal("a/b/.."));
+    ASSERT_TRUE(StringUtil::ContainsPathTraversal(".."));
+    ASSERT_FALSE(StringUtil::ContainsPathTraversal("a/b/c"));
 }

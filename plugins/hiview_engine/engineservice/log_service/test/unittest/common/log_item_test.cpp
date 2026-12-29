@@ -18,7 +18,10 @@
 
 #include <ctime>
 
+#include "fault_log_pack_plugin.h"
+#include "command_executor.h"
 #include "file_util.h"
+#include "hiview_global.h"
 #include "log_item.h"
 
 using namespace testing::ext;
@@ -525,4 +528,349 @@ HWTEST_F(LogItemTest, LogItemProtectTimeTest001, TestSize.Level3)
     ASSERT_NE(item.GetHash(), 0u);
     ASSERT_EQ(item.GetPathType(), LogPathType::DIR_PATTERN_LOG_PATH);
     ASSERT_FALSE(item.IsCmdRelated());
+}
+
+/**
+ * @tc.name: LogItemPlaceHolderTimeTest001
+ * @tc.desc: Test time placeholder replacement for every supported time type
+ * @tc.type: FUNC
+ */
+HWTEST_F(LogItemTest, LogItemPlaceHolderTimeTest001, TestSize.Level3)
+{
+    std::string reason;
+    std::unordered_map<std::string, std::string> paramMap = {{"T", "20261205120000"}};
+    const std::vector<std::string> types = {"LST", "LMST", "UTC"};
+    for (const auto& type : types) {
+        LogPathAttributes attrs;
+        attrs.fullPath = "#{T:" + type + "}";
+        AbsoluteLogItem item(attrs, 0);
+        reason.clear();
+        ASSERT_TRUE(item.CheckExtra(paramMap, reason));
+        std::list<LogPackUnit> packList;
+        ASSERT_EQ(item.CollectLogFile(packList, reason), 0);
+    }
+
+    LogPathAttributes badTypeAttrs;
+    badTypeAttrs.fullPath = "#{T:XXX}";
+    AbsoluteLogItem badTypeItem(badTypeAttrs, 0);
+    reason.clear();
+    ASSERT_FALSE(badTypeItem.CheckExtra(paramMap, reason));
+
+    LogPathAttributes twoColonAttrs;
+    twoColonAttrs.fullPath = "#{T:LST:UTC}";
+    AbsoluteLogItem twoColonItem(twoColonAttrs, 0);
+    reason.clear();
+    ASSERT_FALSE(twoColonItem.CheckExtra(paramMap, reason));
+
+    LogPathAttributes plainAttrs;
+    plainAttrs.fullPath = "#{T}";
+    AbsoluteLogItem plainItem(plainAttrs, 0);
+    reason.clear();
+    ASSERT_TRUE(plainItem.CheckExtra(paramMap, reason));
+}
+
+/**
+ * @tc.name: LogItemPlaceHolderInvalidTest001
+ * @tc.desc: Test invalid placeholders and the absolute item delete flag
+ * @tc.type: FUNC
+ */
+HWTEST_F(LogItemTest, LogItemPlaceHolderInvalidTest001, TestSize.Level3)
+{
+    std::string reason;
+    std::unordered_map<std::string, std::string> paramMap = {{"T", "20261205120000"}, {"BAD", "a..b"}};
+
+    LogPathAttributes missAttrs;
+    missAttrs.fullPath = "#{NOKEY}";
+    AbsoluteLogItem missItem(missAttrs, 0);
+    ASSERT_FALSE(missItem.CheckExtra(paramMap, reason));
+
+    LogPathAttributes illegalAttrs;
+    illegalAttrs.fullPath = "#{BAD}";
+    AbsoluteLogItem illegalItem(illegalAttrs, 0);
+    reason.clear();
+    ASSERT_FALSE(illegalItem.CheckExtra(paramMap, reason));
+
+    LogPathAttributes braceAttrs;
+    braceAttrs.fullPath = "#{T";
+    AbsoluteLogItem braceItem(braceAttrs, 0);
+    reason.clear();
+    ASSERT_FALSE(braceItem.CheckExtra(paramMap, reason));
+
+    LogPathAttributes emptyAttrs;
+    AbsoluteLogItem emptyItem(emptyAttrs, 1);
+    reason.clear();
+    ASSERT_FALSE(emptyItem.CheckExtra(paramMap, reason));
+
+    std::string absFile = TEST_DIR + "abs_del.txt";
+    ASSERT_TRUE(FileUtil::SaveStringToFile(absFile, "del"));
+    LogPathAttributes delAttrs;
+    delAttrs.fullPath = absFile;
+    delAttrs.deleteFlag = true;
+    AbsoluteLogItem delItem(delAttrs, 1);
+    reason.clear();
+    ASSERT_TRUE(delItem.CheckExtra(paramMap, reason));
+    ASSERT_NE(delItem.GetString().find("true"), std::string::npos);
+}
+
+/**
+ * @tc.name: LogItemExtraKeyTest001
+ * @tc.desc: Test extra key matching for package name and normal keys
+ * @tc.type: FUNC
+ */
+HWTEST_F(LogItemTest, LogItemExtraKeyTest001, TestSize.Level3)
+{
+    std::string absFile = TEST_DIR + "extra_key.txt";
+    ASSERT_TRUE(FileUtil::SaveStringToFile(absFile, "ek"));
+    std::string reason;
+
+    LogPathAttributes pkgAttrs;
+    pkgAttrs.fullPath = absFile;
+    pkgAttrs.extraKey = "PACKAGENAME:com\\.demo.*";
+    AbsoluteLogItem pkgItem(pkgAttrs, 0);
+    std::unordered_map<std::string, std::string> pkgMap = {{"PACKAGENAME", "com.demo.app,com.other"}};
+    ASSERT_TRUE(pkgItem.CheckExtra(pkgMap, reason));
+
+    std::unordered_map<std::string, std::string> emptyPkgMap = {{"PACKAGENAME", ""}};
+    LogPathAttributes emptyPkgAttrs = pkgAttrs;
+    AbsoluteLogItem emptyPkgItem(emptyPkgAttrs, 0);
+    reason.clear();
+    ASSERT_FALSE(emptyPkgItem.CheckExtra(emptyPkgMap, reason));
+
+    LogPathAttributes keyAttrs;
+    keyAttrs.fullPath = absFile;
+    keyAttrs.extraKey = "KEY_[0-9]+:value";
+    AbsoluteLogItem keyItem(keyAttrs, 0);
+    std::unordered_map<std::string, std::string> keyMap = {{"KEY_1", "value"}};
+    reason.clear();
+    ASSERT_TRUE(keyItem.CheckExtra(keyMap, reason));
+}
+
+/**
+ * @tc.name: LogItemRegularExtraTest001
+ * @tc.desc: Test regular matched item extra key and empty collection branches
+ * @tc.type: FUNC
+ */
+HWTEST_F(LogItemTest, LogItemRegularExtraTest001, TestSize.Level3)
+{
+    std::string dir = TEST_DIR + "reg_extra/";
+    ASSERT_TRUE(FileUtil::ForceCreateDirectory(dir));
+    ASSERT_TRUE(FileUtil::SaveStringToFile(dir + "log_x.txt", "x"));
+    std::string reason;
+    std::unordered_map<std::string, std::string> paramMap;
+
+    LogPathAttributes emptyDirAttrs;
+    emptyDirAttrs.pattern = "log_.+";
+    RegularMatchedLogItem emptyDirItem(emptyDirAttrs, 0);
+    ASSERT_FALSE(emptyDirItem.CheckExtra(paramMap, reason));
+
+    LogPathAttributes keyAttrs;
+    keyAttrs.dirPath = dir;
+    keyAttrs.pattern = "log_.+";
+    keyAttrs.extraKey = "KEY_[0-9]+";
+    RegularMatchedLogItem keyItem(keyAttrs, 0);
+    reason.clear();
+    ASSERT_FALSE(keyItem.CheckExtra(paramMap, reason));
+    ASSERT_TRUE(reason.find("extra key is not matched") != std::string::npos);
+
+    LogPathAttributes badDirAttrs;
+    badDirAttrs.dirPath = "#{T";
+    badDirAttrs.pattern = "log_.+";
+    RegularMatchedLogItem badDirItem(badDirAttrs, 0);
+    reason.clear();
+    ASSERT_FALSE(badDirItem.CheckExtra(paramMap, reason));
+    ASSERT_TRUE(reason.find("invalid replacement for dir") != std::string::npos);
+
+    LogPathAttributes zeroAttrs;
+    zeroAttrs.dirPath = dir;
+    zeroAttrs.pattern = "log_.+";
+    zeroAttrs.latestNum = 0;
+    RegularMatchedLogItem zeroItem(zeroAttrs, 0);
+    reason.clear();
+    std::list<LogPackUnit> packList;
+    ASSERT_EQ(zeroItem.CollectLogFile(packList, reason), 0);
+    ASSERT_TRUE(packList.empty());
+}
+
+/**
+ * @tc.name: LogItemTimeRangeFallbackTest001
+ * @tc.desc: Test fall back to the latest file when the time range collects nothing
+ * @tc.type: FUNC
+ */
+HWTEST_F(LogItemTest, LogItemTimeRangeFallbackTest001, TestSize.Level3)
+{
+    std::string dir = TEST_DIR + "reg_range/";
+    ASSERT_TRUE(FileUtil::ForceCreateDirectory(dir));
+    time_t now = time(nullptr);
+    for (int i = 0; i < 3; ++i) {
+        std::string file = dir + "r_" + std::to_string(i) + ".txt";
+        ASSERT_TRUE(FileUtil::SaveStringToFile(file, "r"));
+        time_t fileTime = now - 86400 + i; // 86400s: one day ago
+        struct timeval times[2] = {{fileTime, 0}, {fileTime, 0}};
+        ASSERT_EQ(utimes(file.c_str(), times), 0);
+    }
+    std::string reason;
+    std::unordered_map<std::string, std::string> paramMap = {{"faultTime", std::to_string(now)}};
+    LogPathAttributes attrs;
+    attrs.dirPath = dir;
+    attrs.pattern = "r_.*";
+    attrs.forwardTime = 1;
+    attrs.backwardTime = 1;
+    attrs.latestNum = 1;
+    RegularMatchedLogItem item(attrs, 0);
+    ASSERT_TRUE(item.CheckExtra(paramMap, reason));
+    std::list<LogPackUnit> packList;
+    ASSERT_EQ(item.CollectLogFile(packList, reason), 0);
+    ASSERT_EQ(packList.size(), 1UL);
+}
+
+/**
+ * @tc.name: LogItemCommandOutputTest001
+ * @tc.desc: Test command item with a random output name and a clamped sleep time
+ * @tc.type: FUNC
+ */
+HWTEST_F(LogItemTest, LogItemCommandOutputTest001, TestSize.Level3)
+{
+    std::string reason;
+    std::unordered_map<std::string, std::string> paramMap;
+    LogPathAttributes attrs;
+    attrs.cmdLine = "cat /proc/version";
+    attrs.sleepTime = 6000; // 6000ms: larger than the max sleep time
+    CommandLogItem item(attrs, 0);
+    ASSERT_TRUE(item.CheckExtra(paramMap, reason));
+    std::list<LogPackUnit> packList;
+    ASSERT_EQ(item.CollectLogFile(packList, reason), 0);
+    ASSERT_EQ(packList.size(), 1UL);
+    ASSERT_NE(packList.front().logSrcPath_.find("command_output_"), std::string::npos);
+}
+
+/**
+ * @tc.name: FaultLogPackPluginLifecycleTest001
+ * @tc.desc: Test FaultLogPackPlugin load, event callback and unload
+ * @tc.type: FUNC
+ */
+HWTEST_F(LogItemTest, FaultLogPackPluginLifecycleTest001, TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. create the hiview context and load the plugin.
+     * @tc.steps: step2. feed a sys event without log config and a plain event.
+     * @tc.steps: step3. unload the plugin and query the listener name.
+     * @tc.expected: the plugin handles or rejects events and stops the loop on unload.
+     */
+    class PluginTestContext : public HiviewContext {
+    public:
+        std::string GetHiViewDirectory(HiviewContext::DirectoryType type)
+        {
+            return "/data/test/log_item_test/";
+        }
+    };
+    PluginTestContext pluginContext;
+    HiviewGlobal::CreateInstance(pluginContext);
+    FileUtil::ForceCreateDirectory("/data/test/log_item_test/");
+
+    auto plugin = std::make_shared<FaultLogPackPlugin>();
+    plugin->OnLoad();
+    ASSERT_EQ(plugin->GetListenerName(), "fault_log_pack");
+
+    // a sys event whose domain has no log config stops early
+    std::string jsonStr = R"~({"domain_":"PLUGIN_NO_CFG_DOMAIN", "name_":"PLUGIN_NO_CFG_EVENT",
+        "type_":1, "tz_":8, "time_":1620271291188, "pid_":6527, "tid_":6527})~";
+    auto sysEvent = std::make_shared<SysEvent>("SysEventSource", nullptr, jsonStr);
+    plugin->OnEventListeningCallback(*sysEvent);
+
+    // a plain event is rejected by the message type check
+    Event plainEvent("plain_sender");
+    plugin->OnEventListeningCallback(plainEvent);
+    plugin->OnUnorderedEvent(plainEvent);
+
+    plugin->OnUnload();
+    // callbacks after unload are rejected by the loaded flag
+    plugin->OnEventListeningCallback(*sysEvent);
+    plugin->Dump(-1, {"dump"});
+    SUCCEED();
+}
+
+/**
+ * @tc.name: CommandExecutorTest001
+ * @tc.desc: Test CommandExecotor RunCmdToFile with normal, quoted and broken commands
+ * @tc.type: FUNC
+ */
+HWTEST_F(LogItemTest, CommandExecutorTest001, TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. run an empty command and a command with an unwritable output.
+     * @tc.steps: step2. run normal, single and multi token quoted commands.
+     * @tc.steps: step3. run a missing command and a command with a time limit.
+     * @tc.expected: broken commands fail, normal commands write output files.
+     */
+    std::string out = "/tmp/hiview_cmd_exec.txt";
+    // empty command and unwritable output path
+    ASSERT_EQ(CommandExecotor::RunCmdToFile("", out, 0), -1);
+    ASSERT_EQ(CommandExecotor::RunCmdToFile("cat /proc/version", "/proc/hiview_no_dir/out.txt", 0), -1);
+    // normal command
+    (void)FileUtil::RemoveFile(out);
+    ASSERT_EQ(CommandExecotor::RunCmdToFile("cat /proc/version", out, 0), 0);
+    std::string content;
+    ASSERT_TRUE(FileUtil::LoadStringFromFile(out, content));
+    ASSERT_FALSE(content.empty());
+    // single token quoted argument
+    ASSERT_EQ(CommandExecotor::RunCmdToFile("cat '/proc/version'", out, 0), 0);
+    // multi token quoted argument: the two tokens are merged into one argument
+    ASSERT_EQ(CommandExecotor::RunCmdToFile("cat 'abc def'", out, 0), 0);
+    // empty output path writes to /dev/null
+    ASSERT_EQ(CommandExecotor::RunCmdToFile("cat /proc/version", "", 0), 0);
+    // missing command: the child exits non zero, the parent still waits fine
+    ASSERT_EQ(CommandExecotor::RunCmdToFile("hiview_no_such_cmd_x", "/dev/null", 0), 0);
+    // with a time limit
+    ASSERT_EQ(CommandExecotor::RunCmdToFile("cat /proc/version", out, 2000), 0);
+    (void)FileUtil::RemoveFile(out);
+}
+
+/**
+ * @tc.name: LogItemHilogWrapAroundTest001
+ * @tc.desc: Test hilog collection with file ids crossing the cycle boundary
+ * @tc.type: FUNC
+ */
+HWTEST_F(LogItemTest, LogItemHilogWrapAroundTest001, TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. create hilog files whose ids cross the 999 to 0 boundary.
+     * @tc.steps: step2. collect by fault time and by the latest number.
+     * @tc.expected: files across the boundary are collected in id order.
+     */
+    FileUtil::ForceCreateDirectory("/data/log/hilog/");
+    // create small ids first so the latest file id wraps over the 999 boundary
+    for (int id : {1, 0, 999, 998}) {
+        ASSERT_TRUE(FileUtil::SaveStringToFile("/data/log/hilog/hilog." + std::to_string(id), "h"));
+    }
+    std::string reason;
+    time_t now = time(nullptr);
+    std::string nowStr = std::to_string(now);
+    std::unordered_map<std::string, std::string> paramMap = {{"faultTime", nowStr}};
+
+    LogPathAttributes attrs;
+    attrs.dirPath = "/data/log/hilog/";
+    attrs.pattern = "hilog.*";
+    attrs.before = 2;
+    attrs.after = 2;
+    RegularMatchedLogItem item(attrs, 0);
+    ASSERT_TRUE(item.CheckExtra(paramMap, reason));
+    std::list<LogPackUnit> packList;
+    ASSERT_EQ(item.CollectLogFile(packList, reason), 0);
+    ASSERT_GE(packList.size(), 2UL); // at least the files around the fault time
+
+    // latest two files across the boundary
+    LogPathAttributes latestAttrs;
+    latestAttrs.dirPath = "/data/log/hilog/";
+    latestAttrs.pattern = "hilog.*";
+    latestAttrs.latestNum = 2;
+    RegularMatchedLogItem latestItem(latestAttrs, 0);
+    reason.clear();
+    ASSERT_TRUE(latestItem.CheckExtra(paramMap, reason));
+    std::list<LogPackUnit> latestList;
+    ASSERT_EQ(latestItem.CollectLogFile(latestList, reason), 0);
+    ASSERT_EQ(latestList.size(), 2UL);
+
+    for (int id : {1, 0, 999, 998}) {
+        FileUtil::RemoveFile("/data/log/hilog/hilog." + std::to_string(id));
+    }
 }

@@ -23,6 +23,7 @@
 
 #include <gmock/gmock.h>
 #include "event.h"
+#include "file_util.h"
 #include "hiview_platform.h"
 #include "sys_event.h"
 #include "sys_event_dao.h"
@@ -1006,6 +1007,129 @@ HWTEST_F(SysEventDaoTest, QueryConditionStringTest001, testing::ext::TestSize.Le
     query.Select({"name_", "level_"}).Where("level_", Op::EQ, std::string("CRITICAL"))
         .And("seq_", Op::GT, 1).Order("seq_", false);
     ASSERT_FALSE(query.ToString().empty());
+}
+
+/**
+ * @tc.name: FieldNumberTypePairTest001
+ * @tc.desc: Test FieldNumber operators with same and mixed index type pairs
+ * @tc.type: FUNC
+ */
+HWTEST_F(SysEventDaoTest, FieldNumberTypePairTest001, testing::ext::TestSize.Level3)
+{
+    using EventStore::FieldNumber;
+    FieldNumber i1(int64_t(5)), i2(int64_t(7)), i3(int64_t(-7));
+    FieldNumber u1(uint64_t(5)), u2(uint64_t(7));
+    FieldNumber d1(5.0), d2(7.0);
+    // same index pairs: int-int, uint-uint, double-double
+    ASSERT_TRUE(i1 < i2);
+    ASSERT_TRUE(i1 <= i2);
+    ASSERT_TRUE(i1 <= i1);
+    ASSERT_TRUE(i2 > i1);
+    ASSERT_TRUE(i2 >= i1);
+    ASSERT_TRUE(i2 >= i2);
+    ASSERT_TRUE(u1 < u2);
+    ASSERT_TRUE(u1 <= u2);
+    ASSERT_TRUE(u1 <= u1);
+    ASSERT_TRUE(u2 > u1);
+    ASSERT_TRUE(u2 >= u1);
+    ASSERT_TRUE(u2 >= u2);
+    ASSERT_TRUE(u1 == u1);
+    ASSERT_TRUE(u1 != u2);
+    ASSERT_TRUE(d1 < d2);
+    ASSERT_TRUE(d1 <= d2);
+    ASSERT_TRUE(d1 <= d1);
+    ASSERT_TRUE(d2 > d1);
+    ASSERT_TRUE(d2 >= d1);
+    ASSERT_TRUE(d2 >= d2);
+    ASSERT_TRUE(d1 == d1);
+    ASSERT_TRUE(d1 != d2);
+    // mixed pairs in both directions
+    ASSERT_TRUE(i3 < u1);
+    ASSERT_FALSE(i2 < u1);
+    ASSERT_TRUE(u1 > i3);
+    ASSERT_FALSE(u1 < i3);
+    ASSERT_TRUE(i1 <= u1);
+    ASSERT_TRUE(u1 >= i1);
+    ASSERT_TRUE(i3 != u1);
+    ASSERT_TRUE(i2 == u2);
+    ASSERT_TRUE(i2 >= u1);
+    ASSERT_TRUE(u1 <= i2);
+    ASSERT_TRUE(d1 < i2);
+    ASSERT_TRUE(i1 < d2);
+    ASSERT_TRUE(u1 < d2);
+    ASSERT_TRUE(d2 > u1);
+    ASSERT_TRUE(d2 >= u2);
+}
+
+/**
+ * @tc.name: TestEventDaoQuery_012
+ * @tc.desc: test query file filter branches of the event database
+ * @tc.type: FUNC
+ * @tc.require: issueI7NUTO
+ */
+HWTEST_F(SysEventDaoTest, TestEventDaoQuery_012, testing::ext::TestSize.Level3)
+{
+    // covered chain functions: IsContainQueryArg, QueryByFiles, GetQueryDirsByDomain
+    std::string dbDir = EventStore::SysEventDao::GetDatabaseDir();
+    FileUtil::ForceCreateDirectory(dbDir + "COVQDOM");
+    FileUtil::CreateFile(dbDir + "COVQDOM/COVQEV-1-MINOR-20-7.db");
+    FileUtil::CreateFile(dbDir + "COVQDOM/COVQEV-1-MINOR-10-30.db");
+    FileUtil::ForceCreateDirectory(dbDir + "COVJUNKDOM");
+    FileUtil::CreateFile(dbDir + "COVJUNKDOM/junk.db");
+    const int64_t invalidSeq = std::numeric_limits<int64_t>::max();
+    auto countResults = [] (EventStore::ResultSet& resultSet) {
+        int count = 0;
+        while (resultSet.HasNext()) {
+            resultSet.Next();
+            count++;
+        }
+        return count;
+    };
+
+    // file with a seq not newer than fromSeq is skipped
+    auto query1 = EventStore::SysEventDao::BuildQuery("COVQDOM", {"COVQEV"}, 0, invalidSeq, 20);
+    auto rs1 = query1->Execute();
+    ASSERT_EQ(countResults(rs1), 0);
+    // file with a seq not older than toSeq is skipped
+    auto query2 = EventStore::SysEventDao::BuildQuery("COVQDOM", {"COVQEV"}, 0, 15, invalidSeq);
+    auto rs2 = query2->Execute();
+    ASSERT_EQ(countResults(rs2), 0);
+    // file of another event type is skipped
+    auto query3 = EventStore::SysEventDao::BuildQuery("COVQDOM", {"COVQEV"}, 4, invalidSeq, invalidSeq);
+    auto rs3 = query3->Execute();
+    ASSERT_EQ(countResults(rs3), 0);
+    // file with a different report interval is skipped
+    EventStore::QueryExtraInfo info {invalidSeq, invalidSeq, 7};
+    auto query4 = EventStore::SysEventDao::BuildQuery("COVQDOM", {"COVQEV"}, 0, info);
+    auto rs4 = query4->Execute();
+    ASSERT_EQ(countResults(rs4), 0);
+    // event name not in the query names is skipped
+    auto query5 = EventStore::SysEventDao::BuildQuery("COVQDOM", {"NOT_EXIST"}, 0, invalidSeq, invalidSeq);
+    auto rs5 = query5->Execute();
+    ASSERT_EQ(countResults(rs5), 0);
+    // empty names with a non-zero type still filters by type
+    auto query6 = EventStore::SysEventDao::BuildQuery("COVQDOM", {}, 4, invalidSeq, invalidSeq);
+    auto rs6 = query6->Execute();
+    ASSERT_EQ(countResults(rs6), 0);
+    // unparseable file name with a default query argument is included but fails to query
+    auto query7 = EventStore::SysEventDao::BuildQuery("COVJUNKDOM", {}, 0, invalidSeq, invalidSeq);
+    auto rs7 = query7->Execute();
+    ASSERT_EQ(countResults(rs7), 0);
+
+    // query stops once the result number reaches the limit
+    std::string jsonStr = R"~({"domain_":"COVRDOM", "name_":"COVREV", "type_":1, "tz_":8,
+        "time_":162027129100, "pid_":1201, "tid_":1201})~";
+    auto ev1 = std::make_shared<SysEvent>("SysEventSource", nullptr, jsonStr);
+    ev1->SetLevel(TEST_LEVEL);
+    ev1->SetEventSeq(50);
+    ASSERT_EQ(EventStore::SysEventDao::Insert(ev1), 0);
+    auto ev2 = std::make_shared<SysEvent>("SysEventSource", nullptr, jsonStr);
+    ev2->SetLevel(TEST_LEVEL);
+    ev2->SetEventSeq(51);
+    ASSERT_EQ(EventStore::SysEventDao::Insert(ev2), 0);
+    auto query8 = EventStore::SysEventDao::BuildQuery("COVRDOM", {"COVREV"}, 0, invalidSeq, invalidSeq);
+    auto rs8 = query8->Execute(1);
+    ASSERT_EQ(countResults(rs8), 1);
 }
 
 } // namespace HiviewDFX

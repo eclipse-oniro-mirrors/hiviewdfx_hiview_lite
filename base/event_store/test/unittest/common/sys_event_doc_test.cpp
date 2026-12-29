@@ -18,6 +18,7 @@
 #include "base_def.h"
 #include "hiview_global.h"
 #include "sys_event_doc.h"
+#include "sys_event_doc_reader.h"
 
 namespace OHOS {
 namespace HiviewDFX {
@@ -122,6 +123,61 @@ HWTEST_F(SysEventDocTest, SysEventDocTest003, testing::ext::TestSize.Level3)
     EntryQueue entries;
     int num;
     ASSERT_EQ(sysEventDoc.Query(query, entries, num), DOC_STORE_ERROR_IO);
+}
+
+/**
+ * @tc.name: SysEventDocReaderTest001
+ * @tc.desc: Test SysEventDocReader with missing files and a valid document
+ * @tc.type: FUNC
+ */
+HWTEST_F(SysEventDocTest, SysEventDocReaderTest001, testing::ext::TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. read a missing db file with all read interfaces.
+     * @tc.steps: step2. read a file whose path has no domain directory.
+     * @tc.steps: step3. read a valid document and check sequence and page size.
+     * @tc.expected: broken files return errors, the valid document is readable.
+     */
+    EventStore::SysEventDocReader missReader("/data/test/NO_DOMAIN/NO_EVENT-1-CRITICAL-1.db");
+    EventStore::DocQuery query;
+    EventStore::EntryQueue entries;
+    int num = 0;
+    ASSERT_NE(missReader.Read(query, entries, num), DOC_STORE_SUCCESS);
+    ASSERT_EQ(missReader.ReadFileSize(), 0);
+    uint32_t pageSize = 0;
+    ASSERT_NE(missReader.ReadPageSize(pageSize), DOC_STORE_SUCCESS);
+    EventStore::DocHeader header;
+    ASSERT_NE(missReader.ReadHeader(header), DOC_STORE_SUCCESS);
+    ASSERT_EQ(missReader.ReadMaxEventSequence(), 0);
+
+    // a path without a domain directory
+    EventStore::SysEventDocReader plainReader("NO_EVENT-1-CRITICAL-1.db");
+    num = 0;
+    ASSERT_NE(plainReader.Read(query, entries, num), DOC_STORE_SUCCESS);
+
+    // a valid document with one event
+    DocTestContext context;
+    HiviewGlobal::CreateInstance(context);
+    SysEventCreator sysEventCreator("READERTEST", "READER_EVENT", SysEventCreator::FAULT);
+    auto sysEvent = std::make_shared<SysEvent>("test", nullptr, sysEventCreator);
+    sysEvent->SetLevel("CRITICAL");
+    sysEvent->SetEventSeq(66);
+    SysEventDoc sysEventDoc(TEST_DB_VERSION1_FILE);
+    ASSERT_EQ(sysEventDoc.Insert(sysEvent), DOC_STORE_SUCCESS);
+
+    EventStore::SysEventDocReader validReader(std::string(TEST_DB_PATH) + "sys_event_db/-1-CRITICAL-66-0.db");
+    ASSERT_GT(validReader.ReadFileSize(), 0);
+    uint32_t validPageSize = 0;
+    ASSERT_EQ(validReader.ReadPageSize(validPageSize), DOC_STORE_SUCCESS);
+    ASSERT_EQ(validReader.ReadHeader(header), DOC_STORE_SUCCESS);
+    ASSERT_GE(validReader.ReadMaxEventSequence(), 66); // 66: seq of the inserted event
+    num = 0;
+    while (!entries.empty()) {
+        entries.pop();
+    }
+    // a fresh reader keeps the stream at the doc header
+    EventStore::SysEventDocReader queryReader(std::string(TEST_DB_PATH) + "sys_event_db/-1-CRITICAL-66-0.db");
+    ASSERT_EQ(queryReader.Read(query, entries, num), DOC_STORE_SUCCESS);
 }
 } // namespace HiviewDFX
 } // namespace OHOS

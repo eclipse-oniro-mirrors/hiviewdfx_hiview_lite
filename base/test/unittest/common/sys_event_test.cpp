@@ -839,5 +839,198 @@ HWTEST_F(SysEventTest, SysEventJsonApiTest001, testing::ext::TestSize.Level3)
     ASSERT_EQ(event.GetTag(), "JSONTAG");
 }
 
+/**
+ * @tc.name: TestSysEventTypedGetters001
+ * @tc.desc: Test typed value getters of SysEvent with arrays and missing keys
+ * @tc.type: FUNC
+ * @tc.require:
+ */
+HWTEST_F(SysEventTest, TestSysEventTypedGetters001, testing::ext::TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. create a sys event carrying arrays and scalars of all types.
+     * @tc.steps: step2. read every typed getter with a valid key and a missing key.
+     * @tc.expected: valid keys return stored values, missing keys return defaults.
+     */
+    std::string jsonStr = R"~({"domain_":"TEST_DEMO", "name_":"ARR_NAME", "type_":1, "tz_":"+0800",
+        "time_":1620271291188, "pid_":1, "tid_":1, "seq_":100, "num":42, "neg":-3, "dnum":2.5, "str":"txt",
+        "iarr":[1,-2,3], "uarr":[7,8,9], "farr":[1.5,2.5,3.5], "sarr":["a","b","c"]})~";
+    auto sysEvent = std::make_shared<SysEvent>("SysEventSource", nullptr, jsonStr);
+
+    std::vector<int64_t> intVec;
+    ASSERT_TRUE(sysEvent->GetEventIntArrayValue("iarr", intVec));
+    ASSERT_EQ(intVec.size(), 3UL);
+    ASSERT_EQ(intVec[1], -2);
+    std::vector<uint64_t> uintVec;
+    ASSERT_TRUE(sysEvent->GetEventUintArrayValue("uarr", uintVec));
+    ASSERT_EQ(uintVec.size(), 3UL);
+    std::vector<double> dblVec;
+    ASSERT_TRUE(sysEvent->GetEventDoubleArrayValue("farr", dblVec));
+    ASSERT_EQ(dblVec.size(), 3UL);
+    std::vector<std::string> strVec;
+    ASSERT_TRUE(sysEvent->GetEventStringArrayValue("sarr", strVec));
+    ASSERT_EQ(strVec.size(), 3UL);
+
+    ASSERT_EQ(sysEvent->GetEventIntValue("num"), 42);
+    ASSERT_EQ(sysEvent->GetEventIntValue("neg"), -3);
+    ASSERT_EQ(sysEvent->GetEventUintValue("num"), 42UL);
+    ASSERT_DOUBLE_EQ(sysEvent->GetEventDoubleValue("dnum"), 2.5);
+    ASSERT_EQ(sysEvent->GetEventValue("str"), "txt");
+
+    // missing keys fall back to defaults
+    ASSERT_FALSE(sysEvent->GetEventIntArrayValue("no_key", intVec));
+    ASSERT_FALSE(sysEvent->GetEventUintArrayValue("no_key", uintVec));
+    ASSERT_FALSE(sysEvent->GetEventDoubleArrayValue("no_key", dblVec));
+    ASSERT_FALSE(sysEvent->GetEventStringArrayValue("no_key", strVec));
+    ASSERT_EQ(sysEvent->GetEventIntValue("no_key"), 0);
+    ASSERT_EQ(sysEvent->GetEventUintValue("no_key"), 0UL);
+    ASSERT_DOUBLE_EQ(sysEvent->GetEventDoubleValue("no_key"), 0.0);
+    ASSERT_EQ(sysEvent->GetEventValue("no_key"), "");
+
+    // cross type fallbacks
+    ASSERT_EQ(sysEvent->GetEventIntValue("dnum"), 2); // 2: truncated double value
+    ASSERT_EQ(sysEvent->GetEventUintValue("dnum"), 2UL);
+    ASSERT_DOUBLE_EQ(sysEvent->GetEventDoubleValue("num"), 42.0);
+    ASSERT_DOUBLE_EQ(sysEvent->GetEventDoubleValue("neg"), -3.0);
+    ASSERT_DOUBLE_EQ(sysEvent->GetEventDoubleValue("str"), 0.0);
+    // array getters reading arrays of another numeric type
+    ASSERT_TRUE(sysEvent->GetEventIntArrayValue("uarr", intVec));
+    ASSERT_EQ(intVec.size(), 3UL);
+    // array getters reading a scalar key
+    ASSERT_FALSE(sysEvent->GetEventIntArrayValue("num", intVec));
+    ASSERT_FALSE(sysEvent->GetEventUintArrayValue("num", uintVec));
+    ASSERT_FALSE(sysEvent->GetEventDoubleArrayValue("num", dblVec));
+    ASSERT_FALSE(sysEvent->GetEventStringArrayValue("num", strVec));
+
+    // a signed array with positive items feeds the int to uint fallback
+    SysEventCreator creator("POS_DOMAIN", "POS_NAME", SysEventCreator::STATISTIC);
+    creator.SetKeyValue("parr", std::vector<int64_t>{10, 20});
+    SysEvent posEvent("sender", nullptr, creator);
+    ASSERT_TRUE(posEvent.GetEventUintArrayValue("parr", uintVec));
+    ASSERT_EQ(uintVec.size(), 2UL);
+    ASSERT_TRUE(posEvent.GetEventIntArrayValue("parr", intVec));
+    ASSERT_EQ(intVec.size(), 2UL);
+}
+
+/**
+ * @tc.name: TestSysEventParamMaintain001
+ * @tc.desc: Test param existence, removal and raw data update of SysEvent
+ * @tc.type: FUNC
+ * @tc.require:
+ */
+HWTEST_F(SysEventTest, TestSysEventParamMaintain001, testing::ext::TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. create a sys event with two params and check existence.
+     * @tc.steps: step2. remove one param and dump the event as json.
+     * @tc.steps: step3. set id and log through the raw data path.
+     * @tc.expected: removed param disappears from json, setters keep the event valid.
+     */
+    std::string jsonStr = R"~({"domain_":"TEST_DEMO", "name_":"RM_NAME", "type_":1, "tz_":"+0800",
+        "time_":1620271291188, "pid_":1, "tid_":1, "seq_":100, "del":1, "keep":2})~";
+    auto sysEvent = std::make_shared<SysEvent>("SysEventSource", nullptr, jsonStr);
+    ASSERT_TRUE(sysEvent->IsParamExist("del"));
+    ASSERT_FALSE(sysEvent->IsParamExist("no_key"));
+
+    ASSERT_TRUE(sysEvent->RemoveParam("del"));
+    ASSERT_TRUE(sysEvent->RemoveParam("no_key"));
+    ASSERT_FALSE(sysEvent->IsParamExist("del"));
+    std::string json = sysEvent->AsJsonStr();
+    ASSERT_EQ(json.find("\"del\""), std::string::npos);
+    ASSERT_NE(json.find("\"keep\""), std::string::npos);
+
+    sysEvent->SetId(999);
+    sysEvent->SetLog(1);
+    std::string rebuilt = sysEvent->AsJsonStr();
+    ASSERT_NE(rebuilt.find("RM_NAME"), std::string::npos);
+    ASSERT_NE(sysEvent->AsRawData(), nullptr);
+}
+
+/**
+ * @tc.name: TestSysEventEmptyEvent001
+ * @tc.desc: Test SysEvent interfaces on an event without raw data
+ * @tc.type: FUNC
+ * @tc.require:
+ */
+HWTEST_F(SysEventTest, TestSysEventEmptyEvent001, testing::ext::TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. create a sys event from an unparsable json string.
+     * @tc.steps: step2. call setters and all typed getters on the empty event.
+     * @tc.expected: every getter returns its default value without crash.
+     */
+    std::shared_ptr<EventRaw::RawData> nullData = nullptr;
+    auto emptyEvent = std::make_shared<SysEvent>("SysEventSource", nullptr, nullData);
+    ASSERT_EQ(emptyEvent->AsRawData(), nullptr);
+    emptyEvent->SetId(1);
+    emptyEvent->SetLog(1);
+    ASSERT_TRUE(emptyEvent->AsJsonStr().empty());
+
+    ASSERT_TRUE(emptyEvent->RemoveParam("any"));
+    ASSERT_FALSE(emptyEvent->IsParamExist("any"));
+    ASSERT_EQ(emptyEvent->GetEventValue("any"), "");
+    ASSERT_EQ(emptyEvent->GetEventIntValue("any"), 0);
+    ASSERT_EQ(emptyEvent->GetEventUintValue("any"), 0UL);
+    ASSERT_DOUBLE_EQ(emptyEvent->GetEventDoubleValue("any"), 0.0);
+    std::vector<int64_t> intVec;
+    std::vector<uint64_t> uintVec;
+    std::vector<double> dblVec;
+    std::vector<std::string> strVec;
+    ASSERT_FALSE(emptyEvent->GetEventIntArrayValue("any", intVec));
+    ASSERT_FALSE(emptyEvent->GetEventUintArrayValue("any", uintVec));
+    ASSERT_FALSE(emptyEvent->GetEventDoubleArrayValue("any", dblVec));
+    ASSERT_FALSE(emptyEvent->GetEventStringArrayValue("any", strVec));
+}
+
+/**
+ * @tc.name: TestSysEventJsonEdge001
+ * @tc.desc: Test sys event with zero time, reserved param names and empty arrays
+ * @tc.type: FUNC
+ * @tc.require:
+ */
+HWTEST_F(SysEventTest, TestSysEventJsonEdge001, testing::ext::TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. create an event with zero time and reserved key params.
+     * @tc.steps: step2. read the empty array with every array getter.
+     * @tc.steps: step3. dump json with existing tag, level and seq keys.
+     * @tc.expected: empty arrays parse true, reserved keys are not appended twice.
+     */
+    std::string jsonStr = R"~({"domain_":"EDGE_DOMAIN", "name_":"EDGE_EVENT", "type_":1, "tz_":8,
+        "time_":0, "pid_":1, "tid_":1, "tag_":"atag", "level_":"alevel", "seq_":9,
+        "earr":[], "num":5})~";
+    auto sysEvent = std::make_shared<SysEvent>("SysEventSource", nullptr, jsonStr);
+    ASSERT_NE(sysEvent->AsRawData(), nullptr);
+    std::vector<int64_t> intVec;
+    ASSERT_TRUE(sysEvent->GetEventIntArrayValue("earr", intVec));
+    ASSERT_TRUE(intVec.empty());
+    std::vector<uint64_t> uintVec;
+    ASSERT_TRUE(sysEvent->GetEventUintArrayValue("earr", uintVec));
+    std::vector<double> dblVec;
+    ASSERT_TRUE(sysEvent->GetEventDoubleArrayValue("earr", dblVec));
+    std::vector<std::string> strVec;
+    ASSERT_TRUE(sysEvent->GetEventStringArrayValue("earr", strVec));
+
+    sysEvent->SetTag("atag");
+    sysEvent->SetLevel("CRITICAL");
+    sysEvent->SetEventSeq(9);
+    std::string json = sysEvent->AsJsonStr();
+    ASSERT_NE(json.find("atag"), std::string::npos);
+
+    // an empty json string still builds a minimal event
+    auto blankEvent = std::make_shared<SysEvent>("SysEventSource", nullptr, std::string(""));
+    ASSERT_NE(blankEvent->AsRawData(), nullptr);
+    // the builder is created lazily, setters reach the builder path
+    ASSERT_EQ(blankEvent->GetEventValue("any"), "");
+    blankEvent->SetId(1);
+    blankEvent->SetLog(1);
+    ASSERT_FALSE(blankEvent->AsJsonStr().empty());
+
+    // setting the same report interval twice takes the equal branch
+    blankEvent->SetReportInterval(3);
+    blankEvent->SetReportInterval(3);
+    ASSERT_EQ(blankEvent->GetReportInterval(), 3);
+}
+
 } // HiviewDFX
 } // OHOS

@@ -34,6 +34,8 @@ config("base_utility_config_test") {
     "unittest/common",
     "$hiview_root/adapter/service/include",
     "$hiview_base/utility/include",
+    "//third_party/cJSON",
+    "//third_party/zlib",
   ]
 
   cflags = []

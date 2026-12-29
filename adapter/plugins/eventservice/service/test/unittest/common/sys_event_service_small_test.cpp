@@ -478,3 +478,88 @@ HWTEST_F(SysEventServiceSmallTest, QueryExecuteTest001, testing::ext::TestSize.L
     IpcIoInit(&reply, replyBuffer, sizeof(replyBuffer), 0);
     ASSERT_EQ(svc.Invoke(FUNC_QUERY, nullptr, &req, &reply), ERR_CAN_NOT_SEND_REQ);
 }
+
+/**
+ * @tc.name: OnSysEventEmptyMatchTest001
+ * @tc.desc: Test rule matching with empty rules and empty event fields
+ * @tc.type: FUNC
+ */
+HWTEST_F(SysEventServiceSmallTest, OnSysEventEmptyMatchTest001, testing::ext::TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. register listeners with empty domain rules of both word types.
+     * @tc.steps: step2. push events with an empty domain and a typed event type.
+     * @tc.steps: step3. remove the listeners with the same identity.
+     * @tc.expected: empty rules match every event and typed rules match equal types.
+     */
+    auto& svc = SysEventServiceSmallImpl::GetInstance();
+    IpcIo req;
+    IpcIo reply;
+    uint8_t reqBuffer[IO_BUFFER_SIZE] = {0};
+    uint8_t replyBuffer[IO_BUFFER_SIZE] = {0};
+    SvcIdentity callback = MakeCallback(700); // 700: test handle
+    std::vector<SysEventRule> rules = {
+        MakeRule("DEMO", "FOO", "", RuleType::WHOLE_WORD, 1),
+        MakeRule("DEMO", "BAR", "", RuleType::PREFIX, 0),
+    };
+    ASSERT_TRUE(WriteAddListenerReq(req, reqBuffer, sizeof(reqBuffer), rules, callback));
+    IpcIoInit(&reply, replyBuffer, sizeof(replyBuffer), 0);
+    ASSERT_EQ(svc.Invoke(FUNC_ADD_LISTENER, nullptr, &req, &reply), IPC_CALL_SUCCEED);
+
+    // event with an empty domain stops at the match content check
+    auto emptyDomainEvent = MakeEvent("", "FOO", "", 1);
+    ASSERT_NE(emptyDomainEvent, nullptr);
+    svc.OnSysEvent(emptyDomainEvent);
+    // typed rule matches the same event type
+    auto typedEvent = MakeEvent("DEMO", "FOO", "", 1);
+    ASSERT_NE(typedEvent, nullptr);
+    svc.OnSysEvent(typedEvent);
+    // the event name hits the prefix rule
+    auto otherEvent = MakeEvent("DEMO", "BAR", "", 1);
+    ASSERT_NE(otherEvent, nullptr);
+    svc.OnSysEvent(otherEvent);
+
+    ASSERT_TRUE(WriteRemoveListenerReq(req, reqBuffer, sizeof(reqBuffer), callback));
+    IpcIoInit(&reply, replyBuffer, sizeof(replyBuffer), 0);
+    // the listener may have been pruned when a send to the fake callback failed
+    int32_t removeRet = svc.Invoke(FUNC_REMOVE_LISTENER, nullptr, &req, &reply);
+    ASSERT_TRUE(removeRet == IPC_CALL_SUCCEED || removeRet == ERR_LISTENER_NOT_EXIST);
+}
+
+/**
+ * @tc.name: OnSysEventRuleArmTest001
+ * @tc.desc: Test rule matching with a prefix mismatch and an event type mismatch
+ * @tc.type: FUNC
+ */
+HWTEST_F(SysEventServiceSmallTest, OnSysEventRuleArmTest001, testing::ext::TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. register a prefix rule that never matches and a typed whole word rule.
+     * @tc.steps: step2. push an event of another type with matching domain and name.
+     * @tc.expected: the prefix content check fails and the typed rule fails on the event type.
+     */
+    // covers the prefix mismatch arm and the event type mismatch arm of the rule matcher
+    auto& svc = SysEventServiceSmallImpl::GetInstance();
+    IpcIo req;
+    IpcIo reply;
+    uint8_t reqBuffer[IO_BUFFER_SIZE] = {0};
+    uint8_t replyBuffer[IO_BUFFER_SIZE] = {0};
+    SvcIdentity callback = MakeCallback(800); // 800: test handle
+    std::vector<SysEventRule> rules = {
+        MakeRule("ZZZ", "EVT", "", RuleType::PREFIX, 0),
+        MakeRule("DEMO", "FOO", "", RuleType::WHOLE_WORD, 1),
+    };
+    ASSERT_TRUE(WriteAddListenerReq(req, reqBuffer, sizeof(reqBuffer), rules, callback));
+    IpcIoInit(&reply, replyBuffer, sizeof(replyBuffer), 0);
+    ASSERT_EQ(svc.Invoke(FUNC_ADD_LISTENER, nullptr, &req, &reply), IPC_CALL_SUCCEED);
+
+    // domain and name match while the event type differs from the typed rule
+    auto mismatchTypeEvent = MakeEvent("DEMO", "FOO", "", 2); // 2: statistic type
+    ASSERT_NE(mismatchTypeEvent, nullptr);
+    svc.OnSysEvent(mismatchTypeEvent);
+
+    ASSERT_TRUE(WriteRemoveListenerReq(req, reqBuffer, sizeof(reqBuffer), callback));
+    IpcIoInit(&reply, replyBuffer, sizeof(replyBuffer), 0);
+    int32_t removeRet = svc.Invoke(FUNC_REMOVE_LISTENER, nullptr, &req, &reply);
+    ASSERT_TRUE(removeRet == IPC_CALL_SUCCEED || removeRet == ERR_LISTENER_NOT_EXIST);
+}

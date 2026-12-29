@@ -991,5 +991,174 @@ HWTEST_F(EventRawEncodedTest, DecodedParamStringTest001, testing::ext::TestSize.
     ASSERT_TRUE(arrDecoded->AsStringVec(arrDest));
     ASSERT_EQ(arrDest.size(), vals.size());
 }
+
+/**
+ * @tc.name: DecoderErrorBranchTest001
+ * @tc.desc: Test error branches of all RawDataDecoder interfaces
+ * @tc.type: FUNC
+ * @tc.require: issueI7X274
+ */
+HWTEST_F(EventRawEncodedTest, DecoderErrorBranchTest001, testing::ext::TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. call every decoder with null data and out-of-range positions.
+     * @tc.steps: step2. feed crafted buffers that break length consistency.
+     * @tc.expected: all invalid inputs return false and no position is advanced into the buffer.
+     */
+    uint8_t buf[8] = {0};
+    size_t pos = 0;
+    uint64_t u64Val = 0;
+    int64_t i64Val = 0;
+    double dblVal = 0.0;
+    std::string strVal;
+    struct ParamValueType valueType;
+
+    // null data guards
+    ASSERT_FALSE(RawDataDecoder::UnsignedVarintDecoded(nullptr, MAX_LEN, pos, u64Val));
+    ASSERT_FALSE(RawDataDecoder::SignedVarintDecoded(nullptr, MAX_LEN, pos, i64Val));
+    ASSERT_FALSE(RawDataDecoder::FloatingNumberDecoded(nullptr, MAX_LEN, pos, dblVal));
+    ASSERT_FALSE(RawDataDecoder::StringValueDecoded(nullptr, MAX_LEN, pos, strVal));
+    ASSERT_FALSE(RawDataDecoder::ValueTypeDecoded(nullptr, MAX_LEN, pos, valueType));
+
+    // position out of range guards
+    size_t outPos = MAX_LEN;
+    ASSERT_FALSE(RawDataDecoder::UnsignedVarintDecoded(buf, 1, outPos, u64Val));
+    outPos = MAX_LEN;
+    ASSERT_FALSE(RawDataDecoder::SignedVarintDecoded(buf, 1, outPos, i64Val));
+    outPos = MAX_LEN;
+    ASSERT_FALSE(RawDataDecoder::FloatingNumberDecoded(buf, 1, outPos, dblVal));
+    outPos = MAX_LEN;
+    ASSERT_FALSE(RawDataDecoder::StringValueDecoded(buf, 1, outPos, strVal));
+    outPos = MAX_LEN;
+    ASSERT_FALSE(RawDataDecoder::ValueTypeDecoded(buf, 1, outPos, valueType));
+
+    // truncated varint continuation
+    uint8_t contBuf[1] = {0x2F}; // value bits plus continuation flag
+    pos = 0;
+    ASSERT_FALSE(RawDataDecoder::UnsignedVarintDecoded(contBuf, 1, pos, u64Val));
+    pos = 0;
+    ASSERT_FALSE(RawDataDecoder::SignedVarintDecoded(contBuf, 1, pos, i64Val));
+
+    // multi-byte varint value
+    uint8_t multiBuf[4] = {0x2F, 0x80, 0x80, 0x01};
+    pos = 0;
+    ASSERT_TRUE(RawDataDecoder::UnsignedVarintDecoded(multiBuf, sizeof(multiBuf), pos, u64Val));
+    ASSERT_EQ(u64Val, 15UL + (1UL << 19)); // 19: accumulated bit offset of the tail byte
+
+    // floating number with an unsupported value size
+    pos = 0;
+    ASSERT_FALSE(RawDataDecoder::FloatingNumberDecoded(contBuf, 1, pos, dblVal));
+
+    // string with a zero length value
+    uint8_t emptyStrBuf[1] = {0x00};
+    pos = 0;
+    ASSERT_TRUE(RawDataDecoder::StringValueDecoded(emptyStrBuf, 1, pos, strVal));
+    ASSERT_TRUE(strVal.empty());
+}
+
+/**
+ * @tc.name: DecoderLengthGuardTest001
+ * @tc.desc: Test length consistency guards of the decoders
+ * @tc.type: FUNC
+ * @tc.require: issueI7X274
+ */
+HWTEST_F(EventRawEncodedTest, DecoderLengthGuardTest001, testing::ext::TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. decode a float and a double crafted with explicit byte counts.
+     * @tc.steps: step2. break the byte count versus buffer length relationship.
+     * @tc.expected: well formed values are decoded and broken ones are rejected.
+     */
+    float originFloat = 2.5f;
+    uint8_t floatBuf[5] = {sizeof(float), 0, 0, 0, 0};
+    *(reinterpret_cast<float*>(floatBuf + 1)) = originFloat;
+    size_t pos = 0;
+    double dblVal = 0.0;
+    ASSERT_TRUE(RawDataDecoder::FloatingNumberDecoded(floatBuf, sizeof(floatBuf), pos, dblVal));
+    ASSERT_DOUBLE_EQ(dblVal, static_cast<double>(originFloat));
+    ASSERT_EQ(pos, 5UL);
+
+    double originDouble = 4.75;
+    uint8_t doubleBuf[9] = {sizeof(double), 0, 0, 0, 0, 0, 0, 0, 0};
+    *(reinterpret_cast<double*>(doubleBuf + 1)) = originDouble;
+    pos = 0;
+    ASSERT_TRUE(RawDataDecoder::FloatingNumberDecoded(doubleBuf, sizeof(doubleBuf), pos, dblVal));
+    ASSERT_DOUBLE_EQ(dblVal, originDouble);
+
+    // byte count larger than the remaining buffer
+    pos = 0;
+    ASSERT_FALSE(RawDataDecoder::FloatingNumberDecoded(doubleBuf, 3, pos, dblVal));
+    // byte count exceeds the whole buffer length
+    uint8_t strLenBuf[1] = {0x03};
+    pos = 0;
+    std::string strVal;
+    ASSERT_FALSE(RawDataDecoder::StringValueDecoded(strLenBuf, 2, pos, strVal));
+    // byte count exceeds the remaining buffer but not the whole length
+    uint8_t strTruncBuf[3] = {0x02, 'a', 'b'};
+    pos = 0;
+    ASSERT_FALSE(RawDataDecoder::StringValueDecoded(strTruncBuf, 2, pos, strVal));
+}
+
+/**
+ * @tc.name: DecodedEventInvalidDataTest001
+ * @tc.desc: Test DecodedEvent constructor with invalid raw data
+ * @tc.type: FUNC
+ * @tc.require: issueI7X274
+ */
+HWTEST_F(EventRawEncodedTest, DecodedEventInvalidDataTest001, testing::ext::TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. construct events with null, short and inconsistent buffers.
+     * @tc.steps: step2. build a valid event and corrupt its parameter count and type.
+     * @tc.expected: all broken events are marked invalid.
+     */
+    DecodedEvent nullEvent(nullptr, 0);
+    ASSERT_FALSE(nullEvent.IsValid());
+    uint8_t shortBuf[2] = {0};
+    DecodedEvent shortEvent(shortBuf, sizeof(shortBuf));
+    ASSERT_FALSE(shortEvent.IsValid());
+
+    // block size smaller than the minimum valid size
+    uint8_t smallBuf[8] = {0};
+    *(reinterpret_cast<int32_t*>(smallBuf)) = 8;
+    DecodedEvent smallEvent(smallBuf, sizeof(smallBuf));
+    ASSERT_FALSE(smallEvent.IsValid());
+
+    // block size different from the given length
+    uint8_t mismatchBuf[16] = {0};
+    *(reinterpret_cast<int32_t*>(mismatchBuf)) = 32;
+    DecodedEvent mismatchEvent(mismatchBuf, sizeof(mismatchBuf));
+    ASSERT_FALSE(mismatchEvent.IsValid());
+
+    // a valid event with one param
+    RawDataBuilder builder("DEMODOMAIN", "DEMONAME", 1);
+    builder.AppendValue<uint64_t>("U64", 100);
+    auto rawData = builder.Build();
+    ASSERT_NE(rawData, nullptr);
+    size_t rawLen = rawData->GetDataLength();
+    std::vector<uint8_t> copied(rawData->GetData(), rawData->GetData() + rawLen);
+    DecodedEvent validEvent(copied.data(), rawLen);
+    ASSERT_TRUE(validEvent.IsValid());
+
+    constexpr size_t paramCntOffset = sizeof(int32_t) + sizeof(struct HiSysEventHeader);
+    // parameter count larger than the maximum
+    std::vector<uint8_t> cntCorrupted = copied;
+    *(reinterpret_cast<int32_t*>(cntCorrupted.data() + paramCntOffset)) = 200; // 200: beyond the limit
+    DecodedEvent cntEvent(cntCorrupted.data(), rawLen);
+    ASSERT_FALSE(cntEvent.IsValid());
+
+    // parameter count claims one more param than stored
+    std::vector<uint8_t> extraCorrupted = copied;
+    *(reinterpret_cast<int32_t*>(extraCorrupted.data() + paramCntOffset)) = 2;
+    DecodedEvent extraEvent(extraCorrupted.data(), rawLen);
+    ASSERT_FALSE(extraEvent.IsValid());
+
+    // unknown value type of the only param
+    std::vector<uint8_t> typeCorrupted = copied;
+    constexpr size_t typeOffset = paramCntOffset + sizeof(int32_t) + 4; // 4: len byte plus key "U64"
+    *(typeCorrupted.data() + typeOffset) = static_cast<uint8_t>(ValueType::UNKNOWN);
+    DecodedEvent typeEvent(typeCorrupted.data(), rawLen);
+    ASSERT_FALSE(typeEvent.IsValid());
+}
 } // namespace HiviewDFX
 } // namespace OHOS

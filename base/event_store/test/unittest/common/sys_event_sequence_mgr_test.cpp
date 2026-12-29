@@ -135,5 +135,43 @@ HWTEST_F(SysEventSequenceMgrTest, SysEventSequenceMgrTest003, testing::ext::Test
     auto eventSeqNew = EventStore::SysEventSequenceManager::GetInstance().GetSequence();
     ASSERT_NE(eventSeq, eventSeqNew);
 }
+
+/**
+ * @tc.name: SysEventSequenceMgrTest004
+ * @tc.desc: test periodic sequence file flush and flush failure
+ * @tc.type: FUNC
+ */
+HWTEST_F(SysEventSequenceMgrTest, SysEventSequenceMgrTest004, testing::ext::TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. call SetSequence more than one flush period.
+     * @tc.steps: step2. switch to an unwritable directory and flush again.
+     * @tc.expected: sequence keeps increasing and failed flushes do not crash.
+     */
+    auto& manager = EventStore::SysEventSequenceManager::GetInstance();
+    for (int i = 0; i < 110; ++i) { // 110: beyond one flush period
+        manager.SetSequence(i);
+    }
+    ASSERT_GE(manager.GetSequence(), 109); // 109: last set value
+
+    class BadDirContext : public HiviewContext {
+    public:
+        std::string GetHiViewDirectory(DirectoryType type __UNUSED)
+        {
+            return "/proc/hiview_no_such_dir/";
+        }
+    };
+    {
+        BadDirContext badContext;
+        HiviewGlobal::CreateInstance(badContext);
+    }
+    for (int i = 200; i < 320; ++i) { // 120: another flush period in a bad directory
+        manager.SetSequence(i);
+    }
+    ASSERT_GE(manager.GetSequence(), 319); // 319: last set value
+
+    HiviewTestContext normalContext;
+    HiviewGlobal::CreateInstance(normalContext);
+}
 } // namespace HiviewDFX
 } // namespace OHOS
