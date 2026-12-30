@@ -1115,6 +1115,25 @@ HWTEST_F(SysEventDaoTest, TestEventDaoQuery_012, testing::ext::TestSize.Level3)
     auto query7 = EventStore::SysEventDao::BuildQuery("COVJUNKDOM", {}, 0, invalidSeq, invalidSeq);
     auto rs7 = query7->Execute();
     ASSERT_EQ(countResults(rs7), 0);
+}
+
+/**
+ * @tc.name: TestEventDaoQuery_013
+ * @tc.desc: test query result limit of the event database
+ * @tc.type: FUNC
+ * @tc.require: issueI7NUTO
+ */
+HWTEST_F(SysEventDaoTest, TestEventDaoQuery_013, testing::ext::TestSize.Level3)
+{
+    const int64_t invalidSeq = std::numeric_limits<int64_t>::max();
+    auto countResults = [] (EventStore::ResultSet& resultSet) {
+        int count = 0;
+        while (resultSet.HasNext()) {
+            resultSet.Next();
+            count++;
+        }
+        return count;
+    };
 
     // query stops once the result number reaches the limit
     std::string jsonStr = R"~({"domain_":"COVRDOM", "name_":"COVREV", "type_":1, "tz_":8,

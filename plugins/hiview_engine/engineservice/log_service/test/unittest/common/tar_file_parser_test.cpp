@@ -40,7 +40,7 @@ bool WriteTarBlock(const std::string& path, const std::string& json, int blockNu
         return false;
     }
     size_t written = fwrite(content.c_str(), sizeof(char), content.size(), file);
-    fclose(file);
+    (void)fclose(file);
     return written == content.size();
 }
 }
@@ -202,7 +202,7 @@ HWTEST_F(TarFileParserTest, TarFileParserFullChainTest002, testing::ext::TestSiz
     std::string tplPadded = tplConfig;
     tplPadded.append(TAR_BLOCK_SIZE - static_cast<int>(tplConfig.size()), ' ');
     ASSERT_EQ(fwrite(tplPadded.c_str(), sizeof(char), tplPadded.size(), file), tplPadded.size());
-    fclose(file);
+    (void)fclose(file);
 
     std::string indexPath = TEST_DIR + "import_chain_index.json";
     ASSERT_TRUE(FileUtil::SaveStringToFile(indexPath, R"~({"logid2": [0, 1], "tpl1": [1, 1]})~"));
@@ -376,7 +376,7 @@ HWTEST_F(TarFileParserTest, TarFileParserEmptyArrayTest005, testing::ext::TestSi
     emptyParser.GetSwitchItemsByIndex(index, emptySwitchMap);
     ASSERT_EQ(emptySwitchMap["logid2"].size(), 0UL);
 
-    std::string noLogsCfg = R"~({"switch": [{"on": "1", "off": "0", "path": "/data/node"}]})~";
+    std::string noLogsCfg = R"~({ "switch" : [{ "on" : "1", "off" : "0", "path" : "/data/node" }]})~";
     std::string noLogsTar = TEST_DIR + "no_logs.tar";
     ASSERT_TRUE(WriteTarBlock(noLogsTar, noLogsCfg, 1));
     std::string noLogsIndex = TEST_DIR + "no_logs_index.json";

@@ -21,6 +21,7 @@
 #ifndef HIVIEW_SMALL_FILE_EX_H
 #define HIVIEW_SMALL_FILE_EX_H
 
+#include <cerrno>
 #include <fcntl.h>
 #include <string>
 #include <unistd.h>
@@ -80,9 +81,20 @@ inline bool SaveStringToFile(const std::string& filePath, const std::string& con
     if (fd < 0) {
         return false;
     }
-    const ssize_t len = write(fd, content.c_str(), content.length());
+    size_t total = 0;
+    while (total < content.length()) {
+        const ssize_t len = write(fd, content.c_str() + total, content.length() - total);
+        if (len < 0) {
+            if (errno == EINTR) {
+                continue;
+            }
+            close(fd);
+            return false;
+        }
+        total += static_cast<size_t>(len);
+    }
     close(fd);
-    return len == static_cast<ssize_t>(content.length());
+    return true;
 }
 
 inline bool SaveStringToFd(int fd, const std::string& content)

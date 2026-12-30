@@ -189,9 +189,13 @@ bool ContentReader::GetDataString(std::ifstream& docStream, std::string& value)
         return false;
     }
 
-    char valueStr[valueSize];
-    docStream.read(valueStr, valueSize);
-    value = std::string(valueStr);
+    std::string valueStr(valueSize, '\0');
+    docStream.read(valueStr.data(), valueSize);
+    if (docStream.gcount() != static_cast<std::streamsize>(valueSize)) {
+        HIVIEW_LOGE("failed to read value string, size=%{public}" PRIu32 "", valueSize);
+        return false;
+    }
+    value.assign(valueStr.c_str(), strnlen(valueStr.c_str(), valueSize));
     return true;
 }
 } // HiviewDFX

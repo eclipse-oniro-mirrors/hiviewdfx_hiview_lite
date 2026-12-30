@@ -852,9 +852,9 @@ HWTEST_F(SysEventTest, TestSysEventTypedGetters001, testing::ext::TestSize.Level
      * @tc.steps: step2. read every typed getter with a valid key and a missing key.
      * @tc.expected: valid keys return stored values, missing keys return defaults.
      */
-    std::string jsonStr = R"~({"domain_":"TEST_DEMO", "name_":"ARR_NAME", "type_":1, "tz_":"+0800",
-        "time_":1620271291188, "pid_":1, "tid_":1, "seq_":100, "num":42, "neg":-3, "dnum":2.5, "str":"txt",
-        "iarr":[1,-2,3], "uarr":[7,8,9], "farr":[1.5,2.5,3.5], "sarr":["a","b","c"]})~";
+    std::string jsonStr = R"~({"domain_" : "TEST_DEMO", "name_" : "ARR_NAME", "type_" : 1, "tz_" : "+0800",
+        "time_" : 1620271291188, "pid_" : 1, "tid_" : 1, "seq_" : 100, "num" : 42, "neg" : -3, "dnum" : 2.5,
+        "str" : txt", "iarr" : [1, -2, 3], "uarr" : [7, 8, 9], "farr" : [1.5, 2.5, 3.5], "sarr" : ["a", "b", "c"]})~";
     auto sysEvent = std::make_shared<SysEvent>("SysEventSource", nullptr, jsonStr);
 
     std::vector<int64_t> intVec;

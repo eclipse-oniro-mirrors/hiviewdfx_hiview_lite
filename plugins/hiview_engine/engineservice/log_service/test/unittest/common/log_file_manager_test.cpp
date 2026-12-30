@@ -39,7 +39,7 @@ bool WriteTarBlock(const std::string& path, const std::string& json, int blockNu
         return false;
     }
     size_t written = fwrite(content.c_str(), sizeof(char), content.size(), file);
-    fclose(file);
+    (void)fclose(file);
     return written == content.size();
 }
 }

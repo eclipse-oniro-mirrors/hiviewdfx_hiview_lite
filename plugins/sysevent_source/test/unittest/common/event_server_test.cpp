@@ -27,6 +27,7 @@
 #include "platform_monitor.h"
 #include "pipeline.h"
 #include "file_util.h"
+#include "securec.h"
 
 using namespace testing::ext;
 using namespace OHOS::HiviewDFX;
@@ -88,8 +89,9 @@ HWTEST_F(EventServerTest, SocketDeviceApiTest001, TestSize.Level3)
     ASSERT_FALSE(dev->IsValidMsg(msg, -1));
     char rawBuf[64];
     int32_t rawLen = static_cast<int32_t>(sizeof(rawBuf));
-    memcpy(rawBuf, &rawLen, sizeof(rawLen));
-    memset(rawBuf + sizeof(rawLen), 'x', sizeof(rawBuf) - sizeof(rawLen));
+    ASSERT_EQ(memcpy_s(rawBuf, sizeof(rawBuf), &rawLen, sizeof(rawLen)), EOK);
+    ASSERT_EQ(memset_s(rawBuf + sizeof(rawLen), sizeof(rawBuf) - sizeof(rawLen), 'x',
+        sizeof(rawBuf) - sizeof(rawLen)), EOK);
     ASSERT_FALSE(dev->IsValidMsg(rawBuf, sizeof(rawBuf) - 1)); // dataByteCnt(64) != len(63)
 }
 
@@ -126,10 +128,10 @@ public:
     uint32_t lastLen_ = 0;
 };
 
-void FillSockAddr(struct sockaddr_un& addr)
+bool FillSockAddr(struct sockaddr_un& addr)
 {
     addr.sun_family = AF_UNIX;
-    (void)memcpy(addr.sun_path, COV_SOCKET_PATH, strlen(COV_SOCKET_PATH));
+    return memcpy_s(addr.sun_path, sizeof(addr.sun_path), COV_SOCKET_PATH, strlen(COV_SOCKET_PATH)) == EOK;
 }
 
 int BindCovSocket()
@@ -141,7 +143,10 @@ int BindCovSocket()
         return -1;
     }
     struct sockaddr_un addr = {0};
-    FillSockAddr(addr);
+    if (!FillSockAddr(addr)) {
+        close(fd);
+        return -1;
+    }
     if (bind(fd, reinterpret_cast<struct sockaddr*>(&addr), sizeof(addr)) != 0) {
         close(fd);
         return -1;
@@ -153,12 +158,24 @@ int BindCovSocket()
     return fd;
 }
 
-void FillCovMsg(std::vector<char>& msg, uint32_t uid, uint32_t pid)
+bool FillCovMsg(std::vector<char>& msg, uint32_t uid, uint32_t pid)
 {
+    const size_t uidOffset = sizeof(int32_t) + EventRaw::POS_OF_UID_IN_HEADER;
+    const size_t pidOffset = sizeof(int32_t) + EventRaw::POS_OF_PID_IN_HEADER;
+    if (msg.size() < pidOffset + sizeof(pid) || msg.size() < sizeof(int32_t)) {
+        return false;
+    }
     int32_t len = static_cast<int32_t>(msg.size());
-    (void)memcpy(msg.data(), &len, sizeof(len));
-    (void)memcpy(msg.data() + sizeof(int32_t) + EventRaw::POS_OF_UID_IN_HEADER, &uid, sizeof(uid));
-    (void)memcpy(msg.data() + sizeof(int32_t) + EventRaw::POS_OF_PID_IN_HEADER, &pid, sizeof(pid));
+    if (memcpy_s(msg.data(), msg.size(), &len, sizeof(len)) != EOK) {
+        return false;
+    }
+    if (memcpy_s(msg.data() + uidOffset, msg.size() - uidOffset, &uid, sizeof(uid)) != EOK) {
+        return false;
+    }
+    if (memcpy_s(msg.data() + pidOffset, msg.size() - pidOffset, &pid, sizeof(pid)) != EOK) {
+        return false;
+    }
+    return true;
 }
 
 bool SendMsgToPath(const std::string& path, const std::vector<char>& msg)
@@ -169,7 +186,10 @@ bool SendMsgToPath(const std::string& path, const std::vector<char>& msg)
     }
     struct sockaddr_un addr = {0};
     addr.sun_family = AF_UNIX;
-    (void)memcpy(addr.sun_path, path.c_str(), path.size());
+    if (memcpy_s(addr.sun_path, sizeof(addr.sun_path), path.c_str(), path.size()) != EOK) {
+        close(fd);
+        return false;
+    }
     ssize_t ret = sendto(fd, msg.data(), msg.size(), 0, reinterpret_cast<struct sockaddr*>(&addr), sizeof(addr));
     close(fd);
     return ret == static_cast<ssize_t>(msg.size());
@@ -205,7 +225,7 @@ HWTEST_F(EventServerTest, SocketDeviceReceiveTest001, TestSize.Level3)
     ASSERT_EQ(receiver->count_, 0);
 
     std::vector<char> msg(sizeof(int32_t) + sizeof(EventRaw::HiSysEventHeader) + 8, 0);
-    FillCovMsg(msg, static_cast<uint32_t>(getuid()), static_cast<uint32_t>(getpid()));
+    ASSERT_TRUE(FillCovMsg(msg, static_cast<uint32_t>(getuid()), static_cast<uint32_t>(getpid())));
     ASSERT_TRUE(SendCovMsg(msg));
     dev->ReceiveMsg(receivers);
     ASSERT_EQ(receiver->count_, 1);
@@ -230,17 +250,17 @@ HWTEST_F(EventServerTest, SocketDeviceInvalidMsgTest001, TestSize.Level3)
     const size_t msgLen = sizeof(int32_t) + sizeof(EventRaw::HiSysEventHeader);
     std::vector<char> bigMsg(msgLen, 0);
     int32_t hugeLen = 384 * 1024 + 1;
-    (void)memcpy(bigMsg.data(), &hugeLen, sizeof(hugeLen));
+    ASSERT_EQ(memcpy_s(bigMsg.data(), bigMsg.size(), &hugeLen, sizeof(hugeLen)), EOK);
     ASSERT_TRUE(SendCovMsg(bigMsg));
     dev->ReceiveMsg(receivers);
 
     std::vector<char> badUidMsg(msgLen, 0);
-    FillCovMsg(badUidMsg, static_cast<uint32_t>(getuid()) + 1, static_cast<uint32_t>(getpid()));
+    ASSERT_TRUE(FillCovMsg(badUidMsg, static_cast<uint32_t>(getuid()) + 1, static_cast<uint32_t>(getpid())));
     ASSERT_TRUE(SendCovMsg(badUidMsg));
     dev->ReceiveMsg(receivers);
 
     std::vector<char> badPidMsg(msgLen, 0);
-    FillCovMsg(badPidMsg, static_cast<uint32_t>(getuid()), static_cast<uint32_t>(getpid()) + 1);
+    ASSERT_TRUE(FillCovMsg(badPidMsg, static_cast<uint32_t>(getuid()), static_cast<uint32_t>(getpid()) + 1));
     ASSERT_TRUE(SendCovMsg(badPidMsg));
     dev->ReceiveMsg(receivers);
 
@@ -282,13 +302,14 @@ HWTEST_F(EventServerTest, EventServerStartFlowTest001, TestSize.Level3)
      */
     // prepare a controllable socket whose path matches the device name prefix
     FileUtil::ForceCreateDirectory("/dev/unix/socket");
-    constexpr char SYSEVENT_SOCKET_PATH[] = "/dev/unix/socket/hisysevent_test";
-    (void)unlink(SYSEVENT_SOCKET_PATH);
+    constexpr char syseventSocketPath[] = "/dev/unix/socket/hisysevent_test";
+    (void)unlink(syseventSocketPath);
     int fd = socket(AF_UNIX, SOCK_DGRAM, 0);
     ASSERT_GE(fd, 0);
     struct sockaddr_un addr = {0};
     addr.sun_family = AF_UNIX;
-    (void)memcpy(addr.sun_path, SYSEVENT_SOCKET_PATH, strlen(SYSEVENT_SOCKET_PATH));
+    ASSERT_EQ(memcpy_s(addr.sun_path, sizeof(addr.sun_path), syseventSocketPath,
+        strlen(syseventSocketPath)), EOK);
     ASSERT_EQ(bind(fd, reinterpret_cast<struct sockaddr*>(&addr), sizeof(addr)), 0);
     int passCred = 1;
     (void)setsockopt(fd, SOL_SOCKET, SO_PASSCRED, &passCred, sizeof(passCred));
@@ -312,10 +333,10 @@ HWTEST_F(EventServerTest, EventServerStartFlowTest001, TestSize.Level3)
     // wake the epoll wait with a valid message so the loop can observe the stop flag
     const size_t msgLen = sizeof(int32_t) + sizeof(EventRaw::HiSysEventHeader);
     std::vector<char> msg(msgLen, 0);
-    FillCovMsg(msg, static_cast<uint32_t>(getuid()), static_cast<uint32_t>(getpid()));
-    ASSERT_TRUE(SendMsgToPath(SYSEVENT_SOCKET_PATH, msg));
+    ASSERT_TRUE(FillCovMsg(msg, static_cast<uint32_t>(getuid()), static_cast<uint32_t>(getpid())));
+    ASSERT_TRUE(SendMsgToPath(syseventSocketPath, msg));
     serverThread.join();
     (void)unsetenv(SYSEVENT_SOCKET_ENV);
     close(fd);
-    (void)unlink(SYSEVENT_SOCKET_PATH);
+    (void)unlink(syseventSocketPath);
 }

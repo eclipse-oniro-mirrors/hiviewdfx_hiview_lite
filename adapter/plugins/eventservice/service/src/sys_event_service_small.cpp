@@ -67,7 +67,7 @@ bool IsMatchedWithRegex(const string& rule, const string& match)
     regex_t regex;
     int ret = regcomp(&regex, rule.c_str(), REG_EXTENDED);
     if (ret != REG_OK) {
-        regfree(&regex);
+        // regex content is undefined after a failed regcomp, do not call regfree on it
         return false;
     }
     ret = regexec(&regex, match.c_str(), 0, nullptr, 0);
