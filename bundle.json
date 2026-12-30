@@ -36,8 +36,7 @@
         "ram": "1.6~2.5MB",
         "hisysevent_config": [
             "//base/hiviewdfx/hiview_lite/hisysevent/hisysevent.yaml",
-            "//base/hiviewdfx/hiview_lite/hisysevent/hiviewdfx.yaml",
-            "//base/hiviewdfx/hiview_lite/hisysevent/hiview_log_svc.yaml"
+            "//base/hiviewdfx/hiview_lite/hisysevent/hiviewdfx.yaml"
         ],
         "deps": {
             "components": [

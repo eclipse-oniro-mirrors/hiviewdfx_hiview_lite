@@ -91,7 +91,6 @@ if (ohos_kernel_type == "linux") {
     script = "//base/hiviewdfx/hiview_lite/build/gen_hisysevent_def.py"
     sources = [
       "hisysevent/hisysevent.yaml",
-      "hisysevent/hiview_log_svc.yaml",
       "hisysevent/hiviewdfx.yaml",
     ]
     outputs = [ "$target_gen_dir/hisysevent_def_out/hisysevent.zip" ]
