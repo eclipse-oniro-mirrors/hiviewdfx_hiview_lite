@@ -1,0 +1,14 @@
+{
+    "name": "UC_API_STAT",
+    "logs": [{
+        "path": "/data/log/hiview/unified_collection/ucollection_stat_detail.log",
+        "level": 3,
+        "privacy": 4,
+        "option": "delete"
+    },{
+        "path": "/data/log/hiview/unified_collection/ucollection_trace_traffic.log",
+        "level": 3,
+        "privacy": 4,
+        "option": "delete"
+    }]
+}

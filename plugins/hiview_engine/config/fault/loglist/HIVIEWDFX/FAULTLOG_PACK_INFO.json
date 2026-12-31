@@ -1,0 +1,10 @@
+{
+    "name": "FAULTLOG_PACK_INFO",
+    "logs": [{
+        "dir": "/data/log/hiview/log_service/upload/",
+        "pattern": "fault_log_pack_(.*).db",
+        "level": 3,
+        "privacy": 4,
+        "option": "latest=5|delete"
+    }]
+}

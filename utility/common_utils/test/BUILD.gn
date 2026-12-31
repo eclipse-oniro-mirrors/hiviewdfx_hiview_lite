@@ -1,0 +1,51 @@
+# Copyright (c) 2022-2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+import("//base/hiviewdfx/hiview_lite/hiview.gni")
+import("//build/lite/config/test.gni")
+
+group("unittest") {
+  testonly = true
+  deps = [ ":UtilityCommonUtilsTest" ]
+}
+
+config("unittest_config") {
+  include_dirs = [
+    "../",
+    "../include",
+    "unittest",
+    "$hiview_root/utility/common_utils/include",
+  ]
+
+  cflags_cc = [ "-D__UNITTEST__" ]
+}
+
+unittest("UtilityCommonUtilsTest") {
+  configs = [ ":unittest_config" ]
+
+  sources = [ "unittest/utility_common_utils_test.cpp" ]
+
+  cflags = [
+    "-DTEST_LOCAL_SRC",
+    "-Dprivate=public",
+  ]
+
+  deps = [
+    "$hiview_base:logger_small",
+    "$hiview_base/utility:hiview_utility_small",
+    "$hiview_root/utility/common_utils:hiview_reliability_common_utils_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//build/lite/config/component/cJSON:cjson_static",
+    "//third_party/mbedtls:mbedtls_static",
+  ]
+}

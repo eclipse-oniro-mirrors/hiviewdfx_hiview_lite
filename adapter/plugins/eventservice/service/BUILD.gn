@@ -1,0 +1,57 @@
+# Copyright (c) 2021-2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+import("//base/hiviewdfx/hiview_lite/hiview.gni")
+import("//build/lite/config/component/lite_component.gni")
+
+config("sys_event_service_small_config") {
+  visibility = [ "*" ]
+
+  include_dirs = [
+    "include",
+    "idl/include",
+    "idl/include/type",
+    "//base/security/permission_lite/interfaces/kits",
+    "//base/security/permission_lite/services/pms/include",
+    "//foundation/communication/ipc/interfaces/innerkits/c/ipc/include",
+    "//third_party/bounds_checking_function/include",
+  ]
+  cflags_cc = [ "-D__HIVIEW_OHOS__" ]
+}
+
+static_library("sys_event_service_small") {
+  cflags_cc = [ "-Os" ]
+
+  configs += [ ":sys_event_service_small_config" ]
+
+  sources = [
+    "src/query_argument.cpp",
+    "src/sys_event_query_rule.cpp",
+    "src/sys_event_rule.cpp",
+    "src/sys_event_service_adapter_small.cpp",
+    "src/sys_event_service_small.cpp",
+  ]
+
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//base/security/permission_lite/services/pms:pms_target",
+    "//foundation/communication/ipc/interfaces/innerkits/c/ipc:ipc_single",
+    "//foundation/systemabilitymgr/samgr_lite/samgr",
+    "//third_party/jsoncpp:jsoncpp_static",
+  ]
+}
+
+group("unittest") {
+  testonly = true
+  deps = [ "test/unittest/common:unittest" ]
+}

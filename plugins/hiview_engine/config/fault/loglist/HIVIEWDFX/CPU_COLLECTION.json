@@ -1,0 +1,10 @@
+{
+    "name": "CPU_COLLECTION",
+    "logs": [{
+        "dir": "/data/log/hiview/unified_collection/cpu/upload/",
+        "pattern": "cpu_stat_\\d{8}.db",
+        "level": 3,
+        "privacy": 4,
+        "option": "latest=7|delete"
+    }]
+}

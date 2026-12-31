@@ -1,0 +1,62 @@
+{
+    "name": "CPP_CRASH",
+    "import": ["FP_TEE_CRASH_LOG"],
+    "logs": [{
+        "dir": "/data/log/bt/",
+        "pattern": "btsnoop_hci_(.+).log",
+        "level": 3,
+        "privacy": 2,
+        "option": "latest=2",
+        "extrakey": "MODULE:(bluetooth_servi|a2dp_host|blue_host|audio_policy|bluetooth_service|resource_schedu|softbus_server)"
+    },{
+        "path": "/data/log/faultlog/faultlogger/cppcrash-#{MODULE}-#{UID}-#{HAPPEN_TIME:LMST}.log",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/log/faultlog/faultlogger/cppcrash-#{MODULE}-#{UID}-#{HAPPEN_TIME:LST}",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/log/faultlog/temp/cppcrash-#{PID}-#{HAPPEN_TIME}",
+        "level": 2,
+        "privacy": 3
+    },{
+        "dir": "/data/log/faultlog/temp/",
+        "pattern": "ffrtlog-#{PID}-\\d+",
+        "level": 4,
+        "privacy": 3,
+        "option": "latest=1|delete"
+    },{
+        "dir": "/data/log/tee/",
+        "pattern": "LOG@A423.+",
+        "level": 3,
+        "privacy": 2,
+        "option": "latest=4",
+        "extrakey": "MODULE:(fingerprint_auth_host)"
+    },{
+        "dir": "/data/vendor/log/isp-log/",
+        "pattern": "isp-log(.[1-8])?",
+        "level": 2,
+        "privacy": 4,
+        "option": "latest=8",
+        "extrakey": "MODULE:(/vendor/bin/)?CameraDaemon"
+    },{
+        "dir": "/data/vendor/log/isp-log/",
+        "pattern": "isp-log-\\d{1,2}.tar.gz",
+        "level": 2,
+        "privacy": 4,
+        "option": "latest=2",
+        "extrakey": "MODULE:(/vendor/bin/)?CameraDaemon"
+    },{
+        "dir": "/data/vendor/log/isp-log/hpl/",
+        "pattern": "[ce]s_isp_log_metadata\\.tar\\.gz",
+        "level": 2,
+        "privacy": 4,
+        "option": "latest=2",
+        "extrakey": "MODULE:(/vendor/bin/)?CameraDaemon"
+    },{
+        "path": "/data/log/faultlog/filter/cppcrash-#{MODULE}-#{UID}-#{HAPPEN_TIME:LMST}.log",
+        "level": 5,
+        "privacy": 4
+    }]
+}

@@ -1,0 +1,67 @@
+# Copyright (c) 2021-2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+import("//base/hiviewdfx/hiview_lite/hiview.gni")
+import("//build/lite/config/component/lite_component.gni")
+
+config("hiview_utils_config") {
+  visibility = [ "*" ]
+
+  include_dirs = [
+    ".",
+    "$hiview_root/adapter/service/include",
+    "include",
+  ]
+
+  cflags_cc = [ "-std=c++17" ]
+}
+
+static_library("hiview_utility_small") {
+  cflags_cc = [ "-Os" ]
+
+  public_configs = [ ":hiview_utils_config" ]
+
+  sources = [
+    "../../adapter/service/src/param_wrapper_small.cpp",
+    "src/cjson_util.cpp",
+    "src/common_utils.cpp",
+    "src/file_util.cpp",
+    "src/focused_event_util.cpp",
+    "src/hisysevent_util.cpp",
+    "src/hiview_config_util.cpp",
+    "src/hiview_db_util.cpp",
+    "src/hiview_zip_util.cpp",
+    "src/memory_util.cpp",
+    "src/parameter_ex.cpp",
+    "src/string_util.cpp",
+    "src/thread_util.cpp",
+    "src/time_util.cpp",
+  ]
+
+  defines = []
+
+  #if (use_musl && musl_use_jemalloc && musl_use_jemalloc_dfx_intf) {
+  #  defines += [ "USE_JEMALLOC_DFX_INTF" ]
+  #}
+
+  deps = [
+    "$hiview_base:logger_small",
+    "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits/hisysevent:libhisysevent",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//base/startup/init/interfaces/innerkits:libbegetutil",
+    "//build/lite/config/component/cJSON:cjson_static",
+    "//build/lite/config/component/zlib:zlib_static",
+    "//foundation/communication/ipc/interfaces/innerkits/c/ipc:ipc_single",
+    "//third_party/bounds_checking_function:libsec_shared",
+    "//third_party/jsoncpp:jsoncpp_static",
+  ]
+}

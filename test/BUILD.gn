@@ -1,0 +1,91 @@
+# Copyright (c) 2021-2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+import("//base/hiviewdfx/hiview_lite/hiview.gni")
+import("//build/lite/config/test.gni")
+
+config("gmock_lite_config") {
+  include_dirs = [ "//third_party/googletest/googlemock/include" ]
+}
+
+static_library("gmock_lite") {
+  public_configs = [ ":gmock_lite_config" ]
+
+  sources = [ "//third_party/googletest/googlemock/src/gmock-all.cc" ]
+
+  include_dirs = [
+    "//third_party/googletest/googlemock/include",
+    "//third_party/googletest/googlemock",
+    "//third_party/googletest/googletest/include",
+    "//third_party/googletest/googletest",
+  ]
+
+  deps = [ "//test/testfwk/developer_test/third_party/lib/cpp:gtest" ]
+}
+
+group("moduletest") {
+  testonly = true
+}
+
+unittest("HiviewPlatformModuleTest") {
+  include_dirs = [ "moduletest/common" ]
+
+  sources = [ "moduletest/common/hiview_plugin_platform_module_test.cpp" ]
+
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+  ]
+}
+
+config("HolisticPlatformTest_config") {
+  include_dirs = [
+    "../",
+    "$hiview_test/plugins/examples_bundle/bundle_event_source_example",
+    "$hiview_test/plugins/examples/event_source_example",
+  ]
+
+  cflags_cc = [
+    "-D__UNITTEST__",
+    "-D__HIVIEW_OHOS__",
+    "-DUSE_POLL",
+  ]
+}
+
+unittest("HolisticPlatformTest") {
+  configs = [ ":HolisticPlatformTest_config" ]
+
+  sources = [ "unittest/common/holistic_platform_test.cpp" ]
+
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "$hiview_core:hiview_core_small",
+    "$hiview_root/test/plugins/examples/event_processor_example1",
+    "$hiview_root/test/plugins/examples/event_processor_example2",
+    "$hiview_root/test/plugins/examples/event_processor_example3",
+    "$hiview_root/test/plugins/examples/event_processor_example4",
+    "$hiview_root/test/plugins/examples/event_processor_example5",
+    "$hiview_root/test/plugins/examples/event_source_example",
+    "$hiview_test/plugins/examples_bundle:bundleplugintest",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+  ]
+
+  resource_config_file = "$hiview_test/resource/ohos_test.xml"
+}
+
+group("unittest") {
+  testonly = true
+  deps = [
+    ":HiviewPlatformModuleTest",
+    ":HolisticPlatformTest",
+  ]
+}

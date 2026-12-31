@@ -1,0 +1,88 @@
+/*
+ * Copyright (c) 2022-2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+#include "calc_fingerprint.h"
+
+#include <securec.h>
+
+using namespace std;
+namespace OHOS {
+namespace HiviewDFX {
+int CalcFingerprint::ConvertToString(const unsigned char hash[SHA256_DIGEST_LENGTH], char *outstr, size_t len)
+{
+    uint32_t i;
+    char *outHash = outstr;
+
+    if (hash == nullptr || outHash == nullptr) {
+        return EINVAL;
+    }
+    constexpr int charsEachHex = 2;
+    if (len < (SHA256_DIGEST_LENGTH * charsEachHex + 1)) { // 1: add '\0'
+        return ENOMEM;
+    }
+    for (i = 0; i < SHA256_DIGEST_LENGTH; i++) {
+        int err = snprintf_s(outHash, charsEachHex + 1, charsEachHex, "%02x", hash[i]);
+        if (err < 0) {
+            return err;
+        }
+        outHash += charsEachHex;
+    }
+    *outHash = '\0';
+    return 0;
+}
+
+/*
+ * API name : calc_buffer_sha1
+ * Description : calculate a buffer sha1 hash for given buffer
+ * Input parameters
+ * buffer : buffer to store the content which needed to be calculated
+ * hash_str   : buffer to store output sha1 string
+ * Return
+ * 0 : successful
+ * x : fail
+ */
+int CalcFingerprint::CalcBufferSha(const string& buffer, size_t bufSize, char *hash, size_t len)
+{
+    if (buffer.empty()) {
+        return EINVAL;
+    }
+    return CalcBufferSha((unsigned char *)buffer.c_str(), bufSize, hash, len);
+}
+
+/*
+ * API name : calc_buffer_sha1
+ * Description : calculate a buffer sha1 hash for given buffer
+ * Input parameters
+ * source : buffer to store the content which needed to be calculated
+ * sourceLen : input buffer len
+ * hash : buffer to store output sha1 string
+ * hashLen : output buff len
+ * Return
+ * 0 : successful
+ * x : fail
+ */
+int CalcFingerprint::CalcBufferSha(unsigned char* source, size_t sourceLen, char *hash, size_t hashLen)
+{
+    if (source == nullptr || hash == nullptr || sourceLen == 0) {
+        return EINVAL;
+    }
+
+    unsigned char value[SHA256_DIGEST_LENGTH] = {0};
+    if (mbedtls_sha256(source, sourceLen, value, 0) != 0) { // 0 for SHA-256
+        return EINVAL;
+    }
+    return ConvertToString(value, hash, hashLen);
+}
+}
+}

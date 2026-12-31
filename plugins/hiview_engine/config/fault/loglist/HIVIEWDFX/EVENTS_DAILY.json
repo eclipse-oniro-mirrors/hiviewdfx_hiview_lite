@@ -1,0 +1,22 @@
+{
+    "name": "EVENTS_DAILY",
+    "logs": [{
+        "dir": "/data/log/hiview/sys_event_log/",
+        "pattern": "event_count_statistic_\\d",
+        "level": 3,
+        "privacy": 4,
+        "option": "latest=3|delete"
+    },{
+        "dir": "/data/log/hiview/sys_event_log/",
+        "pattern": "event_running_log_\\d",
+        "level": 3,
+        "privacy": 4,
+        "option": "latest=2|delete"
+    },{
+        "dir": "/data/log/hiview/sys_event_threshold/upload/",
+        "pattern": "events_\\d{8}.db",
+        "level": 4,
+        "privacy": 3,
+        "option": "latest=7|delete"
+    }]
+}

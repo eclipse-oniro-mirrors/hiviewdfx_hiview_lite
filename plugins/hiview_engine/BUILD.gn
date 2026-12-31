@@ -1,0 +1,71 @@
+# Copyright (c) 2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+import("//base/hiviewdfx/hiview_lite/hiview.gni")
+import("//build/lite/config/component/lite_component.gni")
+
+config("hiview_engine_config") {
+  include_dirs = [
+    "utils/include",
+    "engineservice/common/include",
+    "engineservice/event_report/include",
+    "engineservice/log_service/include",
+    "engineservice/log_service/db/small",
+    "$hiview_base/event_raw/include",
+    "$hiview_base/event_store/include",
+    "$hiview_base/utility/include",
+    "$hiview_adapter/plugins/eventservice/service",
+  ]
+  cflags_cc = [ "-D__HIVIEW_OHOS__" ]
+}
+
+source_set("hiview_engine_small") {
+  cflags_cc = [ "-Os" ]
+
+  configs += [ ":hiview_engine_config" ]
+
+  sources = [
+    "engineservice/event_report/src/event_reporter.cpp",
+    "engineservice/log_service/db/small/fault_log_pack_db_file.cpp",
+    "engineservice/log_service/db/small/traffic_db_file.cpp",
+    "engineservice/log_service/src/command_executor.cpp",
+    "engineservice/log_service/src/directory_file_search.cpp",
+    "engineservice/log_service/src/engine_utils.cpp",
+    "engineservice/log_service/src/fault_log_pack_database_helper.cpp",
+    "engineservice/log_service/src/log_file_manager.cpp",
+    "engineservice/log_service/src/log_item.cpp",
+    "engineservice/log_service/src/tar_file_parser.cpp",
+    "engineservice/log_service/src/threshold_config_helper.cpp",
+    "engineservice/log_service/src/threshold_guard.cpp",
+    "engineservice/log_service/src/traffic_database_helper.cpp",
+    "fault_log_pack_plugin.cpp",
+    "utils/src/engine_common_utils.cpp",
+    "utils/src/engine_delay_action.cpp",
+    "utils/src/zip_util.cpp",
+  ]
+
+  deps = [
+    "$hiview_base:hiviewbase_small",
+    "$hiview_core:hiview_core_small",
+    "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits/hisysevent:libhisysevent",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//build/lite/config/component/cJSON:cjson_static",
+    "//build/lite/config/component/zlib:zlib_static",
+    "//third_party/bounds_checking_function:libsec_shared",
+    "//third_party/jsoncpp:jsoncpp_static",
+  ]
+}
+
+group("unittest") {
+  testonly = true
+  deps = [ "engineservice/log_service/test/unittest/common:unittest" ]
+}

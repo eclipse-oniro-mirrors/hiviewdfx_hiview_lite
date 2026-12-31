@@ -1,0 +1,10 @@
+{
+    "name": "HILOG_DIAG",
+    "logs": [{
+        "dir": "/data/log/hilog/",
+        "pattern": "hilog_diag.*log",
+        "level": 3,
+        "privacy": 4,
+        "option": "latest=2"
+    }]
+}

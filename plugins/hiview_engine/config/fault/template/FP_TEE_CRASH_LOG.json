@@ -1,0 +1,25 @@
+{
+    "name": "FP_TEE_CRASH_LOG",
+    "logs": [{
+        "dir": "/data/log/tee/",
+        "pattern": "LOG@A32B3.+",
+        "level": 3,
+        "privacy": 2,
+        "option": "latest=4",
+        "extrakey": "MODULE:(fingerprint_auth_host)"
+    },{
+        "dir": "/data/log/tee/",
+        "pattern": "LOG@FD1BB.+",
+        "level": 3,
+        "privacy": 2,
+        "option": "latest=4",
+        "extrakey": "MODULE:(fingerprint_auth_host)"
+    },{
+        "dir": "/data/log/tee/",
+        "pattern": "teeOS_log-\\d{1}",
+        "level": 3,
+        "privacy": 2,
+        "option": "latest=4",
+        "extrakey": "MODULE:(fingerprint_auth_host)"
+    }]
+}

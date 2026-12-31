@@ -1,0 +1,152 @@
+{
+    "name": "BBOX_LOGS",
+    "logs": [{
+        "path": "/data/hisi_logs/hisi_diaginfo.log",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/hisi_logs/history.log",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/hisi_logs/hm_klog_ext.log",
+        "level": 5,
+        "privacy": 3
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/ap_log/last_ipi.txt",
+        "level": 5,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/ap_log/last_tickless.txt",
+        "level": 5,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/ap_log/last_usmpcall.txt",
+        "level": 5,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/bbox_aft.bin",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/ap_log/bl31_mntn_memory.bin",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/ap_log/cpuidle.txt",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/ap_log/cpu_onoff.txt",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/ap_log/dmesg-ramoops-0",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/ap_log/hm_klog.txt",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/ap_log/hm_snapshot.txt",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/ap_log/kernel_logbuff.bin",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/ap_log/last_kirq.txt",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/ap_log/last_kmsg",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/ap_log/last_ktask.txt",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/ap_log/thee_mntn_mem.bin",
+        "level": 5,
+        "privacy": 3
+    },{
+        "dir": "/data/hisi_logs/#{SUB_LOG_PATH}/bbox_split_bin/",
+        "pattern": "(.*).txt",
+        "level": 5,
+        "privacy": 3,
+        "option": "latest=9"
+    },{
+        "path": "/data/log/bbox/bbox.log",
+        "level": 5,
+        "privacy": 4
+    },{
+        "path": "/data/log/bbox/hisi_diaginfo.log",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/log/bbox/history.log",
+        "level": 5,
+        "privacy": 4
+    },{
+        "path": "/data/log/bbox/#{SUB_LOG_PATH}/bbox_aft.bin",
+        "level": 3,
+        "privacy": 3
+    },{
+        "path": "/data/log/bbox/#{SUB_LOG_PATH}/ap_log/bl31_mntn_memory.bin",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/log/bbox/#{SUB_LOG_PATH}/ap_log/dmesg-ramoops-0",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/log/bbox/#{SUB_LOG_PATH}/ap_log/kernel_logbuff.bin",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/log/bbox/#{SUB_LOG_PATH}/ap_log/last_kmsg",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/log/bbox/#{SUB_LOG_PATH}/ap_log/thee_mntn_mem.bin",
+        "level": 5,
+        "privacy": 3
+    },{
+        "dir": "/data/log/charge-log/",
+        "pattern": "charge-log(\\.\\d)?",
+        "level": 4,
+        "privacy": 4,
+        "option": "latest=1"
+    },{
+        "dir": "/data/log/charge-log/",
+        "pattern": "charge-log-\\d{3}.tar.gz",
+        "level": 4,
+        "privacy": 4,
+        "option": "latest=1"
+    },{
+        "path": "/data/log/bbox/#{SUB_LOG_PATH}/ap_log/last_hiboot_log",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/log/bbox/#{SUB_LOG_PATH}/ap_log/hiboot_log",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/ap_log/hiboot_log",
+        "level": 5,
+        "privacy": 3
+    },{
+        "path": "/data/hisi_logs/#{SUB_LOG_PATH}/ap_log/last_hiboot_log",
+        "level": 5,
+        "privacy": 3
+    }]
+}

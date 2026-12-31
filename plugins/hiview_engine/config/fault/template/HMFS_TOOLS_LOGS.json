@@ -1,0 +1,88 @@
+{
+    "name": "HMFS_TOOLS_LOGS",
+    "logs": [{
+        "path": "/data/hisi_logs/history.log",
+        "level": 3,
+        "privacy": 3
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/ap_log/dmesg-ramoops-0",
+        "level": 3,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/ap_log/hm_klog.txt",
+        "level": 3,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/ap_log/hm_snapshot.txt",
+        "level": 3,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/ap_log/kernel_logbuff.bin",
+        "level": 3,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "dir": "/data/hisi_logs/",
+        "pattern": "\\d{14}-\\d{8}/ap_log/last_kmsg",
+        "level": 3,
+        "privacy": 3,
+        "option": "latest=1"
+    },{
+        "path": "/data/updater/log/sys_installer.log",
+        "level": 3,
+        "privacy": 4
+    },{
+        "path": "/data/updater/log/updater_log",
+        "level": 3,
+        "privacy": 4
+    },{
+        "dir": "/log/f2fs-tools/",
+        "pattern": "dump.log(.+)?",
+        "level": 3,
+        "privacy": 2,
+        "option": "latest=2"
+    },{
+        "dir": "/log/f2fs-tools/",
+        "pattern": "fsck.log(.+)?",
+        "level": 4,
+        "privacy": 4,
+        "option": "latest=2"
+    },{
+        "dir": "/log/f2fs-tools/",
+        "pattern": "resize.log(.+)?",
+        "level": 4,
+        "privacy": 4,
+        "option": "latest=2"
+    },{
+        "dir": "/log/updater/",
+        "pattern": "recovery_log_\\d{14}.zip",
+        "level": 3,
+        "privacy": 4,
+        "option": "latest=2"
+    },{
+        "path": "/log/updater/sys_installer.log",
+        "level": 3,
+        "privacy": 4
+    },{
+        "path": "/log/updater/updater_log",
+        "level": 3,
+        "privacy": 4
+    },{
+        "dir": "/log/updater/",
+        "pattern": "updater_log_\\d{14}.zip",
+        "level": 3,
+        "privacy": 4,
+        "option": "latest=1"
+    },{
+        "path": "/log/updater/updater_stage_log",
+        "level": 3,
+        "privacy": 4
+    }]
+}

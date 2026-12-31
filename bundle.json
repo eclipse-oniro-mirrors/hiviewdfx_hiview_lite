@@ -1,6 +1,6 @@
 {
     "name": "@ohos/hiview_lite",
-    "description": "DFX services for liteos-m kernel.",
+    "description": "DFX services for liteos-m kernel and small system hiview service.",
     "optional": "false",
     "version": "3.1",
     "license": "Apache License 2.0",
@@ -14,7 +14,8 @@
         "name": "hiview_lite",
         "subsystem": "hiviewdfx",
         "adapted_system_type": [
-            "mini"
+            "mini",
+            "small"
         ],
         "features": [
             "hiview_lite_output_option",
@@ -31,11 +32,25 @@
             "hiview_lite_disable_core_init",
             "hiview_lite_mini"
         ],
-        "rom": "10KB",
-        "ram": "~10KB",
+        "rom": "2.8~4.5MB",
+        "ram": "1.6~2.5MB",
+        "hisysevent_config": [
+            "//base/hiviewdfx/hiview_lite/hisysevent/hisysevent.yaml",
+            "//base/hiviewdfx/hiview_lite/hisysevent/hiviewdfx.yaml"
+        ],
         "deps": {
             "components": [
-                "liteos_m"
+                "liteos_m",
+                "hilog_lite",
+                "samgr_lite",
+                "safwk_lite",
+                "ipc",
+                "utils_lite",
+                "permission_lite",
+                "jsoncpp",
+                "cJSON",
+                "init",
+                "hievent_lite"
             ],
             "third_party": [
                 "bounds_checking_function"
@@ -44,7 +59,8 @@
         "build": {
             "sub_component": [
                 "//base/hiviewdfx/hiview_lite:hiview_lite"
-            ]
+            ],
+            "test": [ "//base/hiviewdfx/hiview_lite:hiview_lite_test_package" ]
         }
     }
 }
